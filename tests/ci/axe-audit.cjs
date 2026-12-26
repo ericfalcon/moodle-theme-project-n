@@ -218,7 +218,8 @@ async function verifyNavigationAndUserMenu(page, width, pageName) {
     }, null, { timeout: 5000 });
 
     const userMenuName = await userMenuToggle.evaluate(element => ({
-        visibleText: element.querySelector('.userbutton')?.innerText?.replace(/\s+/g, ' ').trim() || '',
+        visibleText: [element.querySelector('.userbutton')?.innerText, element.querySelector('.userfirstname')?.innerText]
+            .filter(Boolean).join(' ').replace(/\s+/g, ' ').trim(),
         accessibleName: element.getAttribute('aria-label') || '',
     }));
     if (userMenuName.visibleText &&
