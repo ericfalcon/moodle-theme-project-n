@@ -227,23 +227,23 @@ async function verifyNavigationAndUserMenu(page, width, pageName) {
             ' at ' + width + ' px: ' + JSON.stringify(userMenuName));
     }
 
-    // Boost loads its Bootstrap integration asynchronously from the native drawers
-    // template. DOMContentLoaded and the ARIA repair hook do not guarantee that the
-    // dropdown data API is ready. Wait for both native AMD modules before interacting.
-    await page.waitForFunction(() => {
-        const requirejs = window.requirejs;
-        return Boolean(requirejs && requirejs.defined('theme_boost/loader') &&
-            requirejs.defined('core/usermenu'));
-    }, null, { timeout: 15000 }).catch(async () => {
-        const state = await page.evaluate(() => ({
-            boostLoaderDefined: window.requirejs?.defined?.('theme_boost/loader') ?? null,
-            userMenuDefined: window.requirejs?.defined?.('core/usermenu') ?? null,
-            jqueryDefined: window.requirejs?.defined?.('jquery') ?? null,
-            bootstrapDefined: window.requirejs?.defined?.('bootstrap') ?? null,
-        }));
-        throw new Error('Native Boost/user-menu AMD modules are not ready on ' + pageName +
-            ' at ' + width + ' px: ' + JSON.stringify(state));
-    });
+    // Ensure the native Boost loader and user-menu modules have actually executed.
+    // requirejs.defined() only tells us that a module definition exists; it does not
+    // guarantee that the factory (and Bootstrap's delegated dropdown handlers) ran.
+    await page.evaluate(() => new Promise((resolve, reject) => {
+        if (!window.requirejs) {
+            reject(new Error('RequireJS is not available.'));
+            return;
+        }
+        const timeout = window.setTimeout(() => reject(new Error('Boost modules did not initialise.')), 15000);
+        window.requirejs(['theme_boost/loader', 'core/usermenu'], () => {
+            window.clearTimeout(timeout);
+            resolve(true);
+        }, error => {
+            window.clearTimeout(timeout);
+            reject(error);
+        });
+    }));
 
     const runtime = await page.evaluate(() => ({
         bootstrapGlobal: typeof window.bootstrap,
