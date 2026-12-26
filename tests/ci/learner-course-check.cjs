@@ -97,7 +97,7 @@ async function main() {
                 if (await unavailableSection.count() !== 0 || await unavailableActivity.count() !== 0) {
                     throw new Error('A section/activity with an unmet availability condition is exposed to the learner.');
                 }
-                const availableSection = page.getByText('Section available by date', {exact: true});
+                const availableSection = page.locator('.course-content').getByText('Section available by date', {exact: true});
                 const availableActivity = page.locator('.activity-item').filter({hasText: 'Activity in available section'});
                 const sectionCount = await availableSection.count();
                 const sectionVisible = sectionCount === 1 && await availableSection.isVisible();
