@@ -45,6 +45,27 @@ async function main() {
             },
         ];
 
+        // Verify that the learner dashboard exposes Moodle's native unread
+        // notification summary and the native notification-preferences page.
+        await page.goto(new URL('/my/', process.env.BASE_URL).toString(), {
+            waitUntil: 'domcontentloaded',
+        });
+        const notificationSummary = page.locator('.projectn-notification-summary');
+        if (await notificationSummary.count() !== 1 || !(await notificationSummary.isVisible())) {
+            throw new Error('The learner dashboard native notification summary is missing.');
+        }
+        const notificationCount = notificationSummary.locator('.projectn-notification-summary__count');
+        if (await notificationCount.count() !== 1 || !(await notificationCount.innerText()).trim()) {
+            throw new Error('The unread notification count is missing from the learner dashboard.');
+        }
+        const notificationPreferences = notificationSummary.locator(
+            'a[href*="/message/notificationpreferences.php"]',
+        );
+        if (await notificationPreferences.count() !== 1 || !(await notificationPreferences.isVisible())) {
+            throw new Error('The native notification-preferences link is missing from the learner dashboard.');
+        }
+        console.log('Learner native notification summary check passed.');
+
         // The singleactivity format deliberately redirects the course URL to its
         // configured main activity. Do not require a conventional course-content
         // wrapper: Moodle owns this format's navigation and access behaviour.
