@@ -3,6 +3,22 @@
     Course pages retain Moodle's native access checks and functionality.
 }}
 <div class="projectn-course-dashboard">
+    {{#hasnotifications}}
+        <section class="projectn-upcoming-actions projectn-notification-summary"
+                 aria-labelledby="projectn-notifications-title">
+            <div class="projectn-learner-dashboard__header">
+                <div>
+                    <h2 id="projectn-notifications-title">{{notificationsheading}}</h2>
+                    <p class="projectn-learner-dashboard__description">{{notificationsdescription}}</p>
+                    <p class="projectn-notification-summary__count">{{unreadnotificationscountlabel}}</p>
+                </div>
+                <a class="projectn-learner-dashboard__more" href="{{notificationpreferencesurl}}">
+                    {{notificationpreferenceslabel}}
+                </a>
+            </div>
+        </section>
+    {{/hasnotifications}}
+
     {{#hasupcomingactions}}
         <section class="projectn-upcoming-actions" aria-labelledby="projectn-upcoming-actions-title">
             <div class="projectn-learner-dashboard__header">
