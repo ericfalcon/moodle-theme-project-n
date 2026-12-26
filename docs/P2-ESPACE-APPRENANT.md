@@ -109,7 +109,7 @@ Les captures d'écran précédentes montrent aussi des violations `label-content
 |---|---|---|
 | P2.1 Tableau de bord | Première implémentation présente ; couverture partielle | Scénarios automatisés et testés sur les quatre environnements de référence |
 | P2.2 Page de cours | À réaliser | Parcours sections/activités utilisable et accessible sur smartphone et desktop |
-| P2.3 Échéances / notifications | Échéances calendrier présentes ; notifications non intégrées | API natives utilisées, préférences respectées, états et accès vérifiés |
+| P2.3 Échéances / notifications | Échéances calendrier présentes ; résumé du nombre de notifications non lues ajouté au tableau de bord via l'API native Moodle ; préférences natives accessibles | Validation PHPUnit, rendu, accessibilité et matrice Moodle/Iomad encore requis |
 | P2.4 États / aide | À compléter | États vides, erreurs, indisponibilités et aides testés |
 | P2.5 Validation | Partielle | CI et tests manuels documentés, aucune anomalie bloquante non traitée |
 
@@ -328,3 +328,14 @@ Les diagnostics ont permis de distinguer trois problèmes de test/intégration :
 - sur Moodle 5.3, le libellé visible du prénom sur grand écran n'était pas inclus dans le nom accessible du menu utilisateur ; aria_repair reprend désormais les initiales et le prénom visibles, et le fichier compilé amd/build/aria_repair.min.js est aligné sur la source.
 
 Le contrôle axe-core signale zéro violation imputable à Project N sur les états audités. Les anomalies natives Moodle/Iomad restent distinguées et ne sont pas déclarées corrigées. La PR #4 reste en brouillon : la validation automatisée de cette tranche est réussie, mais les formats additionnels des forks clients et les tests manuels clavier, lecteur d'écran, zoom et reflow restent à effectuer avant clôture complète de P2.2. P2.3 (notifications natives) demeure à intégrer.
+
+
+## 15. Première tranche P2.3 — résumé des notifications natives — 26 décembre 2026
+
+Le tableau de bord affiche désormais un résumé du nombre de notifications non lues, obtenu par l'API native `core_message\\external\\get_unread_notification_count::execute($USER->id)`. Le thème ne lit pas directement les tables de messages/notifications et ne crée aucun stockage, fournisseur ou mécanisme de distribution parallèle.
+
+Le lien « Préférences de notification » ouvre la page native `/message/notificationpreferences.php`. La lecture des notifications reste assurée par le menu de notifications natif de Moodle (cloche et tiroir/menus fournis par Boost et core_message) : Project N ne remplace ni son interface, ni les préférences de livraison, ni les actions de marquage comme lu. Les chaînes sont disponibles en anglais et en français.
+
+Un test PHPUnit couvre l'état initial d'un compte sans notification non lue (compteur à zéro) et la destination native des préférences. La version de développement du thème passe à `2026122600`.
+
+**État : code ajouté sur `feature/p2.3-native-notifications`, validation en attente.** Il reste à exécuter PHPUnit, vérifier le rendu du résumé et son audit axe-core sur Moodle 4.5/5.3 et Iomad 4.5/5.2. Le test du compteur non nul et le parcours réel de lecture d'une notification restent également à ajouter avant de clôturer P2.3.
