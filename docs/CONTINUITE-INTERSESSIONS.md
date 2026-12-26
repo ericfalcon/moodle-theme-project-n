@@ -224,3 +224,31 @@ L'inspection directe des réponses REST GitHub des runs `43769355760` (qualité)
 - La PR #4 est toujours en draft et non fusionnée. Aucun changement du code applicatif n'est justifié par ces échecs pré-runner.
 
 **Conclusion opérationnelle :** le blocage observé se situe au niveau de l'attribution/initialisation des runners GitHub Actions, et non dans une étape PHP, PHPUnit, Moodle ou axe-core. La cause racine du refus d'attribution reste à déterminer côté GitHub. Si la nouvelle tentative reproduit `runner_id: 0`, escalader vers l'état du service GitHub Actions ou les limites/paramètres d'exécution du dépôt ; ne pas retoucher le thème pour traiter ce symptôme.
+
+## 7. Reprise et vérification — 26 décembre 2026
+
+### État GitHub vérifié
+- Dépôt public : `ericfalcon/moodle-theme-project-n`.
+- `main` pointe sur `e33a3b59055f0ad3f0048e3a79071d32fc0882ed`.
+- PR #4 est toujours ouverte en brouillon, de `feature/p2-learner-workspace` vers `main`.
+- Tête PR : `e17c5f7c9b99c6a3123abd1d1b364442a4efc9da`.
+- La comparaison GitHub indique 115 commits en avance et 1 commit de retard par rapport à `main`. La PR est déclarée mergeable, mais la branche doit être resynchronisée avant fusion.
+- Le dernier workflow complet de matrice sur `main` (run `50784781155`, SHA `e33a3b5...`, 21/12/2026) réussit sur Moodle 4.5 à 5.3 et Iomad 4.5 à 5.2. PHPUnit réussit partout ; axe-core est exécuté et réussit sur Moodle 5.3 et Iomad 5.2 seulement. Les audits navigateur des deux autres plateformes sont donc encore absents de cette exécution.
+- Le workflow de qualité PHP sur `main` n'a pas de réussite récente démontrée. Les trois jobs du run `43639678638` sont en échec sans étapes exploitables ; les logs sont indisponibles. Ce résultat ne démontre pas une erreur de syntaxe PHP.
+- Les anciens runs PR `43769476946` et `43769476949` sont également en échec, mais précèdent la résolution du blocage de démarrage et ne peuvent pas être relancés car GitHub refuse les reprises de runs créés depuis plus d'un mois.
+
+### Analyse P2
+- La PR contient le tableau de bord apprenant, la page de cours stylée sur le DOM natif, la barre de navigation mobile, le module `aria_repair` porté depuis Épure, les scénarios PHPUnit et les fixtures/scénarios Playwright apprenant.
+- Les scénarios prévus couvrent `topics`, `weeks`, `singleactivity`, sections à disponibilité conditionnelle, visibilité des activités et reflow aux largeurs 320/390/768/1280 CSS px.
+- La documentation indique explicitement que ces scénarios ne sont pas validés tant que la CI sur la tête courante n'a pas réussi.
+- P2.3 (notifications natives) n'est pas intégrée. Les formats additionnels présents dans les dépôts clients restent à inventorier et à tester.
+- L'accessibilité clavier complète, les lecteurs d'écran et les essais sur appareils réels ne sont pas démontrés par les seuls résultats axe-core.
+
+### Actions de reprise
+1. Déclencher une nouvelle CI sur la tête exacte de la PR, afin de remplacer les anciens résultats sans logs.
+2. Corriger les erreurs réelles de la CI de la PR, sans interpréter les échecs anciens comme des erreurs de code.
+3. Resynchroniser la branche avec `main` et contrôler à nouveau la comparaison.
+4. Analyser les rapports axe-core et les artefacts Playwright sur les quatre plateformes de référence.
+5. Compléter P2.3 et les tests des formats supplémentaires avant de déclarer P2 terminée.
+6. Maintenir la PR en brouillon et ne pas fusionner sans validation explicite.
+
