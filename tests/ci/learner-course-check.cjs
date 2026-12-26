@@ -99,9 +99,16 @@ async function main() {
                 }
                 const availableSection = page.getByText('Section available by date', {exact: true});
                 const availableActivity = page.locator('.activity-item').filter({hasText: 'Activity in available section'});
-                if (await availableSection.count() !== 1 || !(await availableSection.isVisible()) ||
-                    await availableActivity.count() !== 1 || !(await availableActivity.isVisible())) {
-                    throw new Error('A section/activity whose availability condition is met is not visible to the learner.');
+                const sectionCount = await availableSection.count();
+                const sectionVisible = sectionCount === 1 && await availableSection.isVisible();
+                const activityCount = await availableActivity.count();
+                const activityVisible = activityCount === 1 && await availableActivity.isVisible();
+                if (!sectionVisible || !activityVisible) {
+                    const pageText = (await page.locator('body').innerText()).replace(/\\s+/g, ' ').slice(0, 1800);
+                    throw new Error(
+                        'Available section/activity visibility mismatch: ' +
+                        JSON.stringify({sectionCount, sectionVisible, activityCount, activityVisible, pageText}),
+                    );
                 }
             }
 
