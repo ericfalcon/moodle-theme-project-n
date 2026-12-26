@@ -240,10 +240,6 @@ if (!$DB->record_exists('course_modules', ['course' => $weeklycourse->id, 'modul
 }
 
 // Add date-restricted sections to exercise both inaccessible and accessible states.
-// Moodle's default section renderer treats sections above the configured last
-// section number as orphaned. Keep the topics format option in sync with the
-// three numbered sections created below (sections 1, 2 and 3).
-course_get_format($course)->update_course_format_options(['numsections' => 3]);
 course_create_sections_if_missing($course->id, [2, 3]);
 $restrictedsections = [
     2 => [
