@@ -316,3 +316,15 @@ La fixture réutilise le modèle de ressource Page même lorsque le cours existe
 La tête `7ad63f21ab690410da3a1de49fedf3c373111530` a déclenché les runs qualité `43748266551` et plateformes `43748266547`. Les trois jobs PHP (8.1/8.2/8.3) et les quatre environnements de référence (Moodle 4.5/5.3, Iomad 4.5/5.2) sont en échec. Les journaux renvoient `BlobNotFound` et les étapes détaillées ne sont pas accessibles via l’API disponible. Aucun diagnostic fiable de la cause ne peut être posé.
 
 Le contrôle syntaxe PHP conserve désormais un journal `php-syntax.log` en artefact même en cas d'échec ; aucun artefact n'est remonté pour ce run. Les scénarios `singleactivity` et disponibilité sont donc codés mais non validés. Ne pas fusionner tant que des journaux exploitables et une matrice verte ne sont pas obtenus.
+
+
+### 7.2 Résolution du chargement natif et validation de la matrice — 26 décembre 2026
+
+Le run 52005812828 valide la tête da6f62ae381edc501fc1ecc9b28467da6f3f9817 sur Moodle 4.5, Moodle 5.3, Iomad 4.5 et Iomad 5.2. Les quatre environnements passent les tests d'accès apprenant, les contrôles responsive et l'audit axe-core ; le contrôle qualité passe également sur PHP 8.1, 8.2 et 8.3.
+
+Les diagnostics ont permis de distinguer trois problèmes de test/intégration :
+- le titre de la section disponible apparaît à la fois dans le contenu du cours et dans le plan de section ; le test Playwright cible désormais .course-content afin de ne pas confondre cette duplication normale avec une section absente ;
+- requirejs.defined() ne garantit pas que le module AMD a exécuté sa fabrique ; le test attend désormais explicitement l'exécution de theme_boost/loader et core/usermenu avant de tester le menu natif ;
+- sur Moodle 5.3, le libellé visible du prénom sur grand écran n'était pas inclus dans le nom accessible du menu utilisateur ; aria_repair reprend désormais les initiales et le prénom visibles, et le fichier compilé amd/build/aria_repair.min.js est aligné sur la source.
+
+Le contrôle axe-core signale zéro violation imputable à Project N sur les états audités. Les anomalies natives Moodle/Iomad restent distinguées et ne sont pas déclarées corrigées. La PR #4 reste en brouillon : la validation automatisée de cette tranche est réussie, mais les formats additionnels des forks clients et les tests manuels clavier, lecteur d'écran, zoom et reflow restent à effectuer avant clôture complète de P2.2. P2.3 (notifications natives) demeure à intégrer.
