@@ -34,3 +34,7 @@ $string['learnerdashboardprogress'] = 'Progress: {$a}%';
 $string['learnerdashboardnextactivity'] = 'Next activity';
 $string['upcomingactionsheading'] = 'Upcoming deadlines';
 $string['upcomingactionsdescription'] = 'Actions to complete in your courses over the next 30 days.';
+$string['notificationsheading'] = 'Notifications';
+$string['notificationsdescription'] = 'Read recent notifications from Moodle’s native notification menu. You can manage how notifications are delivered in your preferences.';
+$string['unreadnotificationscount'] = 'Unread notifications: {$a}';
+$string['notificationpreferences'] = 'Notification preferences';
