@@ -133,7 +133,10 @@ const resizeHandles = () => document.querySelectorAll('.tox-statusbar__resize-ha
  */
 const repairUserMenuName = () => {
     const toggle = document.querySelector('#user-menu-toggle');
-    const visibleText = toggle?.querySelector('.userbutton')?.innerText?.replace(/\s+/g, ' ').trim();
+    const visibleText = [
+        toggle?.querySelector('.userbutton')?.innerText,
+        toggle?.querySelector('.userfirstname')?.innerText,
+    ].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
     if (!toggle || !visibleText) {
         return;
     }
