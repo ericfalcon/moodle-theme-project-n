@@ -35,6 +35,16 @@ final class learner_dashboard_test extends \advanced_testcase {
         $this->assertFalse($context['hasupcomingactions']);
         $this->assertSame([], $context['upcomingactions']);
         $this->assertNotEmpty($context['emptytitle']);
+        $this->assertTrue($context['hasnotifications']);
+        $this->assertSame(0, $context['unreadnotificationcount']);
+        $this->assertSame(
+            get_string('unreadnotificationscount', 'theme_projectn', 0),
+            $context['unreadnotificationscountlabel']
+        );
+        $this->assertStringContainsString(
+            '/message/notificationpreferences.php',
+            $context['notificationpreferencesurl']
+        );
     }
 
     /**
