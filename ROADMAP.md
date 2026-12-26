@@ -10,7 +10,7 @@ Une phase n'est considérée comme terminée que lorsque ses livrables et critè
 |---|---|---|---|
 | P0 | Cadrage, spécifications et décisions | MVP | En cours |
 | P1 | Socle Boost, design system et premiers composants d'interface | MVP | Socle et CI validés sur les quatre environnements de référence au 12/11/2026 ; clôture fonctionnelle globale à confirmer par revue des critères P1 |
-| P2 | Espace apprenant | MVP | En cours sur `feature/p2-learner-workspace` : tableau de bord, navigation mobile et page de cours native ; parcours topics/weeks/singleactivity, disponibilité conditionnelle, responsive et axe-core validés sur Moodle 4.5/5.3 et Iomad 4.5/5.2 au 26/12/2026 ; formats additionnels, validations manuelles et P2.3 notifications restent à compléter |
+| P2 | Espace apprenant | MVP | P2.1 et première tranche P2.2 fusionnées et validées sur les quatre environnements de référence ; P2.3 résumé des notifications natives codé sur `feature/p2.3-native-notifications`, en attente de CI ; formats additionnels et validations manuelles restent à compléter |
 | P3 | Espace formateur | MVP progressif | À réaliser |
 | P4 | Espace administrateur | Version 1.x, après cadrage de la valeur ajoutée | À réaliser |
 | P5 | Adaptation Iomad | Fondations et cloisonnement dans le MVP | À réaliser |
@@ -341,3 +341,8 @@ Les scénarios `singleactivity` et disponibilité de section sont ajoutés au co
 ## Validation CI P2.2 — 26 décembre 2026
 
 La tête `da6f62ae381edc501fc1ecc9b28467da6f3f9817` de `feature/p2-learner-workspace` est validée : qualité PHP 8.1/8.2/8.3 et matrice `Platform integration and accessibility` réussies sur Moodle 4.5, Moodle 5.3, Iomad 4.5 et Iomad 5.2 (run `52005812828`). Les tests Playwright couvrent les cours `topics`, `weeks` et `singleactivity`, les sections à disponibilité conditionnelle et les largeurs 320/390/768/1280 CSS px. Les audits axe-core concluent à zéro violation imputable à Project N dans les états audités ; les violations natives Moodle/Iomad restent rapportées séparément. La PR #4 reste en brouillon : la validation automatisée de cette tranche est acquise, mais elle ne clôt pas toute P2.2 (formats additionnels utilisés chez les clients, vérifications manuelles clavier/lecteurs d'écran et reflow) ni P2.3 (notifications natives).
+
+
+## Reprise P2.3 — 26 décembre 2026
+
+Après fusion de la PR #4 et validation post-fusion sur Moodle 4.5/5.3, Iomad 4.5/5.2 et PHP 8.1/8.2/8.3, une première tranche des notifications natives est développée sur `feature/p2.3-native-notifications`. Le tableau de bord utilise l'API `core_message\\external\\get_unread_notification_count` et renvoie vers les préférences natives ; le menu natif de notifications reste le point d'accès à la lecture. La validation CI de cette nouvelle branche est requise avant toute fusion. Voir `docs/P2-ESPACE-APPRENANT.md`, section 15.
