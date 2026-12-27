@@ -10,6 +10,9 @@ namespace theme_projectn;
 
 use theme_projectn\output\learner_dashboard;
 
+global $CFG;
+require_once($CFG->dirroot . '/message/output/popup/tests/base.php');
+
 /**
  * Tests for the learner/teacher course dashboard data provider.
  *
@@ -17,6 +20,8 @@ use theme_projectn\output\learner_dashboard;
  */
 #[\PHPUnit\Framework\Attributes\CoversClass(learner_dashboard::class)]
 final class learner_dashboard_test extends \advanced_testcase {
+
+    use \message_popup_test_helper;
 
     /**
      * The dashboard applies only to the authenticated user's native dashboard page.
@@ -51,13 +56,10 @@ final class learner_dashboard_test extends \advanced_testcase {
         $this->assertFalse($context['hasanycourses']);
         $this->assertNotEmpty($context['emptytitle']);
         $this->assertSame(0, $context['unreadnotificationcount']);
-        $this->assertSame(
-            get_string('unreadnotificationscount', 'theme_projectn', 0),
-            $context['unreadnotificationscountlabel']
-        );
+        $this->assertFalse($context['hasunreadnotifications']);
         $this->assertStringContainsString(
-            '/message/notificationpreferences.php',
-            $context['notificationpreferencesurl']
+            '/message/output/popup/notifications.php',
+            $context['notificationsurl']
         );
     }
 
@@ -70,18 +72,15 @@ final class learner_dashboard_test extends \advanced_testcase {
         $sender = $this->getDataGenerator()->create_user();
         $this->setUser($user);
 
-        \core_message\tests\helper::send_fake_unread_notification(
+        $this->send_fake_unread_popup_notification(
             $sender,
             $user,
-            'Project N notification count test'
+            'Project N popup notification count test'
         );
 
         $context = learner_dashboard::get_template_context();
         $this->assertSame(1, $context['unreadnotificationcount']);
-        $this->assertSame(
-            get_string('unreadnotificationscount', 'theme_projectn', 1),
-            $context['unreadnotificationscountlabel']
-        );
+        $this->assertTrue($context['hasunreadnotifications']);
     }
 
     /**
