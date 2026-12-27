@@ -9,7 +9,7 @@
                 <h2 id="projectn-teacher-dashboard-title">{{teacherheading}}</h2>
                 <p class="projectn-learner-dashboard__description">{{teacherdescription}}</p>
             </div>
-            <a class="projectn-learner-dashboard__more" href="{{moreurl}}">{{morelabel}}</a>
+            <a class="projectn-learner-dashboard__more" href="{{moreurl}}">{{allcourseslabel}}</a>
         </div>
         {{#hasteachercourses}}
             <ul class="projectn-course-grid">
@@ -18,7 +18,7 @@
                         <div class="projectn-course-card__body">
                             <p class="projectn-course-card__eyebrow">{{shortname}}</p>
                             <h3 class="projectn-course-card__title"><a href="{{url}}">{{fullname}}</a></h3>
-                            <a class="projectn-course-card__action" href="{{url}}">{{morelabel}}</a>
+                            <a class="projectn-course-card__action" href="{{url}}">{{opencourselabel}}</a>
                         </div>
                     </li>
                 {{/teachercourses}}

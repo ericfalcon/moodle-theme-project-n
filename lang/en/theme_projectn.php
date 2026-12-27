@@ -22,7 +22,8 @@ $string['menupage'] = 'Page menu';
 
 $string['learnerdashboardheading'] = 'My courses as a learner';
 $string['learnerdashboarddescription'] = 'Find the courses you attend as a learner.';
-$string['learnerdashboardmore'] = 'Open course';
+$string['learnerdashboardallcourses'] = 'View all courses';
+$string['learnerdashboardopencourse'] = 'Open course';
 $string['learnerdashboardemptytitle'] = 'No courses as a learner';
 $string['learnerdashboardemptydescription'] = 'Courses where you are enrolled as a learner will appear here.';
 $string['teacherdashboardheading'] = 'My courses as a teacher';
