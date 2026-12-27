@@ -52,7 +52,18 @@ async function main() {
         });
         const notificationSummary = page.locator('.projectn-notification-summary');
         if (await notificationSummary.count() !== 1 || !(await notificationSummary.isVisible())) {
-            throw new Error('The learner dashboard native notification summary is missing.');
+            const diagnostic = await page.evaluate(() => ({
+                url: window.location.href,
+                title: document.title,
+                bodyClass: document.body.className,
+                mainContentPresent: document.querySelector('#region-main') !== null,
+                projectnDashboardPresent: document.querySelector('.projectn-course-dashboard') !== null,
+                bodyText: (document.body.innerText || '').replace(/\\s+/g, ' ').slice(0, 1200),
+            }));
+            throw new Error(
+                'The learner dashboard native notification summary is missing: ' +
+                JSON.stringify(diagnostic),
+            );
         }
         const notificationCount = notificationSummary.locator('.projectn-notification-summary__count');
         if (await notificationCount.count() !== 1 || !(await notificationCount.innerText()).trim()) {
