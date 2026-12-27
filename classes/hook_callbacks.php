@@ -44,10 +44,10 @@ class hook_callbacks {
                     'site' => get_string('menusite', 'theme_projectn'),
                     'page' => get_string('menupage', 'theme_projectn'),
                 ],
-                {
-                    updates: get_string('repairupdates', 'theme_projectn'),
-                    changes: get_string('repairchanges', 'theme_projectn'),
-                },
+                [
+                    'updates' => get_string('repairupdates', 'theme_projectn'),
+                    'changes' => get_string('repairchanges', 'theme_projectn'),
+                ],
             ]);
         }
 
