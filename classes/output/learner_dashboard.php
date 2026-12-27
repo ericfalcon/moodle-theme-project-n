@@ -3,7 +3,6 @@
 //
 // Moodle is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
 namespace theme_projectn\output;
@@ -13,17 +12,24 @@ defined('MOODLE_INTERNAL') || die();
 /**
  * Data provider for the learner dashboard.
  *
- * Courses are classified from role assignments in each course context. Moodle
- * remains responsible for enrolment, capability evaluation and access control.
- *
  * @package theme_projectn
  */
 class learner_dashboard {
     /** Maximum number of course cards displayed in each section. */
     private const COURSE_LIMIT = 6;
 
-    /** Iomad role shortnames identifying company-level teaching assignments. */
-    private const IOMAD_TEACHER_ROLES = ['companycourseeditor', 'companycoursenoeditor'];
+    /**
+     * Whether the custom presentation applies to the current Moodle page.
+     *
+     * Use Moodle's canonical page type rather than inferring the page from its
+     * URL. This is stable across routing and URL rewriting differences.
+     *
+     * @param \moodle_page $page Current page.
+     * @return bool
+     */
+    public static function applies(\moodle_page $page): bool {
+        return $page->pagetype === 'my-index' && isloggedin() && !isguestuser();
+    }
 
     /**
      * Build the Mustache context for the learner dashboard.
@@ -54,8 +60,7 @@ class learner_dashboard {
                 $roleid = $assignedrole->roleid;
                 $archetype = $roles[$roleid]->archetype ?? '';
 
-                if (in_array($roles[$roleid]->shortname ?? '', self::IOMAD_TEACHER_ROLES, true)
-                        || in_array($archetype, ['editingteacher', 'teacher'], true)) {
+                if (in_array($archetype, ['editingteacher', 'teacher'], true)) {
                     $isteacher = true;
                     break;
                 }
@@ -83,7 +88,6 @@ class learner_dashboard {
 
             $courseurl = new \moodle_url('/course/view.php', ['id' => $course->id]);
             $card = [
-                // Retain the course object only until visible cards are selected.
                 'course' => $course,
                 'fullname' => format_string($course->fullname),
                 'shortname' => format_string($course->shortname),
@@ -95,8 +99,6 @@ class learner_dashboard {
             if ($isteacher) {
                 $teachercourses[] = $card;
             } else {
-                // The enrolment API has already restricted this list to the
-                // current user's active course enrolments.
                 $learnercourses[] = $card;
             }
         }
@@ -104,11 +106,7 @@ class learner_dashboard {
         $learnercourses = array_slice($learnercourses, 0, self::COURSE_LIMIT);
         $teachercourses = array_slice($teachercourses, 0, self::COURSE_LIMIT);
 
-        // Completion, next activities and calendar actions are limited to the
-        // learner cards that will be displayed.
         $upcomingactions = [];
-        // The action-event API relies on constants declared by calendar/lib.php.
-        // Dashboard rendering does not otherwise guarantee that this library is loaded.
         if (!empty($learnercourses)) {
             require_once($CFG->dirroot . '/calendar/lib.php');
         }
@@ -117,9 +115,6 @@ class learner_dashboard {
 
         foreach ($learnercourses as &$card) {
             $course = $card['course'];
-
-            // Retrieve actionable calendar events through Moodle's calendar action API.
-            // This honours activity callbacks, user/group overrides and visibility.
             $actionevents = \core_calendar\local\api::get_action_events_by_course(
                 $course,
                 $now,
@@ -158,8 +153,6 @@ class learner_dashboard {
             $completedcount = 0;
             $nextactivity = null;
 
-            // Moodle exposes completion state per activity, not through a
-            // get_progress_percentage() method on completion_info.
             foreach ($activities as $cm) {
                 if (!$cm->uservisible || !$completioninfo->is_enabled($cm)) {
                     continue;
@@ -186,8 +179,6 @@ class learner_dashboard {
             }
 
             if ($nextactivity !== null && $nextactivity->url instanceof \moodle_url) {
-                // Use the URL supplied by Moodle's course-module information.
-                // Module endpoints are not assumed to share a universal view.php route.
                 $card['hasnextactivity'] = true;
                 $card['nextactivitylabel'] = get_string(
                     'learnerdashboardnextactivity',
@@ -204,8 +195,6 @@ class learner_dashboard {
         }
         unset($card);
 
-        // Merge events from the displayed learner courses and keep the five
-        // nearest actions, independently of the number of enrolled courses.
         usort($upcomingactions, static function($left, $right): int {
             return $left['timestamp'] <=> $right['timestamp'];
         });
@@ -225,7 +214,7 @@ class learner_dashboard {
             'haslearnercourses' => !empty($learnercourses),
             'learnercourses' => $learnercourses,
             'teacherheading' => get_string('teacherdashboardheading', 'theme_projectn'),
-            'teacherdescription' => get_string('teacherdashboarddescription', 'theme_projectn'),
+            'teacherdescription' => get_string('teacherdescription', 'theme_projectn'),
             'hasteachercourses' => !empty($teachercourses),
             'hasanycourses' => !empty($learnercourses) || !empty($teachercourses),
             'teachercourses' => $teachercourses,
@@ -234,7 +223,7 @@ class learner_dashboard {
             'emptytitle' => get_string('learnerdashboardemptytitle', 'theme_projectn'),
             'emptydescription' => get_string('learnerdashboardemptydescription', 'theme_projectn'),
             'teacheremptytitle' => get_string('teacherdashboardemptytitle', 'theme_projectn'),
-            'teacheremptydescription' => get_string('teacherdashboardemptydescription', 'theme_projectn'),
+            'teacheremptydescription' => get_string('teacheremptydescription', 'theme_projectn'),
         ];
     }
 }
