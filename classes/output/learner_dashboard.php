@@ -112,7 +112,7 @@ class learner_dashboard {
         global $DB, $USER;
 
         $enrolledcourses = enrol_get_my_courses(
-            'id, fullname, shortname, visible',
+            'id, fullname, shortname, visible, showgrades, enablecompletion, legacyfiles',
             'visible DESC, sortorder ASC',
             0
         );
