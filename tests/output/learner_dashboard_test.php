@@ -172,7 +172,7 @@ final class learner_dashboard_test extends \advanced_testcase {
     /**
      * Iomad teaching archetypes are recognised through the native role archetype.
      */
-    public function test_iomad_company_course_editor_archetype_is_classified_as_teacher(): void {
+    public function test_iomad_company_course_editor_capability_is_classified_as_teacher(): void {
         $this->resetAfterTest();
         $course = $this->getDataGenerator()->create_course([
             'fullname' => 'Formation Iomad',
@@ -187,12 +187,12 @@ final class learner_dashboard_test extends \advanced_testcase {
             'Iomad course editor test role',
             'companycourseeditor'
         );
-        role_assign($roleid, $user->id, \context_course::instance($course->id)->id);
+        $coursecontext = \\context_course::instance($course->id);
+        assign_capability('moodle/grade:viewall', CAP_ALLOW, $roleid, $coursecontext->id);
 
-        // Add an enrolment so the course is included by Moodle's enrolment API.
-        $studentroles = get_archetype_roles('student');
-        $studentrole = reset($studentroles);
-        $this->getDataGenerator()->enrol_user($user->id, $course->id, $studentrole->id);
+        // Enrol with the Iomad-like role: the capability, not its archetype name,
+        // is what identifies the teaching assignment.
+        $this->getDataGenerator()->enrol_user($user->id, $course->id, $roleid);
 
         $context = learner_dashboard::get_template_context();
 
