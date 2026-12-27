@@ -17,6 +17,7 @@ use theme_projectn\output\learner_dashboard;
  */
 #[\PHPUnit\Framework\Attributes\CoversClass(learner_dashboard::class)]
 final class learner_dashboard_test extends \advanced_testcase {
+
     /**
      * The dashboard applies only to the authenticated user's native dashboard page.
      */
@@ -48,8 +49,6 @@ final class learner_dashboard_test extends \advanced_testcase {
         $this->assertFalse($context['hasteachercourses']);
         $this->assertSame([], $context['teachercourses']);
         $this->assertFalse($context['hasanycourses']);
-        $this->assertFalse($context['hasupcomingactions']);
-        $this->assertSame([], $context['upcomingactions']);
         $this->assertNotEmpty($context['emptytitle']);
     }
 
@@ -79,8 +78,8 @@ final class learner_dashboard_test extends \advanced_testcase {
             $context['learnercourses'][0]['url']
         );
         $this->assertFalse($context['hasteachercourses']);
-        $this->assertFalse($context['learnercourses'][0]['hasprogress']);
-        $this->assertFalse($context['learnercourses'][0]['hasnextactivity']);
+        $this->assertArrayNotHasKey('progresspercent', $context['learnercourses'][0]);
+        $this->assertArrayNotHasKey('nextactivityurl', $context['learnercourses'][0]);
     }
 
     /**
@@ -105,8 +104,6 @@ final class learner_dashboard_test extends \advanced_testcase {
         $this->assertTrue($context['hasteachercourses']);
         $this->assertCount(1, $context['teachercourses']);
         $this->assertSame('Formation enseignée', $context['teachercourses'][0]['fullname']);
-        $this->assertFalse($context['teachercourses'][0]['hasprogress']);
-        $this->assertFalse($context['teachercourses'][0]['hasnextactivity']);
         $this->assertStringContainsString(
             '/course/view.php?id=' . $course->id,
             $context['teachercourses'][0]['url']
@@ -128,6 +125,7 @@ final class learner_dashboard_test extends \advanced_testcase {
         ]);
         $user = $this->getDataGenerator()->create_user();
         $this->setUser($user);
+
         $studentroles = get_archetype_roles('student');
         $studentrole = reset($studentroles);
         $this->getDataGenerator()->enrol_user($user->id, $learnercourse->id, $studentrole->id);
@@ -144,14 +142,10 @@ final class learner_dashboard_test extends \advanced_testcase {
         $this->assertSame('Formation animée', $context['teachercourses'][0]['fullname']);
     }
 
-
     /**
-     * Iomad course-editor roles are recognised by their stable shortname.
-     *
-     * This keeps the Moodle-first theme compatible with Iomad without
-     * depending on Iomad classes or constants in Moodle core.
+     * Iomad teaching archetypes are recognised through the native role archetype.
      */
-    public function test_iomad_company_course_editor_role_is_classified_as_teacher(): void {
+    public function test_iomad_company_course_editor_archetype_is_classified_as_teacher(): void {
         $this->resetAfterTest();
         $course = $this->getDataGenerator()->create_course([
             'fullname' => 'Formation Iomad',
@@ -160,25 +154,19 @@ final class learner_dashboard_test extends \advanced_testcase {
         $user = $this->getDataGenerator()->create_user();
         $this->setUser($user);
 
+        global $DB;
+        $roleid = create_role(
+            'Iomad company course editor',
+            'iomadcourseeditorfixture',
+            'Iomad course editor test role',
+            'companycourseeditor'
+        );
+        role_assign($roleid, $user->id, \context_course::instance($course->id)->id);
+
+        // Add an enrolment so the course is included by Moodle's enrolment API.
         $studentroles = get_archetype_roles('student');
         $studentrole = reset($studentroles);
         $this->getDataGenerator()->enrol_user($user->id, $course->id, $studentrole->id);
-
-        // Iomad already defines this role; create a compatible fixture only
-        // when the test runs on standard Moodle.
-        global $DB;
-        $iomadrole = $DB->get_record('role', ['shortname' => 'companycourseeditor']);
-        if (!$iomadrole) {
-            $iomadroleid = create_role(
-                'Iomad company course editor',
-                'companycourseeditor',
-                'Iomad course editor test role',
-                ''
-            );
-        } else {
-            $iomadroleid = $iomadrole->id;
-        }
-        role_assign($iomadroleid, $user->id, \context_course::instance($course->id)->id);
 
         $context = learner_dashboard::get_template_context();
 
@@ -186,6 +174,7 @@ final class learner_dashboard_test extends \advanced_testcase {
         $this->assertTrue($context['hasteachercourses']);
         $this->assertCount(1, $context['teachercourses']);
         $this->assertSame('Formation Iomad', $context['teachercourses'][0]['fullname']);
+        $DB->delete_records('role', ['id' => $roleid]);
     }
 
     /**
@@ -213,102 +202,5 @@ final class learner_dashboard_test extends \advanced_testcase {
         $this->assertTrue($context['haslearnercourses']);
         $this->assertFalse($context['hasteachercourses']);
         $this->assertSame('Formation de gestion', $context['learnercourses'][0]['fullname']);
-    }
-
-    /**
-     * Learner cards expose native completion progress and the next incomplete activity.
-     */
-    public function test_learner_course_exposes_progress_and_next_activity(): void {
-        $this->resetAfterTest();
-        $course = $this->getDataGenerator()->create_course([
-            'fullname' => 'Formation avec suivi',
-            'shortname' => 'PROGRESS-01',
-            'enablecompletion' => 1,
-        ]);
-        $user = $this->getDataGenerator()->create_user();
-        $this->setUser($user);
-
-        $studentroles = get_archetype_roles('student');
-        $studentrole = reset($studentroles);
-        $this->getDataGenerator()->enrol_user($user->id, $course->id, $studentrole->id);
-
-        $firstpage = $this->getDataGenerator()->create_module('page', [
-            'course' => $course->id,
-            'name' => 'Lire le support initial',
-            'completion' => COMPLETION_TRACKING_AUTOMATIC,
-            'completionview' => 1,
-        ]);
-        $secondpage = $this->getDataGenerator()->create_module('page', [
-            'course' => $course->id,
-            'name' => 'Consulter le second support',
-            'completion' => COMPLETION_TRACKING_AUTOMATIC,
-            'completionview' => 1,
-        ]);
-        $hiddenpage = $this->getDataGenerator()->create_module('page', [
-            'course' => $course->id,
-            'name' => 'Support masqué',
-            'visible' => 0,
-            'completion' => COMPLETION_TRACKING_AUTOMATIC,
-            'completionview' => 1,
-        ]);
-        $restrictedpage = $this->getDataGenerator()->create_module('page', [
-            'course' => $course->id,
-            'name' => 'Support soumis à une restriction',
-            'completion' => COMPLETION_TRACKING_AUTOMATIC,
-            'completionview' => 1,
-        ]);
-
-        // Make the fourth activity unavailable until a future date. The
-        // availability API must hide it from this learner and the dashboard.
-        $restrictedcm = get_coursemodule_from_instance('page', $restrictedpage->id, $course->id);
-        global $DB;
-        $availability = [
-            'op' => '&',
-            'c' => [[
-                'type' => 'date',
-                'd' => '>=',
-                't' => time() + DAYSECS,
-            ]],
-            'showc' => [false],
-        ];
-        $DB->set_field(
-            'course_modules',
-            'availability',
-            json_encode($availability),
-            ['id' => $restrictedcm->id]
-        );
-        rebuild_course_cache($course->id, true);
-
-        // Mark the first activity complete to verify that the dashboard
-        // calculates a partial percentage and points to the next incomplete one.
-        $completioninfo = new \completion_info($course);
-        $firstcm = get_coursemodule_from_instance('page', $firstpage->id, $course->id);
-        $completioninfo->set_module_viewed($firstcm, $user->id);
-
-        $context = learner_dashboard::get_template_context();
-
-        $this->assertTrue($context['haslearnercourses']);
-        $this->assertTrue($context['learnercourses'][0]['hasprogress']);
-        $this->assertSame(50, $context['learnercourses'][0]['progresspercent']);
-        $this->assertTrue($context['learnercourses'][0]['hasnextactivity']);
-        $this->assertSame(
-            'Consulter le second support',
-            $context['learnercourses'][0]['nextactivityname']
-        );
-        $secondcm = get_coursemodule_from_instance('page', $secondpage->id, $course->id);
-        $hiddenmodinfo = get_fast_modinfo($course, $user->id)->get_cm(
-            get_coursemodule_from_instance('page', $hiddenpage->id, $course->id)->id
-        );
-
-        // Hidden activities must not affect the learner's percentage or become
-        // the next activity, even though they have completion tracking enabled.
-        $this->assertFalse($hiddenmodinfo->uservisible);
-        $restrictedmodinfo = get_fast_modinfo($course, $user->id)->get_cm($restrictedcm->id);
-        $this->assertFalse($restrictedmodinfo->uservisible);
-        $this->assertSame(50, $context['learnercourses'][0]['progresspercent']);
-        $this->assertSame(
-            get_fast_modinfo($course, $user->id)->get_cm($secondcm->id)->url->out(false),
-            $context['learnercourses'][0]['nextactivityurl']
-        );
     }
 }
