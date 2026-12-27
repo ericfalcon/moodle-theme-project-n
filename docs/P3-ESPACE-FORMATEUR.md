@@ -10,13 +10,13 @@ Le tableau de bord présente les cours pour lesquels l'utilisateur dispose effec
 
 ## 2. Raccourcis de cours
 
-Les raccourcis sont construits dans le contexte du cours et uniquement à partir des capacités effectives de l'utilisateur courant, en privilégiant les API natives Moodle lorsqu'elles encapsulent une règle d'accès :
+Les raccourcis sont construits dans le contexte du cours à partir des API natives `course_get_user_navigation_options()` et `course_get_user_administration_options()`. Ces fonctions encapsulent les capacités effectives et les conditions propres à Moodle ; Noria ne duplique pas leurs règles.
 
 | Action | Destination native | Capacité requise |
 |---|---|---|
-| Participants | `/user/index.php?id={courseid}` | API native `course_can_view_participants()` (capacité `moodle/course:viewparticipants` ou `moodle/course:enrolreview`) |
-| Notes | `/grade/report/grader/index.php?id={courseid}` | `moodle/grade:viewall` et `gradereport/grader:view` |
-| Paramètres du cours | `/course/edit.php?id={courseid}` | `moodle/course:update` |
+| Participants | `/user/index.php?id={courseid}` | `course_get_user_navigation_options()` (qui s'appuie sur `course_can_view_participants()`) |
+| Notes | `/grade/report/index.php?id={courseid}` | `course_get_user_navigation_options()` ; Moodle redirige vers le rapport natif disponible |
+| Paramètres du cours | `/course/edit.php?id={courseid}` | `course_get_user_administration_options()` et son indicateur `update` |
 
 Les contrôles ont été vérifiés dans les sources Moodle 4.5 et 5.3 et Iomad 4.5 et 5.2. Les pages de destination refont leurs propres contrôles d'accès. L'affichage ou l'absence d'un raccourci n'est jamais une mesure de sécurité.
 
