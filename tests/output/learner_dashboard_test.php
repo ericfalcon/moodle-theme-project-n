@@ -18,8 +18,6 @@ use theme_projectn\output\learner_dashboard;
 #[\PHPUnit\Framework\Attributes\CoversClass(learner_dashboard::class)]
 final class learner_dashboard_test extends \advanced_testcase {
 
-    use \message_popup_test_helper;
-
     /**
      * The dashboard applies only to the authenticated user's native dashboard page.
      */
