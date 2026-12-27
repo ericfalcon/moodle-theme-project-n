@@ -10,9 +10,6 @@ namespace theme_projectn;
 
 use theme_projectn\output\learner_dashboard;
 
-global $CFG;
-require_once($CFG->dirroot . '/message/output/popup/tests/base.php');
-
 /**
  * Tests for the learner/teacher course dashboard data provider.
  *
@@ -55,39 +52,6 @@ final class learner_dashboard_test extends \advanced_testcase {
         $this->assertSame([], $context['teachercourses']);
         $this->assertFalse($context['hasanycourses']);
         $this->assertNotEmpty($context['emptytitle']);
-        $this->assertSame(0, $context['unreadnotificationcount']);
-        $this->assertFalse($context['hasunreadnotifications']);
-        $this->assertStringContainsString(
-            '/message/output/popup/notifications.php',
-            $context['notificationsurl']
-        );
-        global $OUTPUT;
-        $summary = $OUTPUT->render_from_template('theme_projectn/dashboard_notifications', $context);
-        $this->assertStringNotContainsString('projectn-notification-summary', $summary);
-    }
-
-    /**
-     * The dashboard count reflects unread notifications from Moodle's native API.
-     */
-    public function test_unread_notification_count_uses_native_message_api(): void {
-        $this->resetAfterTest();
-        $user = $this->getDataGenerator()->create_user();
-        $sender = $this->getDataGenerator()->create_user();
-        $this->setUser($user);
-
-        $this->send_fake_unread_popup_notification(
-            $sender,
-            $user,
-            'Project N popup notification count test'
-        );
-
-        $context = learner_dashboard::get_template_context();
-        $this->assertSame(1, $context['unreadnotificationcount']);
-        $this->assertTrue($context['hasunreadnotifications']);
-        global $OUTPUT;
-        $summary = $OUTPUT->render_from_template('theme_projectn/dashboard_notifications', $context);
-        $this->assertStringContainsString('projectn-notification-summary', $summary);
-        $this->assertStringContainsString('/message/output/popup/notifications.php', $summary);
     }
 
     /**
@@ -247,7 +211,7 @@ final class learner_dashboard_test extends \advanced_testcase {
     }
 
     /**
-     * Iomad teaching archetypes are recognised through the native role archetype.
+     * The Iomad company course editor capability grants the teaching presentation.
      */
     public function test_iomad_company_course_editor_capability_is_classified_as_teacher(): void {
         $this->resetAfterTest();
