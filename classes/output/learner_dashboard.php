@@ -67,32 +67,33 @@ class learner_dashboard {
      * @param int $courseid Course id.
      * @return array
      */
-    private static function get_teacher_actions(\context_course $context, int $courseid): array {
+    private static function get_teacher_actions(\\context_course $context, \\stdClass $course): array {
         $actions = [];
+        $navigationoptions = course_get_user_navigation_options($context, $course);
+        $administrationoptions = course_get_user_administration_options($course, $context);
 
-        // Use Moodle's own access helper: it also recognises course:enrolreview.
-        if (course_can_view_participants($context)) {
+        if (!empty($navigationoptions->participants)) {
             $actions[] = [
                 'key' => 'participants',
                 'label' => get_string('teacheractionparticipants', 'theme_projectn'),
-                'url' => (new \moodle_url('/user/index.php', ['id' => $courseid]))->out(false),
+                'url' => (new \\moodle_url('/user/index.php', ['id' => $course->id]))->out(false),
             ];
         }
 
-        if (has_capability('moodle/grade:viewall', $context)
-                && has_capability('gradereport/grader:view', $context)) {
+        if (!empty($navigationoptions->grades)) {
             $actions[] = [
                 'key' => 'grades',
                 'label' => get_string('teacheractiongrades', 'theme_projectn'),
-                'url' => (new \moodle_url('/grade/report/grader/index.php', ['id' => $courseid]))->out(false),
+                // Let Moodle redirect to the last or best available native grade report.
+                'url' => (new \\moodle_url('/grade/report/index.php', ['id' => $course->id]))->out(false),
             ];
         }
 
-        if (has_capability('moodle/course:update', $context)) {
+        if (!empty($administrationoptions->update)) {
             $actions[] = [
                 'key' => 'settings',
                 'label' => get_string('teacheractionsettings', 'theme_projectn'),
-                'url' => (new \moodle_url('/course/edit.php', ['id' => $courseid]))->out(false),
+                'url' => (new \\moodle_url('/course/edit.php', ['id' => $course->id]))->out(false),
             ];
         }
 
@@ -141,7 +142,7 @@ class learner_dashboard {
 
             if ($isteacher) {
                 $teachercard = $card;
-                $teachercard['actions'] = self::get_teacher_actions($coursecontext, (int) $course->id);
+                $teachercard['actions'] = self::get_teacher_actions($coursecontext, $course);
                 $teachercard['hasactions'] = !empty($teachercard['actions']);
                 $teachercourses[] = $teachercard;
             }
