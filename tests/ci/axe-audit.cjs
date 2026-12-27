@@ -193,6 +193,20 @@ async function verifyNavigationAndUserMenu(page, width, pageName) {
         return menus.every(menu => menu.getAttribute('aria-label')?.trim() || menu.getAttribute('aria-labelledby'));
     }, null, { timeout: 5000 });
 
+    const filterContext = await page.evaluate(() => [...document.querySelectorAll(
+        '.block_myoverview [data-region="filter"] .dropdown-toggle, .block_timeline .dropdown-toggle, select.cal_courses_flt, .singleselect select, .urlselect select'
+    )].map(control => ({
+        control: control.outerHTML,
+        describedby: (control.getAttribute('aria-describedby') || '').split(/\\s+/).filter(Boolean),
+    })));
+    const missingFilterContext = filterContext.filter(item =>
+        !item.describedby.some(id => ['projectn-note-updates', 'projectn-note-changes'].includes(id))
+    );
+    if (missingFilterContext.length) {
+        throw new Error('Native Moodle filters are missing the contextual descriptions adapted from Épure: ' +
+            JSON.stringify(missingFilterContext));
+    }
+
     const ariaRepairs = await page.evaluate(() => ({
         unnamedMoremenus: [...document.querySelectorAll('nav.moremenu')]
             .filter(menu => !menu.getAttribute('aria-label')?.trim() && !menu.getAttribute('aria-labelledby'))
