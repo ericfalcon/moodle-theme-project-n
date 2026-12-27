@@ -226,7 +226,8 @@ final class learner_dashboard_test extends \advanced_testcase {
         );
         $coursecontext = \context_course::instance($course->id);
         assign_capability('moodle/grade:viewall', CAP_ALLOW, $roleid, $coursecontext->id);
-        assign_capability('moodle/course:viewparticipants', CAP_ALLOW, $roleid, $coursecontext->id);
+        // Moodle's native helper also allows course:enrolreview to view participants.
+        assign_capability('moodle/course:enrolreview', CAP_ALLOW, $roleid, $coursecontext->id);
 
         // Enrol with the Iomad-like role: the capability, not its archetype name,
         // is what identifies the teaching assignment.
