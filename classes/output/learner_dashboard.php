@@ -156,12 +156,13 @@ class learner_dashboard {
         $learnercourses = array_slice($learnercourses, 0, 6);
         $teachercourses = array_slice($teachercourses, 0, 6);
 
-        // The count comes from Moodle's native notification API. Delivery, reading
-        // and notification preferences remain entirely under Moodle's control.
-        $unreadnotificationcount = \core_message\external\get_unread_notification_count::execute((int) $USER->id);
+        // Match the exact unread count used by Boost's native notification bell.
+        // This excludes notifications that are not delivered to the web popup.
+        $unreadnotificationcount = \message_popup\api::count_unread_popup_notifications((int) $USER->id);
 
         return [
             'unreadnotificationcount' => $unreadnotificationcount,
+            'hasunreadnotifications' => $unreadnotificationcount > 0,
             'unreadnotificationscountlabel' => get_string(
                 'unreadnotificationscount',
                 'theme_projectn',
@@ -169,8 +170,8 @@ class learner_dashboard {
             ),
             'notificationsheading' => get_string('notificationsheading', 'theme_projectn'),
             'notificationsdescription' => get_string('notificationsdescription', 'theme_projectn'),
-            'notificationpreferencesurl' => (new \moodle_url('/message/notificationpreferences.php'))->out(false),
-            'notificationpreferenceslabel' => get_string('notificationpreferences', 'theme_projectn'),
+            'notificationsurl' => (new \moodle_url('/message/output/popup/notifications.php'))->out(false),
+            'notificationslinklabel' => get_string('viewnotifications', 'theme_projectn'),
             'learnerheading' => get_string('learnerdashboardheading', 'theme_projectn'),
             'learnerdescription' => get_string('learnerdashboarddescription', 'theme_projectn'),
             'haslearnercourses' => !empty($learnercourses),
