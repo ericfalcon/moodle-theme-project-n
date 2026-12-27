@@ -31,8 +31,8 @@ async function main() {
             throw new Error('The dedicated learner account could not log in.');
         }
 
-        // The dashboard summary must reflect the unread notification created through
-        // Moodle's native message API, and link to Moodle's own preference controls.
+        // The dashboard summary displays Moodle's native unread count and links to
+        // Moodle's own notification preference controls.
         await page.goto(new URL('/my/', process.env.BASE_URL).toString(), {waitUntil: 'domcontentloaded'});
         const notificationSummary = page.locator('.projectn-notification-summary');
         if (await notificationSummary.count() !== 1 || !(await notificationSummary.isVisible())) {
