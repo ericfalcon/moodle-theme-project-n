@@ -26,12 +26,13 @@ class learner_dashboard {
      * Use Moodle's canonical page type rather than inferring the page from its
      * URL. This is stable across routing and URL rewriting differences.
      *
-     * @param \\moodle_page $page Current page.
+     * @param \moodle_page $page Current page.
      * @return bool
      */
-    public static function applies(\\moodle_page $page): bool {
+    public static function applies(\moodle_page $page): bool {
         return $page->pagetype === 'my-index' && isloggedin() && !isguestuser();
     }
+
     /** Maximum number of course cards displayed in each section. */
     private const COURSE_LIMIT = 6;
 
