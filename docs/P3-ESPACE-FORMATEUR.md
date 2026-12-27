@@ -38,7 +38,7 @@ Les tests PHPUnit couvrent :
 - un enseignant éditeur : présence du raccourci paramètres uniquement avec `moodle/course:update` ;
 - un rôle Iomad de test : présence des participants via la capacité alternative `moodle/course:enrolreview` et du rapport de notes avec `gradereport/grader:view`, sans déduire les droits de son archétype.
 
-La validation CI sur Moodle 4.5/5.3 et Iomad 4.5/5.2 reste obligatoire avant fusion. Les essais manuels avec des comptes réels, la navigation clavier/lecteur d'écran et les opérations complètes sur smartphone restent à effectuer.
+La CI prépare désormais un compte enseignant éditeur distinct et vérifie avec Playwright, sur Moodle 4.5/5.3 et Iomad 4.5/5.2, l'affichage du tableau de bord, les trois raccourcis, l'accès aux destinations natives et l'absence de débordement horizontal aux largeurs 320, 390, 768 et 1280 CSS px. La validation CI reste obligatoire avant fusion. Les essais manuels avec des comptes réels, la navigation clavier/lecteur d'écran et les opérations complètes sur smartphone restent à effectuer.
 
 ## 5. Suite de P3
 
