@@ -22,7 +22,8 @@ $string['menupage'] = 'Page menu';
 
 $string['learnerdashboardheading'] = 'My courses as a learner';
 $string['learnerdashboarddescription'] = 'Find the courses you attend as a learner.';
-$string['learnerdashboardmore'] = 'Open course';
+$string['learnerdashboardallcourses'] = 'View all courses';
+$string['learnerdashboardopencourse'] = 'Open course';
 $string['learnerdashboardemptytitle'] = 'No courses as a learner';
 $string['learnerdashboardemptydescription'] = 'Courses where you are enrolled as a learner will appear here.';
 $string['teacherdashboardheading'] = 'My courses as a teacher';
@@ -30,7 +31,3 @@ $string['teacherdashboarddescription'] = 'Find the courses where you teach or pr
 $string['teacherdashboardemptytitle'] = 'No courses as a teacher';
 $string['teacherdashboardemptydescription'] = 'Courses where you have a teaching role will appear here.';
 
-$string['learnerdashboardprogress'] = 'Progress: {$a}%';
-$string['learnerdashboardnextactivity'] = 'Next activity';
-$string['upcomingactionsheading'] = 'Upcoming deadlines';
-$string['upcomingactionsdescription'] = 'Actions to complete in your courses over the next 30 days.';

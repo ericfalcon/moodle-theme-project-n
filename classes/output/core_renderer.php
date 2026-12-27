@@ -18,31 +18,35 @@ defined('MOODLE_INTERNAL') || die();
 class core_renderer extends \theme_boost\output\core_renderer {
 
     /**
-     * Render the native page content, adding the course dashboard on /my/.
+     * Present the native Moodle dashboard with a view suited to each course role.
      *
-     * The dashboard is prepended inside the main content placeholder, after
-     * Boost has rendered the page header and navigation.
+     * The role distinction only selects a presentation template. Enrolments,
+     * roles, capabilities and course access remain managed by Moodle and Iomad.
      *
      * @return string
      */
-    public function main_content() {
-        $content = parent::main_content();
+    public function full_header() {
+        $header = parent::full_header();
 
-        if (!isloggedin() || isguestuser()) {
-            return $content;
-        }
-
-        if (!($this->page->url instanceof \moodle_url)) {
-            return $content;
-        }
-
-        if (!in_array($this->page->url->get_path(), ['/my/', '/my/index.php'], true)) {
-            return $content;
+        if (!learner_dashboard::applies($this->page)) {
+            return $header;
         }
 
         $context = learner_dashboard::get_template_context();
-        $dashboard = $this->render_from_template('theme_projectn/learner_dashboard', $context);
+        $dashboard = '';
 
-        return $dashboard . $content;
+        if (!empty($context['haslearnercourses'])) {
+            $dashboard .= $this->render_from_template('theme_projectn/dashboard_learner', $context);
+        }
+
+        if (!empty($context['hasteachercourses'])) {
+            $dashboard .= $this->render_from_template('theme_projectn/dashboard_teacher', $context);
+        }
+
+        if (empty($context['hasanycourses'])) {
+            $dashboard .= $this->render_from_template('theme_projectn/dashboard_learner', $context);
+        }
+
+        return $header . $dashboard;
     }
 }
