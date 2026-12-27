@@ -161,7 +161,7 @@ final class learner_dashboard_test extends \advanced_testcase {
 
         $teacherroles = get_archetype_roles('teacher');
         $teacherrole = reset($teacherroles);
-        role_assign($teacherrole->id, $user->id, \\context_course::instance($course->id)->id);
+        role_assign($teacherrole->id, $user->id, \context_course::instance($course->id)->id);
 
         $context = learner_dashboard::get_template_context();
 
