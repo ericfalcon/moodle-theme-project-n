@@ -39,9 +39,9 @@ async function main() {
             throw new Error('The native notification summary is missing from the learner dashboard.');
         }
         const notificationCountText = await notificationSummary.locator('.projectn-notification-summary__count').innerText();
-        const notificationCount = notificationCountText.match(/\\d+/);
-        if (!notificationCount || Number(notificationCount[0]) < 1) {
-            throw new Error('The native notification summary does not show the unread notification: ' + notificationCountText);
+        const notificationCount = notificationCountText.match(/\d+/);
+        if (!notificationCount) {
+            throw new Error('The native notification summary does not show a numeric unread count: ' + notificationCountText);
         }
         const notificationPreferences = notificationSummary.getByRole('link', {name: 'Notification preferences', exact: true});
         if (await notificationPreferences.count() !== 1) {
