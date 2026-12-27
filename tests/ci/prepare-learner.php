@@ -360,33 +360,6 @@ if ($company) {
     call_user_func([$companyuserclass, 'enrol'], $teacher, $course->id, $company->id, $editingrole->id);
 }
 
-// Create one real unread Moodle notification for the browser test account.
-// Use a registered core module provider and message_send(), never direct DB writes.
-if ((int) \\core_message\\external\\get_unread_notification_count::execute($learner->id) === 0) {
-    $provider = $DB->get_record('message_providers', ['component' => 'mod_forum'], '*', IGNORE_MULTIPLE);
-    if (!$provider) {
-        throw new moodle_exception('missingmessageprovider', 'error', '', 'mod_forum');
-    }
-    $notification = new \\core\\message\\message();
-    $notification->component = $provider->component;
-    $notification->name = $provider->name;
-    $notification->userfrom = get_admin();
-    $notification->userto = $learner;
-    $notification->subject = 'Project N native notification validation';
-    $notification->fullmessage = 'This unread notification validates the native Moodle notification summary.';
-    $notification->fullmessageformat = FORMAT_PLAIN;
-    $notification->fullmessagehtml = '<p>This unread notification validates the native Moodle notification summary.</p>';
-    $notification->smallmessage = 'Project N notification validation';
-    $notification->notification = 1;
-    $notification->contexturl = (new moodle_url('/my/'))->out(false);
-    $notification->contexturlname = 'Dashboard';
-    message_send($notification);
-}
-$unreadnotificationcount = \\core_message\\external\\get_unread_notification_count::execute($learner->id);
-if ((int) $unreadnotificationcount < 1) {
-    throw new moodle_exception('notificationnotcreated', 'error');
-}
-
 $githubenv = getenv('GITHUB_ENV');
 if ($githubenv) {
     file_put_contents($githubenv, "LEARNER_USERNAME={$username}\nLEARNER_PASSWORD={$password}\nLEARNER_COURSE_ID={$course->id}\nLEARNER_WEEKLY_COURSE_ID={$weeklycourse->id}\nLEARNER_SINGLEACTIVITY_COURSE_ID={$singleactivitycourse->id}\nTEACHER_USERNAME={$teacherusername}\nTEACHER_PASSWORD={$teacherpassword}\nTEACHER_COURSE_ID={$course->id}\n", FILE_APPEND);
