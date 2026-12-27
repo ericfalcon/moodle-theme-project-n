@@ -31,27 +31,27 @@ async function main() {
             throw new Error('The dedicated learner account could not log in.');
         }
 
-        // The dashboard summary displays Moodle's native unread count and links to
-        // Moodle's own notification preference controls.
+        // The dashboard summary uses the same popup-notification count as Boost's bell.
         await page.goto(new URL('/my/', process.env.BASE_URL).toString(), {waitUntil: 'domcontentloaded'});
         const notificationSummary = page.locator('.projectn-notification-summary');
-        if (await notificationSummary.count() !== 1 || !(await notificationSummary.isVisible())) {
-            throw new Error('The native notification summary is missing from the learner dashboard.');
+        await notificationSummary.waitFor({state: 'visible', timeout: 10000});
+        if (await notificationSummary.count() !== 1) {
+            throw new Error('The native notification summary must appear exactly once.');
         }
         const notificationCountText = await notificationSummary.locator('.projectn-notification-summary__count').innerText();
         const notificationCount = notificationCountText.match(/\d+/);
-        if (!notificationCount) {
-            throw new Error('The native notification summary does not show a numeric unread count: ' + notificationCountText);
+        if (!notificationCount || Number(notificationCount[0]) < 1) {
+            throw new Error('The native notification summary does not show an unread popup notification: ' + notificationCountText);
         }
-        const notificationPreferences = notificationSummary.getByRole('link', {name: 'Notification preferences', exact: true});
-        if (await notificationPreferences.count() !== 1) {
-            throw new Error('The native notification preferences link is missing.');
+        const notificationsLink = notificationSummary.getByRole('link', {name: 'View notifications', exact: true});
+        if (await notificationsLink.count() !== 1) {
+            throw new Error('The native notifications page link is missing.');
         }
-        await notificationPreferences.click();
-        if (new URL(page.url()).pathname !== '/message/notificationpreferences.php') {
-            throw new Error('The notification preferences link did not open Moodle’s native preferences page.');
+        await notificationsLink.click();
+        if (new URL(page.url()).pathname !== '/message/output/popup/notifications.php') {
+            throw new Error('The notifications link did not open Moodle’s native popup notifications page.');
         }
-        console.log('Learner native notification summary and preferences passed (' + notificationCount[0] + ' unread).');
+        console.log('Learner native popup notification summary and page passed (' + notificationCount[0] + ' unread).');
 
         const courses = [
             {
