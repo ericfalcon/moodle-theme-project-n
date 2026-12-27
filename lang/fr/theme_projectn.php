@@ -35,3 +35,7 @@ $string['teacheractionslabel'] = 'Actions du cours';
 $string['teacheractionparticipants'] = 'Participants';
 $string['teacheractiongrades'] = 'Notes';
 $string['teacheractionsettings'] = 'Paramètres du cours';
+$string['notificationsheading'] = 'Notifications';
+$string['notificationsdescription'] = 'Vos notifications non lues sont gérées par Moodle. Utilisez le menu natif des notifications pour les consulter et vos préférences pour régler leur réception.';
+$string['unreadnotificationscount'] = 'Notifications non lues : {$a}';
+$string['notificationpreferences'] = 'Préférences de notification';
