@@ -64,7 +64,7 @@ class learner_dashboard {
      * granted. The destination performs its normal Moodle/Iomad access checks again.
      *
      * @param \context_course $context Course context.
-     * @param \\stdClass $course Course record with native option fields.
+     * @param \stdClass $course Course record with native option fields.
      * @return array
      */
     private static function get_teacher_actions(\context_course $context, \stdClass $course): array {
