@@ -154,6 +154,12 @@ const repairUserMenuName = () => {
  * @param {string} page Note for filters that update the page.
  */
 const contextChanges = (list, page) => {
+    // Keep the visually hidden descriptions inside the main landmark. Otherwise axe-core
+    // correctly reports the explanatory text as content outside any landmark.
+    const landmark = document.querySelector('main, [role="main"]');
+    if (!landmark) {
+        return;
+    }
     const note = (id, text) => {
         if (!text || document.getElementById(id)) {
             return;
@@ -162,7 +168,7 @@ const contextChanges = (list, page) => {
         element.id = id;
         element.className = 'sr-only visually-hidden';
         element.textContent = text;
-        document.body.append(element);
+        landmark.append(element);
     };
     note('projectn-note-updates', list);
     note('projectn-note-changes', page);
