@@ -115,7 +115,7 @@ final class learner_dashboard_test extends \advanced_testcase {
             $context['teachercourses'][0]['actions'][0]['url']
         );
         $this->assertStringContainsString(
-            '/grade/report/grader/index.php?id=' . $course->id,
+            '/grade/report/index.php?id=' . $course->id,
             $context['teachercourses'][0]['actions'][1]['url']
         );
     }
