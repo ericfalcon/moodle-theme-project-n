@@ -35,3 +35,7 @@ $string['teacheractionslabel'] = 'Course actions';
 $string['teacheractionparticipants'] = 'Participants';
 $string['teacheractiongrades'] = 'Gradebook';
 $string['teacheractionsettings'] = 'Course settings';
+$string['notificationsheading'] = 'Notifications';
+$string['notificationsdescription'] = 'Your unread notifications are managed in Moodle. Open the native notification menu to read them and manage how they are delivered in your preferences.';
+$string['unreadnotificationscount'] = 'Unread notifications: {$a}';
+$string['notificationpreferences'] = 'Notification preferences';
