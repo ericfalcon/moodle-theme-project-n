@@ -290,6 +290,20 @@ async function verifyNavigationAndUserMenu(page, width, pageName) {
             });
         }
     });
+    // Moodle/Iomad may keep the course-index drawer open on dashboard and course pages.
+    // Close it before clicking the user menu so the drawer's overlay cannot intercept the pointer.
+    const courseIndexDrawer = page.locator('#theme_boost-drawers-courseindex');
+    if (await courseIndexDrawer.count() && await courseIndexDrawer.evaluate(element => element.classList.contains('show'))) {
+        const closeDrawer = courseIndexDrawer.locator('[data-action="closedrawer"]').first();
+        if (await closeDrawer.count()) {
+            await closeDrawer.click();
+            await page.waitForFunction(() => {
+                const drawer = document.querySelector('#theme_boost-drawers-courseindex');
+                return !drawer || !drawer.classList.contains('show');
+            });
+        }
+    }
+
     await userMenuToggle.click();
     await page.waitForFunction(() => {
         const menu = document.querySelector('#user-action-menu');
@@ -518,6 +532,13 @@ function getPlatformCoreExclusion(pageName, violation) {
                 target.includes('block-timeline') &&
                 /button\[aria-label="(?:Filter timeline by date|Sort timeline items)"\]/.test(target)))) {
         return 'Moodle/Iomad 4.5 native block_timeline buttons have an accessible name that omits their visible selected label; Project N does not override this core block or its filter templates.';
+    }
+
+    if ((platform === 'Moodle' || platform === 'Iomad') && version === '4.5' &&
+            (pageName === 'dashboard' || pageName === 'learner-dashboard') &&
+            violation.id === 'label-content-name-mismatch' &&
+            violation.nodes.every(node => /aria-label="(?:Filter timeline by date|Sort timeline items)"/.test(node.html))) {
+        return 'Moodle/Iomad 4.5 core Timeline buttons have an accessible-name mismatch; Project N does not override this native block.';
     }
 
     if (platform === 'Moodle' && version === '5.3' && pageName === 'learner-dashboard' &&
