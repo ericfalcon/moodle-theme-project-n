@@ -33,9 +33,7 @@ class core_renderer extends \theme_boost\output\core_renderer {
         }
 
         $context = learner_dashboard::get_template_context();
-        // Render the native notification summary once, even when both course views apply.
-        $dashboard = $this->render_from_template('theme_projectn/dashboard_notifications', $context);
-
+        $dashboard = '';
         if (!empty($context['haslearnercourses'])) {
             $dashboard .= $this->render_from_template('theme_projectn/dashboard_learner', $context);
         }
