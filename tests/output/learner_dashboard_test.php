@@ -18,6 +18,22 @@ use theme_projectn\output\learner_dashboard;
 #[\PHPUnit\Framework\Attributes\CoversClass(learner_dashboard::class)]
 final class learner_dashboard_test extends \advanced_testcase {
     /**
+     * The dashboard applies only to the authenticated user's native dashboard page.
+     */
+    public function test_applies_uses_moodle_page_type_and_authentication(): void {
+        $this->resetAfterTest();
+        $user = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+
+        global $PAGE;
+        $PAGE->set_pagetype('my-index');
+        $this->assertTrue(learner_dashboard::applies($PAGE));
+
+        $PAGE->set_pagetype('course-view');
+        $this->assertFalse(learner_dashboard::applies($PAGE));
+    }
+
+    /**
      * A user without active course enrolments receives the common empty state.
      */
     public function test_empty_state_for_user_without_enrolments(): void {
