@@ -314,8 +314,55 @@ if (!$DB->record_exists('page', ['course' => $singleactivitycourse->id, 'name' =
 }
 rebuild_course_cache($singleactivitycourse->id, true);
 
+// Prepare a separate editing teacher for the native teacher-dashboard browser checks.
+$teacherusername = 'projectnteacher';
+$teacherpassword = 'ProjectN-Teacher!2026';
+if ($DB->record_exists('user', ['username' => $teacherusername, 'mnethostid' => $CFG->mnet_localhost_id])) {
+    $teacher = $DB->get_record('user', [
+        'username' => $teacherusername,
+        'mnethostid' => $CFG->mnet_localhost_id,
+    ], '*', MUST_EXIST);
+} else {
+    $teacher = (object)[
+        'auth' => 'manual',
+        'confirmed' => 1,
+        'mnethostid' => $CFG->mnet_localhost_id,
+        'username' => $teacherusername,
+        'password' => $teacherpassword,
+        'firstname' => 'Project',
+        'lastname' => 'Teacher',
+        'email' => 'projectn-teacher@example.invalid',
+        'emailstop' => 0,
+    ];
+    $teacher->id = user_create_user($teacher);
+}
+if ($company) {
+    $company->assign_user_to_company($teacher->id);
+    $company->add_course($course);
+}
+$editingroles = get_archetype_roles('editingteacher');
+$editingrole = reset($editingroles);
+if (!$editingrole) {
+    throw new moodle_exception('missingrole', 'error', '', 'editingteacher');
+}
+$manualinstanceid = null;
+foreach (enrol_get_instances($course->id, true) as $candidate) {
+    if ($candidate->enrol === 'manual') {
+        $manualinstanceid = $candidate->id;
+        break;
+    }
+}
+if (!$manualinstanceid) {
+    $manualinstanceid = $manual->add_instance($course, ['status' => ENROL_INSTANCE_ENABLED]);
+}
+$teacherinstance = $DB->get_record('enrol', ['id' => $manualinstanceid], '*', MUST_EXIST);
+$manual->enrol_user($teacherinstance, $teacher->id, $editingrole->id, 0, 0, ENROL_USER_ACTIVE);
+if ($company) {
+    call_user_func([$companyuserclass, 'enrol'], $teacher, $course->id, $company->id, $editingrole->id);
+}
+
 $githubenv = getenv('GITHUB_ENV');
 if ($githubenv) {
-    file_put_contents($githubenv, "LEARNER_USERNAME={$username}\nLEARNER_PASSWORD={$password}\nLEARNER_COURSE_ID={$course->id}\nLEARNER_WEEKLY_COURSE_ID={$weeklycourse->id}\nLEARNER_SINGLEACTIVITY_COURSE_ID={$singleactivitycourse->id}\n", FILE_APPEND);
+    file_put_contents($githubenv, "LEARNER_USERNAME={$username}\nLEARNER_PASSWORD={$password}\nLEARNER_COURSE_ID={$course->id}\nLEARNER_WEEKLY_COURSE_ID={$weeklycourse->id}\nLEARNER_SINGLEACTIVITY_COURSE_ID={$singleactivitycourse->id}\nTEACHER_USERNAME={$teacherusername}\nTEACHER_PASSWORD={$teacherpassword}\nTEACHER_COURSE_ID={$course->id}\n", FILE_APPEND);
 }
 echo "Prepared learner {$username}, enrolled in course {$course->id}.\n";
