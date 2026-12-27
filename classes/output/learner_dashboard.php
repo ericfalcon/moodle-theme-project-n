@@ -158,7 +158,7 @@ class learner_dashboard {
 
         // The count comes from Moodle's native notification API. Delivery, reading
         // and notification preferences remain entirely under Moodle's control.
-        $unreadnotificationcount = \\core_message\\external\\get_unread_notification_count::execute((int) $USER->id);
+        $unreadnotificationcount = \core_message\external\get_unread_notification_count::execute((int) $USER->id);
 
         return [
             'unreadnotificationcount' => $unreadnotificationcount,
@@ -169,7 +169,7 @@ class learner_dashboard {
             ),
             'notificationsheading' => get_string('notificationsheading', 'theme_projectn'),
             'notificationsdescription' => get_string('notificationsdescription', 'theme_projectn'),
-            'notificationpreferencesurl' => (new \\moodle_url('/message/notificationpreferences.php'))->out(false),
+            'notificationpreferencesurl' => (new \moodle_url('/message/notificationpreferences.php'))->out(false),
             'notificationpreferenceslabel' => get_string('notificationpreferences', 'theme_projectn'),
             'learnerheading' => get_string('learnerdashboardheading', 'theme_projectn'),
             'learnerdescription' => get_string('learnerdashboarddescription', 'theme_projectn'),
