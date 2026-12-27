@@ -58,6 +58,47 @@ class learner_dashboard {
     }
 
     /**
+     * Build the native course-management shortcuts available to the current user.
+     *
+     * Each destination is exposed only when its own effective course capability is
+     * granted. The destination performs its normal Moodle/Iomad access checks again.
+     *
+     * @param \\context_course $context Course context.
+     * @param int $courseid Course id.
+     * @return array
+     */
+    private static function get_teacher_actions(\\context_course $context, int $courseid): array {
+        $actions = [];
+
+        if (has_capability('moodle/course:viewparticipants', $context)) {
+            $actions[] = [
+                'key' => 'participants',
+                'label' => get_string('teacheractionparticipants', 'theme_projectn'),
+                'url' => (new \\moodle_url('/user/index.php', ['id' => $courseid]))->out(false),
+            ];
+        }
+
+        if (has_capability('moodle/grade:viewall', $context)
+                && has_capability('gradereport/grader:view', $context)) {
+            $actions[] = [
+                'key' => 'grades',
+                'label' => get_string('teacheractiongrades', 'theme_projectn'),
+                'url' => (new \\moodle_url('/grade/report/grader/index.php', ['id' => $courseid]))->out(false),
+            ];
+        }
+
+        if (has_capability('moodle/course:update', $context)) {
+            $actions[] = [
+                'key' => 'settings',
+                'label' => get_string('teacheractionsettings', 'theme_projectn'),
+                'url' => (new \\moodle_url('/course/edit.php', ['id' => $courseid]))->out(false),
+            ];
+        }
+
+        return $actions;
+    }
+
+    /**
      * Build the Mustache context from the user's native course enrolments.
      *
      * No progress, next-activity or calendar aggregation is performed here:
@@ -98,7 +139,10 @@ class learner_dashboard {
             ];
 
             if ($isteacher) {
-                $teachercourses[] = $card;
+                $teachercard = $card;
+                $teachercard['actions'] = self::get_teacher_actions($coursecontext, (int) $course->id);
+                $teachercard['hasactions'] = !empty($teachercard['actions']);
+                $teachercourses[] = $teachercard;
             }
             // Enrolment through Moodle's native course API remains the fallback
             // for learner presentation when no explicit student archetype exists.
@@ -117,6 +161,7 @@ class learner_dashboard {
             'learnercourses' => $learnercourses,
             'teacherheading' => get_string('teacherdashboardheading', 'theme_projectn'),
             'teacherdescription' => get_string('teacherdashboarddescription', 'theme_projectn'),
+            'teacheractionslabel' => get_string('teacheractionslabel', 'theme_projectn'),
             'hasteachercourses' => !empty($teachercourses),
             'hasanycourses' => !empty($learnercourses) || !empty($teachercourses),
             'teachercourses' => $teachercourses,
