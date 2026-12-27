@@ -64,10 +64,10 @@ class learner_dashboard {
      * granted. The destination performs its normal Moodle/Iomad access checks again.
      *
      * @param \context_course $context Course context.
-     * @param int $courseid Course id.
+     * @param \\stdClass $course Course record with native option fields.
      * @return array
      */
-    private static function get_teacher_actions(\\context_course $context, \\stdClass $course): array {
+    private static function get_teacher_actions(\context_course $context, \stdClass $course): array {
         $actions = [];
         $navigationoptions = course_get_user_navigation_options($context, $course);
         $administrationoptions = course_get_user_administration_options($course, $context);
@@ -76,7 +76,7 @@ class learner_dashboard {
             $actions[] = [
                 'key' => 'participants',
                 'label' => get_string('teacheractionparticipants', 'theme_projectn'),
-                'url' => (new \\moodle_url('/user/index.php', ['id' => $course->id]))->out(false),
+                'url' => (new \moodle_url('/user/index.php', ['id' => $course->id]))->out(false),
             ];
         }
 
@@ -85,7 +85,7 @@ class learner_dashboard {
                 'key' => 'grades',
                 'label' => get_string('teacheractiongrades', 'theme_projectn'),
                 // Let Moodle redirect to the last or best available native grade report.
-                'url' => (new \\moodle_url('/grade/report/index.php', ['id' => $course->id]))->out(false),
+                'url' => (new \moodle_url('/grade/report/index.php', ['id' => $course->id]))->out(false),
             ];
         }
 
@@ -93,7 +93,7 @@ class learner_dashboard {
             $actions[] = [
                 'key' => 'settings',
                 'label' => get_string('teacheractionsettings', 'theme_projectn'),
-                'url' => (new \\moodle_url('/course/edit.php', ['id' => $course->id]))->out(false),
+                'url' => (new \moodle_url('/course/edit.php', ['id' => $course->id]))->out(false),
             ];
         }
 
