@@ -219,9 +219,9 @@ final class learner_dashboard_test extends \advanced_testcase {
 
 
     /**
-     * A course with both native learner and teacher assignments appears in both views.
+     * Effective teaching capability takes precedence over an additional learner assignment.
      */
-    public function test_same_course_can_appear_in_both_sections_for_multiple_roles(): void {
+    public function test_same_course_is_classified_by_effective_teaching_capability(): void {
         $this->resetAfterTest();
         $course = $this->getDataGenerator()->create_course([
             'fullname' => 'Formation à double rôle',
@@ -240,7 +240,9 @@ final class learner_dashboard_test extends \advanced_testcase {
 
         $context = learner_dashboard::get_template_context();
 
-        $this->assertSame('Formation à double rôle', $context['learnercourses'][0]['fullname']);
+        $this->assertFalse($context['haslearnercourses']);
+        $this->assertTrue($context['hasteachercourses']);
+        $this->assertCount(1, $context['teachercourses']);
         $this->assertSame('Formation à double rôle', $context['teachercourses'][0]['fullname']);
     }
 
@@ -282,7 +284,7 @@ final class learner_dashboard_test extends \advanced_testcase {
     }
 
     /**
-     * A manager with grade:viewall remains a learner when enrolled as a student and also gets the teacher view.
+     * A manager with grade:viewall is presented as teaching, regardless of role names.
      */
     public function test_manager_with_grade_viewall_capability_appears_in_both_sections(): void {
         $this->resetAfterTest();
@@ -304,8 +306,7 @@ final class learner_dashboard_test extends \advanced_testcase {
         $context = learner_dashboard::get_template_context();
 
         $this->assertTrue($context['hasteachercourses']);
-        $this->assertTrue($context['haslearnercourses']);
-        $this->assertSame('Formation de gestion', $context['learnercourses'][0]['fullname']);
+        $this->assertFalse($context['haslearnercourses']);
         $this->assertSame('Formation de gestion', $context['teachercourses'][0]['fullname']);
     }
 }
