@@ -167,7 +167,7 @@ const contextChanges = (list, page) => {
     note('projectn-note-updates', list);
     note('projectn-note-changes', page);
     const describe = (selector, id) => document.querySelectorAll(selector).forEach((control) => {
-        const ids = (control.getAttribute('aria-describedby') || '').split(/\\s+/).filter(Boolean);
+        const ids = (control.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
         if (document.getElementById(id) && !ids.includes(id)) {
             control.setAttribute('aria-describedby', [...ids, id].join(' '));
         }
