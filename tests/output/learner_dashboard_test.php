@@ -50,6 +50,38 @@ final class learner_dashboard_test extends \advanced_testcase {
         $this->assertSame([], $context['teachercourses']);
         $this->assertFalse($context['hasanycourses']);
         $this->assertNotEmpty($context['emptytitle']);
+        $this->assertSame(0, $context['unreadnotificationcount']);
+        $this->assertSame(
+            get_string('unreadnotificationscount', 'theme_projectn', 0),
+            $context['unreadnotificationscountlabel']
+        );
+        $this->assertStringContainsString(
+            '/message/notificationpreferences.php',
+            $context['notificationpreferencesurl']
+        );
+    }
+
+    /**
+     * The dashboard count reflects unread notifications from Moodle's native API.
+     */
+    public function test_unread_notification_count_uses_native_message_api(): void {
+        $this->resetAfterTest();
+        $user = $this->getDataGenerator()->create_user();
+        $sender = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+
+        \\core_message\\tests\\helper::send_fake_unread_notification(
+            $sender,
+            $user,
+            'Project N notification count test'
+        );
+
+        $context = learner_dashboard::get_template_context();
+        $this->assertSame(1, $context['unreadnotificationcount']);
+        $this->assertSame(
+            get_string('unreadnotificationscount', 'theme_projectn', 1),
+            $context['unreadnotificationscountlabel']
+        );
     }
 
     /**
