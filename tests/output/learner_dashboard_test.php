@@ -228,6 +228,7 @@ final class learner_dashboard_test extends \advanced_testcase {
         assign_capability('moodle/grade:viewall', CAP_ALLOW, $roleid, $coursecontext->id);
         // Moodle's native helper also allows course:enrolreview to view participants.
         assign_capability('moodle/course:enrolreview', CAP_ALLOW, $roleid, $coursecontext->id);
+        assign_capability('gradereport/grader:view', CAP_ALLOW, $roleid, $coursecontext->id);
 
         // Enrol with the Iomad-like role: the capability, not its archetype name,
         // is what identifies the teaching assignment.
@@ -239,7 +240,7 @@ final class learner_dashboard_test extends \advanced_testcase {
         $this->assertTrue($context['hasteachercourses']);
         $this->assertCount(1, $context['teachercourses']);
         $this->assertSame('Formation Iomad', $context['teachercourses'][0]['fullname']);
-        $this->assertSame(['participants'], array_column($context['teachercourses'][0]['actions'], 'key'));
+        $this->assertSame(['participants', 'grades'], array_column($context['teachercourses'][0]['actions'], 'key'));
     }
 
     /**
