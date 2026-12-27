@@ -149,6 +149,7 @@ class learner_dashboard {
         $learnercourses = array_slice($learnercourses, 0, 6);
         $teachercourses = array_slice($teachercourses, 0, 6);
 
+        return [
             'learnerheading' => get_string('learnerdashboardheading', 'theme_projectn'),
             'learnerdescription' => get_string('learnerdashboarddescription', 'theme_projectn'),
             'haslearnercourses' => !empty($learnercourses),
