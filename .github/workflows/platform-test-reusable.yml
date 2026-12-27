@@ -208,6 +208,15 @@ jobs:
           BASE_URL: ${{ env.MOODLE_URL }}
         run: node tests/ci/learner-course-check.cjs
 
+      - name: Verify teacher dashboard and native course actions
+        if: inputs.run_axe
+        env:
+          BASE_URL: ${{ env.MOODLE_URL }}
+          TEACHER_USERNAME: ${{ env.TEACHER_USERNAME }}
+          TEACHER_PASSWORD: ${{ env.TEACHER_PASSWORD }}
+          TEACHER_COURSE_ID: ${{ env.TEACHER_COURSE_ID }}
+        run: node tests/ci/teacher-course-check.cjs
+
       - name: Run axe-core browser audit
         if: inputs.run_axe
         env:
