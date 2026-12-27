@@ -286,7 +286,7 @@ final class learner_dashboard_test extends \advanced_testcase {
     /**
      * A manager with grade:viewall is presented as teaching, regardless of role names.
      */
-    public function test_manager_with_grade_viewall_capability_appears_in_both_sections(): void {
+    public function test_manager_with_grade_viewall_capability_is_classified_as_teacher(): void {
         $this->resetAfterTest();
         $course = $this->getDataGenerator()->create_course([
             'fullname' => 'Formation de gestion',
