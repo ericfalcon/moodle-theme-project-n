@@ -10,8 +10,8 @@ Une phase n'est considérée comme terminée que lorsque ses livrables et critè
 |---|---|---|---|
 | P0 | Cadrage, spécifications et décisions | MVP | En cours |
 | P1 | Socle Boost, design system et premiers composants d'interface | MVP | Socle et CI validés sur les quatre environnements de référence au 12/11/2026 ; clôture fonctionnelle globale à confirmer par revue des critères P1 |
-| P2 | Espace apprenant | MVP | En cours sur `feature/p2-learner-workspace` : tableau de bord, navigation mobile et page de cours native ; parcours topics/weeks/singleactivity, disponibilité conditionnelle, responsive et axe-core validés sur Moodle 4.5/5.3 et Iomad 4.5/5.2 au 26/12/2026 ; formats additionnels, validations manuelles et P2.3 notifications restent à compléter |
-| P3 | Espace formateur | MVP progressif | Première tranche en cours sur `feature/p3-teacher-course-actions` : raccourcis natifs par capacité effective dans les cartes de cours ; validation CI et parcours navigateur à réaliser |
+| P2 | Espace apprenant | MVP | P2.1 et première tranche P2.2 fusionnées ; reprise de P2.3 notifications natives sur `feature/p2.3-native-notifications-v2`, validation CI en cours ; formats additionnels et validations manuelles restent à compléter |
+| P3 | Espace formateur | MVP progressif | Première tranche fusionnée dans `main` (PR #7) : raccourcis natifs vers participants, notes et paramètres, affichés selon les API/capacités Moodle/Iomad ; CI verte sur les quatre environnements de référence |
 | P4 | Espace administrateur | Version 1.x, après cadrage de la valeur ajoutée | À réaliser |
 | P5 | Adaptation Iomad | Fondations et cloisonnement dans le MVP | À réaliser |
 | P6 | Stabilisation et validation | MVP / version 1.0 | À réaliser |
