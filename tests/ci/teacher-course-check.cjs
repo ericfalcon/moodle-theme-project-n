@@ -69,6 +69,20 @@ async function main() {
             }
         }
 
+        await page.addScriptTag({path: require.resolve('axe-core/axe.min.js')});
+        const accessibility = await page.evaluate(async () => window.axe.run(
+            document.querySelector('.projectn-teacher-dashboard'),
+            {runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']}},
+        ));
+        if (accessibility.violations.length) {
+            throw new Error('Teacher dashboard accessibility violations: ' +
+                JSON.stringify(accessibility.violations.map(item => ({
+                    id: item.id,
+                    impact: item.impact,
+                    targets: item.nodes.map(node => node.target),
+                }))));
+        }
+
         // Verify that the native destinations accept the editing teacher session.
         for (const link of links) {
             await page.goto(new URL(link.href, process.env.BASE_URL).toString(), {
