@@ -19,6 +19,15 @@
                             <p class="projectn-course-card__eyebrow">{{shortname}}</p>
                             <h3 class="projectn-course-card__title"><a href="{{url}}">{{fullname}}</a></h3>
                             <a class="projectn-course-card__action" href="{{url}}">{{opencourselabel}}</a>
+                            {{#hasactions}}
+                                <div class="projectn-teacher-course-actions" role="group" aria-label="{{teacheractionslabel}}">
+                                    <ul>
+                                        {{#actions}}
+                                            <li><a href="{{url}}">{{label}}</a></li>
+                                        {{/actions}}
+                                    </ul>
+                                </div>
+                            {{/hasactions}}
                         </div>
                     </li>
                 {{/teachercourses}}

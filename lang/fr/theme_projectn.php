@@ -14,20 +14,24 @@ $string['primarynavigation'] = 'Navigation principale de Moodle';
 $string['secondarynavigation'] = 'Navigation secondaire de Moodle';
 $string['navigationlandmark'] = 'Navigation Moodle : {$a}';
 $string['home'] = 'Accueil';
-$string['courses'] = 'Parcours';
+$string['courses'] = 'Cours';
 $string['calendar'] = 'Calendrier';
 $string['menusite'] = 'Menu du site';
 $string['menupage'] = 'Menu de la page';
 
 
-$string['learnerdashboardheading'] = 'Mes parcours en tant que stagiaire';
-$string['learnerdashboarddescription'] = 'Retrouvez les parcours auxquels vous participez en tant que stagiaire.';
-$string['learnerdashboardallcourses'] = 'Voir tous mes parcours';
-$string['learnerdashboardopencourse'] = 'Ouvrir le parcours';
-$string['learnerdashboardemptytitle'] = 'Aucun parcours en tant que stagiaire';
-$string['learnerdashboardemptydescription'] = 'Les parcours auxquels vous êtes inscrit comme stagiaire apparaîtront ici.';
-$string['teacherdashboardheading'] = 'Mes parcours en tant que formateur';
-$string['teacherdashboarddescription'] = 'Retrouvez les parcours dans lesquels vous intervenez comme formateur.';
-$string['teacherdashboardemptytitle'] = 'Aucun parcours en tant que formateur';
-$string['teacherdashboardemptydescription'] = 'Les parcours dans lesquels vous intervenez comme formateur apparaîtront ici.';
+$string['learnerdashboardheading'] = 'Mes cours';
+$string['learnerdashboarddescription'] = 'Retrouvez les cours auxquels vous êtes inscrit.';
+$string['learnerdashboardallcourses'] = 'Voir tous les cours';
+$string['learnerdashboardopencourse'] = 'Ouvrir le cours';
+$string['learnerdashboardemptytitle'] = 'Aucun cours à afficher';
+$string['learnerdashboardemptydescription'] = 'Les cours auxquels vous êtes inscrit apparaîtront ici.';
+$string['teacherdashboardheading'] = 'Cours que j’enseigne';
+$string['teacherdashboarddescription'] = 'Retrouvez les cours sur lesquels vos droits vous permettent d’enseigner.';
+$string['teacherdashboardemptytitle'] = 'Aucun cours à enseigner';
+$string['teacherdashboardemptydescription'] = 'Les cours sur lesquels vos droits vous permettent d’enseigner apparaîtront ici.';
 
+$string['teacheractionslabel'] = 'Actions du cours';
+$string['teacheractionparticipants'] = 'Participants';
+$string['teacheractiongrades'] = 'Notes';
+$string['teacheractionsettings'] = 'Paramètres du cours';

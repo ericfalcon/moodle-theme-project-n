@@ -529,6 +529,33 @@ summary:focus-visible,
 
 
 
+/* Teacher dashboard shortcuts: native course actions remain capability-gated in PHP. */
+.projectn-teacher-course-actions {
+    width: 100%;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--projectn-color-border);
+}
+
+.projectn-teacher-course-actions ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.projectn-teacher-course-actions a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    color: var(--projectn-color-link);
+    font-weight: 600;
+    text-underline-offset: 0.2em;
+    overflow-wrap: anywhere;
+}
+
 /* Mobile primary navigation: fixed bottom bar with safe-area support. */
 .projectn-global-navigation__icon {
     display: inline-flex;

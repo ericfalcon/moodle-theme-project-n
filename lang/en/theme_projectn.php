@@ -20,14 +20,18 @@ $string['menusite'] = 'Site menu';
 $string['menupage'] = 'Page menu';
 
 
-$string['learnerdashboardheading'] = 'My courses as a learner';
-$string['learnerdashboarddescription'] = 'Find the courses you attend as a learner.';
+$string['learnerdashboardheading'] = 'My courses';
+$string['learnerdashboarddescription'] = 'Find the courses you are enrolled in.';
 $string['learnerdashboardallcourses'] = 'View all courses';
 $string['learnerdashboardopencourse'] = 'Open course';
-$string['learnerdashboardemptytitle'] = 'No courses as a learner';
-$string['learnerdashboardemptydescription'] = 'Courses where you are enrolled as a learner will appear here.';
-$string['teacherdashboardheading'] = 'My courses as a teacher';
-$string['teacherdashboarddescription'] = 'Find the courses where you teach or provide training.';
-$string['teacherdashboardemptytitle'] = 'No courses as a teacher';
-$string['teacherdashboardemptydescription'] = 'Courses where you have a teaching role will appear here.';
+$string['learnerdashboardemptytitle'] = 'No courses to display';
+$string['learnerdashboardemptydescription'] = 'Courses you are enrolled in will appear here.';
+$string['teacherdashboardheading'] = 'Courses I teach';
+$string['teacherdashboarddescription'] = 'Find the courses where your permissions allow you to teach.';
+$string['teacherdashboardemptytitle'] = 'No courses to teach';
+$string['teacherdashboardemptydescription'] = 'Courses where your permissions allow you to teach will appear here.';
 
+$string['teacheractionslabel'] = 'Course actions';
+$string['teacheractionparticipants'] = 'Participants';
+$string['teacheractiongrades'] = 'Gradebook';
+$string['teacheractionsettings'] = 'Course settings';

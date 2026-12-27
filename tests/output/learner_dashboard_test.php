@@ -108,6 +108,43 @@ final class learner_dashboard_test extends \advanced_testcase {
             '/course/view.php?id=' . $course->id,
             $context['teachercourses'][0]['url']
         );
+        $actionkeys = array_column($context['teachercourses'][0]['actions'], 'key');
+        $this->assertSame(['participants', 'grades'], $actionkeys);
+        $this->assertStringContainsString(
+            '/user/index.php?id=' . $course->id,
+            $context['teachercourses'][0]['actions'][0]['url']
+        );
+        $this->assertStringContainsString(
+            '/grade/report/index.php?id=' . $course->id,
+            $context['teachercourses'][0]['actions'][1]['url']
+        );
+    }
+
+    /**
+     * Editing teachers receive the native course settings shortcut through course:update.
+     */
+    public function test_course_settings_shortcut_requires_effective_update_capability(): void {
+        $this->resetAfterTest();
+        $course = $this->getDataGenerator()->create_course([
+            'fullname' => 'Course settings capability',
+            'shortname' => 'TEACH-SETTINGS',
+        ]);
+        $user = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+
+        $editingroles = get_archetype_roles('editingteacher');
+        $editingrole = reset($editingroles);
+        $this->getDataGenerator()->enrol_user($user->id, $course->id, $editingrole->id);
+
+        $context = learner_dashboard::get_template_context();
+        $actions = $context['teachercourses'][0]['actions'];
+        $actionkeys = array_column($actions, 'key');
+
+        $this->assertContains('settings', $actionkeys);
+        $settingsaction = array_values(array_filter($actions, static function(array $action): bool {
+            return $action['key'] === 'settings';
+        }))[0];
+        $this->assertStringContainsString('/course/edit.php?id=' . $course->id, $settingsaction['url']);
     }
 
     /**
@@ -189,6 +226,9 @@ final class learner_dashboard_test extends \advanced_testcase {
         );
         $coursecontext = \context_course::instance($course->id);
         assign_capability('moodle/grade:viewall', CAP_ALLOW, $roleid, $coursecontext->id);
+        // Moodle's native helper also allows course:enrolreview to view participants.
+        assign_capability('moodle/course:enrolreview', CAP_ALLOW, $roleid, $coursecontext->id);
+        assign_capability('gradereport/grader:view', CAP_ALLOW, $roleid, $coursecontext->id);
 
         // Enrol with the Iomad-like role: the capability, not its archetype name,
         // is what identifies the teaching assignment.
@@ -200,6 +240,7 @@ final class learner_dashboard_test extends \advanced_testcase {
         $this->assertTrue($context['hasteachercourses']);
         $this->assertCount(1, $context['teachercourses']);
         $this->assertSame('Formation Iomad', $context['teachercourses'][0]['fullname']);
+        $this->assertSame(['participants', 'grades'], array_column($context['teachercourses'][0]['actions'], 'key'));
     }
 
     /**
