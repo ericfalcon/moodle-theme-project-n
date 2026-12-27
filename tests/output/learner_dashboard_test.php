@@ -142,6 +142,33 @@ final class learner_dashboard_test extends \advanced_testcase {
         $this->assertSame('Formation animée', $context['teachercourses'][0]['fullname']);
     }
 
+
+    /**
+     * A course with both native learner and teacher assignments appears in both views.
+     */
+    public function test_same_course_can_appear_in_both_sections_for_multiple_roles(): void {
+        $this->resetAfterTest();
+        $course = $this->getDataGenerator()->create_course([
+            'fullname' => 'Formation à double rôle',
+            'shortname' => 'DUAL-ROLE',
+        ]);
+        $user = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+
+        $studentroles = get_archetype_roles('student');
+        $studentrole = reset($studentroles);
+        $this->getDataGenerator()->enrol_user($user->id, $course->id, $studentrole->id);
+
+        $teacherroles = get_archetype_roles('teacher');
+        $teacherrole = reset($teacherroles);
+        role_assign($teacherrole->id, $user->id, \\context_course::instance($course->id)->id);
+
+        $context = learner_dashboard::get_template_context();
+
+        $this->assertSame('Formation à double rôle', $context['learnercourses'][0]['fullname']);
+        $this->assertSame('Formation à double rôle', $context['teachercourses'][0]['fullname']);
+    }
+
     /**
      * Iomad teaching archetypes are recognised through the native role archetype.
      */

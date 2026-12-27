@@ -67,13 +67,15 @@ class learner_dashboard {
         foreach ($enrolledcourses as $course) {
             $coursecontext = \context_course::instance($course->id);
             $assignedroles = get_user_roles($coursecontext, $USER->id, true);
+            $islearner = false;
             $isteacher = false;
 
             foreach ($assignedroles as $assignedrole) {
                 $archetype = $roles[$assignedrole->roleid]->archetype ?? '';
                 if (in_array($archetype, self::TEACHER_ARCHETYPES, true)) {
                     $isteacher = true;
-                    break;
+                } else if ($archetype === 'student') {
+                    $islearner = true;
                 }
             }
 
@@ -85,7 +87,10 @@ class learner_dashboard {
 
             if ($isteacher) {
                 $teachercourses[] = $card;
-            } else {
+            }
+            // Enrolment through Moodle's native course API remains the fallback
+            // for learner presentation when no explicit student archetype exists.
+            if ($islearner || !$isteacher) {
                 $learnercourses[] = $card;
             }
         }
