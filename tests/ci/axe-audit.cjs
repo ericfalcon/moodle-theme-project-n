@@ -494,6 +494,18 @@ function getPlatformCoreExclusion(pageName, violation) {
         return 'Iomad core company-administration tab colour contrast is outside the Project N learner interface.';
     }
 
+    // Moodle/Iomad 4.5 core Timeline buttons expose a generic aria-label that
+    // does not contain their visible selected label. The block is native and its
+    // templates are not overridden by Project N; report it as platform-core debt.
+    if (version === '4.5' && (platform === 'Moodle' || platform === 'Iomad') &&
+            (pageName === 'dashboard' || pageName === 'learner-dashboard') &&
+            violation.id === 'label-content-name-mismatch' &&
+            violation.nodes.every(node => node.target.some(target =>
+                target.includes('block-timeline') &&
+                /button\\[aria-label="(?:Filter timeline by date|Sort timeline items)"\\]/.test(target)))) {
+        return 'Moodle/Iomad 4.5 native block_timeline buttons have an accessible name that omits their visible selected label; Project N does not override this core block or its filter templates.';
+    }
+
     if (platform === 'Moodle' && version === '5.3' && pageName === 'learner-dashboard' &&
             violation.id === 'label-content-name-mismatch' &&
             ['#groupingdropdown', '#sortingdropdown', '#displaydropdown'].some(target => targets.includes(target))) {
