@@ -360,25 +360,6 @@ if ($company) {
     call_user_func([$companyuserclass, 'enrol'], $teacher, $course->id, $company->id, $editingrole->id);
 }
 
-// Create a popup notification fixture using Moodle's own notification test helper.
-// The relation mirrors message_popup_test_helper, so the bell and dashboard count agree.
-require_once($CFG->dirroot . '/message/classes/tests/helper.php');
-$popupcount = \message_popup\api::count_unread_popup_notifications($learner->id);
-if ($popupcount === 0) {
-    $notificationid = \core_message\tests\helper::send_fake_unread_notification(
-        get_admin(),
-        $learner,
-        'Project N popup notification validation'
-    );
-    $DB->insert_record('message_popup_notifications', (object) [
-        'notificationid' => $notificationid,
-    ]);
-}
-$popupcount = \message_popup\api::count_unread_popup_notifications($learner->id);
-if ($popupcount < 1) {
-    throw new moodle_exception('notificationnotcreated', 'error');
-}
-
 $githubenv = getenv('GITHUB_ENV');
 if ($githubenv) {
     file_put_contents($githubenv, "LEARNER_USERNAME={$username}\nLEARNER_PASSWORD={$password}\nLEARNER_COURSE_ID={$course->id}\nLEARNER_WEEKLY_COURSE_ID={$weeklycourse->id}\nLEARNER_SINGLEACTIVITY_COURSE_ID={$singleactivitycourse->id}\nTEACHER_USERNAME={$teacherusername}\nTEACHER_PASSWORD={$teacherpassword}\nTEACHER_COURSE_ID={$course->id}\n", FILE_APPEND);
