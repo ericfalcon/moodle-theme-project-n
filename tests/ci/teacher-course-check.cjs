@@ -39,8 +39,8 @@ async function main() {
 
         const expected = [
             {name: 'Participants', path: '/user/index.php'},
-            {name: 'Notes', path: '/grade/report/index.php'},
-            {name: 'Paramètres du cours', path: '/course/edit.php'},
+            {name: 'Gradebook', path: '/grade/report/index.php'},
+            {name: 'Course settings', path: '/course/edit.php'},
         ];
         const links = [];
         for (const action of expected) {
