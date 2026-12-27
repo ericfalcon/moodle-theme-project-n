@@ -154,7 +154,6 @@ final class learner_dashboard_test extends \advanced_testcase {
         $user = $this->getDataGenerator()->create_user();
         $this->setUser($user);
 
-        global $DB;
         $roleid = create_role(
             'Iomad company course editor',
             'iomadcourseeditorfixture',
@@ -174,7 +173,6 @@ final class learner_dashboard_test extends \advanced_testcase {
         $this->assertTrue($context['hasteachercourses']);
         $this->assertCount(1, $context['teachercourses']);
         $this->assertSame('Formation Iomad', $context['teachercourses'][0]['fullname']);
-        $DB->delete_records('role', ['id' => $roleid]);
     }
 
     /**
