@@ -18,31 +18,23 @@ defined('MOODLE_INTERNAL') || die();
 class core_renderer extends \theme_boost\output\core_renderer {
 
     /**
-     * Render the native page content, adding the course dashboard on /my/.
+     * Add the theme's learner dashboard while Moodle is building the page header.
      *
-     * The dashboard is prepended inside the main content placeholder, after
-     * Boost has rendered the page header and navigation.
+     * This follows the renderer lifecycle used by mature Moodle themes: the page
+     * type is checked before the main content has started rendering. In
+     * particular, no page body classes or other page metadata are changed from
+     * main_content(), which is too late in Moodle's output lifecycle.
      *
      * @return string
      */
-    public function main_content() {
-        $content = parent::main_content();
+    public function full_header() {
+        $header = parent::full_header();
 
-        if (!isloggedin() || isguestuser()) {
-            return $content;
-        }
-
-        if (!($this->page->url instanceof \moodle_url)) {
-            return $content;
-        }
-
-        if (!in_array($this->page->url->get_path(), ['/my/', '/my/index.php'], true)) {
-            return $content;
+        if (!learner_dashboard::applies($this->page)) {
+            return $header;
         }
 
         $context = learner_dashboard::get_template_context();
-        $dashboard = $this->render_from_template('theme_projectn/learner_dashboard', $context);
-
-        return $dashboard . $content;
+        return $header . $this->render_from_template('theme_projectn/learner_dashboard', $context);
     }
 }
