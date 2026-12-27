@@ -9,7 +9,7 @@ P2 transforme le tableau de bord existant en un espace apprenant cohérent et co
 Incréments livrables :
 1. **P2.1 — Tableau de bord** : deux présentations Mustache (apprenant et formateur), listes de cours issues des inscriptions et rôles natifs, états vides et accès directs.
 2. **P2.2 — Page de cours** : hiérarchie du cours, accès aux sections et activités, navigation native conservée, présentation mobile.
-3. **P2.3 — Échéances et notifications** : améliorer le repérage des notifications non lues via l'API native et faciliter l'accès aux interfaces Moodle, sans reconstruire leur gestion.
+3. **P2.3 — Échéances et notifications** : conserver les interfaces natives Moodle (calendrier, cloche et pages de notifications) ; aucune synthèse ni compteur parallèle n'est ajouté au tableau de bord.
 4. **P2.4 — États et aide** : chargement, absence de contenu, activité indisponible, erreur et aide contextuelle.
 5. **P2.5 — Validation** : parcours complets, tests automatisés et manuels, accessibilité et responsive.
 
@@ -19,7 +19,7 @@ Incréments livrables :
 - Les cours où l'utilisateur intervient comme formateur restent distingués des formations suivies comme apprenant. Un compte peut apparaître dans les deux espaces.
 - Les activités et ressources sont affichées selon leur disponibilité et leur visibilité effectives.
 - Les indicateurs de progression, la prochaine activité et les échéances restent présentés par les interfaces natives Moodle ; le tableau de bord Noria ne les recalcule pas et ne les agrège pas.
-- Les notifications restent celles de Moodle. Le tableau de bord reprend `\\message_popup\\api::count_unread_popup_notifications()`, le même compteur popup que la cloche native de Boost ; le bloc est masqué lorsqu'il vaut zéro et son lien ouvre `/message/output/popup/notifications.php`. La distribution, la lecture et les préférences restent gérées par Moodle.
+- Les notifications restent accessibles par la cloche et les interfaces natives Moodle/Boost. Noria ne duplique ni leur compteur, ni leur liste, ni leurs préférences.
 - Les liens vers les pages natives conservent leurs contrôles d'accès serveur. Masquer un lien n'est jamais une mesure de sécurité.
 
 ## 3. Parcours prioritaires
