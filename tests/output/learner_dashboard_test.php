@@ -61,6 +61,9 @@ final class learner_dashboard_test extends \advanced_testcase {
             '/message/output/popup/notifications.php',
             $context['notificationsurl']
         );
+        global $OUTPUT;
+        $summary = $OUTPUT->render_from_template('theme_projectn/dashboard_notifications', $context);
+        $this->assertStringNotContainsString('projectn-notification-summary', $summary);
     }
 
     /**
@@ -81,6 +84,10 @@ final class learner_dashboard_test extends \advanced_testcase {
         $context = learner_dashboard::get_template_context();
         $this->assertSame(1, $context['unreadnotificationcount']);
         $this->assertTrue($context['hasunreadnotifications']);
+        global $OUTPUT;
+        $summary = $OUTPUT->render_from_template('theme_projectn/dashboard_notifications', $context);
+        $this->assertStringContainsString('projectn-notification-summary', $summary);
+        $this->assertStringContainsString('/message/output/popup/notifications.php', $summary);
     }
 
     /**
