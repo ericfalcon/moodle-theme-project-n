@@ -10,11 +10,11 @@ Le tableau de bord présente les cours pour lesquels l'utilisateur dispose effec
 
 ## 2. Raccourcis de cours
 
-Les raccourcis sont construits dans le contexte du cours et uniquement à partir des capacités effectives de l'utilisateur courant :
+Les raccourcis sont construits dans le contexte du cours et uniquement à partir des capacités effectives de l'utilisateur courant, en privilégiant les API natives Moodle lorsqu'elles encapsulent une règle d'accès :
 
 | Action | Destination native | Capacité requise |
 |---|---|---|
-| Participants | `/user/index.php?id={courseid}` | `moodle/course:viewparticipants` |
+| Participants | `/user/index.php?id={courseid}` | API native `course_can_view_participants()` (capacité `moodle/course:viewparticipants` ou `moodle/course:enrolreview`) |
 | Notes | `/grade/report/grader/index.php?id={courseid}` | `moodle/grade:viewall` et `gradereport/grader:view` |
 | Paramètres du cours | `/course/edit.php?id={courseid}` | `moodle/course:update` |
 
@@ -36,7 +36,7 @@ Le mécanisme de vocabulaire d'Épure a été examiné avant cette évolution. �
 Les tests PHPUnit couvrent :
 - un enseignant non éditeur : participants et notes, sans paramètres du cours ;
 - un enseignant éditeur : présence du raccourci paramètres uniquement avec `moodle/course:update` ;
-- un rôle Iomad de test : présence des participants uniquement lorsque cette capacité est accordée, sans déduire les autres actions de son archétype.
+- un rôle Iomad de test : présence des participants via la capacité alternative `moodle/course:enrolreview`, sans déduire les autres actions de son archétype.
 
 La validation CI sur Moodle 4.5/5.3 et Iomad 4.5/5.2 reste obligatoire avant fusion. Les essais manuels avec des comptes réels, la navigation clavier/lecteur d'écran et les opérations complètes sur smartphone restent à effectuer.
 
