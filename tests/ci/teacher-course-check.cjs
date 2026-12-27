@@ -56,9 +56,13 @@ async function main() {
             links.push({name: action.name, href});
         }
 
+        // Load axe once, then audit the same dashboard at each responsive viewport.
+        await page.addScriptTag({path: require.resolve('axe-core/axe.min.js')});
+        const auditedWidths = [];
         for (const width of [320, 390, 768, 1280]) {
             await page.setViewportSize({width, height: 844});
             await page.waitForTimeout(100);
+
             const dimensions = await page.evaluate(() => ({
                 viewport: document.documentElement.clientWidth,
                 document: document.documentElement.scrollWidth,
@@ -67,20 +71,20 @@ async function main() {
                 throw new Error('Horizontal overflow in teacher dashboard at ' + width + 'px: ' +
                     JSON.stringify(dimensions));
             }
-        }
 
-        await page.addScriptTag({path: require.resolve('axe-core/axe.min.js')});
-        const accessibility = await page.evaluate(async () => window.axe.run(
-            document.querySelector('.projectn-teacher-dashboard'),
-            {runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']}},
-        ));
-        if (accessibility.violations.length) {
-            throw new Error('Teacher dashboard accessibility violations: ' +
-                JSON.stringify(accessibility.violations.map(item => ({
-                    id: item.id,
-                    impact: item.impact,
-                    targets: item.nodes.map(node => node.target),
-                }))));
+            const accessibility = await page.evaluate(async () => window.axe.run(
+                document.querySelector('.projectn-teacher-dashboard'),
+                {runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']}},
+            ));
+            if (accessibility.violations.length) {
+                throw new Error('Teacher dashboard accessibility violations at ' + width + 'px: ' +
+                    JSON.stringify(accessibility.violations.map(item => ({
+                        id: item.id,
+                        impact: item.impact,
+                        targets: item.nodes.map(node => node.target),
+                    }))));
+            }
+            auditedWidths.push(width);
         }
 
         // Verify that the native destinations accept the editing teacher session.
@@ -97,7 +101,8 @@ async function main() {
             }
         }
 
-        console.log('Teacher dashboard and native course actions passed: ' + JSON.stringify(links));
+        console.log('Teacher dashboard and native course actions passed. axe-core viewports: ' +
+            auditedWidths.join(', ') + 'px. ' + JSON.stringify(links));
     } finally {
         await browser.close();
     }
