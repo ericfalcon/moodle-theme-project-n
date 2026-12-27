@@ -36,7 +36,10 @@ class core_renderer extends \theme_boost\output\core_renderer {
             return $content;
         }
 
-        if (!in_array($this->page->url->get_path(), ['/my/', '/my/index.php'], true)) {
+        // Moodle may expose the dashboard path with or without a trailing slash
+        // depending on the request/rewriting layer and platform version.
+        $path = rtrim($this->page->url->get_path(), '/');
+        if (!in_array($path, ['/my', '/my/index.php'], true)) {
             return $content;
         }
 
