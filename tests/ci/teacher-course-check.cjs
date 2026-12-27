@@ -1,0 +1,95 @@
+const { chromium } = require('playwright');
+
+const required = ['BASE_URL', 'TEACHER_USERNAME', 'TEACHER_PASSWORD', 'TEACHER_COURSE_ID'];
+for (const name of required) {
+    if (!process.env[name]) {
+        throw new Error(name + ' is required for the teacher course checks.');
+    }
+}
+
+async function main() {
+    const browser = await chromium.launch({headless: true});
+    try {
+        const page = await browser.newPage();
+        await page.goto(new URL('/login/index.php', process.env.BASE_URL).toString(), {
+            waitUntil: 'domcontentloaded',
+        });
+        await page.locator('#username').fill(process.env.TEACHER_USERNAME);
+        await page.locator('#password').fill(process.env.TEACHER_PASSWORD);
+        await Promise.all([
+            page.waitForURL(url => !url.pathname.endsWith('/login/index.php'), {timeout: 30000}).catch(() => null),
+            page.locator('#loginbtn').click(),
+        ]);
+        if (new URL(page.url()).pathname.endsWith('/login/index.php')) {
+            throw new Error('The dedicated teacher account could not log in.');
+        }
+
+        await page.goto(new URL('/my/', process.env.BASE_URL).toString(), {waitUntil: 'domcontentloaded'});
+        const dashboard = page.locator('.projectn-teacher-dashboard');
+        if (await dashboard.count() !== 1 || !(await dashboard.isVisible())) {
+            throw new Error('The teacher dashboard is not rendered for a user with effective teaching capabilities.');
+        }
+
+        const courseCard = dashboard.locator('.projectn-course-card').filter({
+            has: page.getByRole('heading', {name: 'Project N learner validation'}),
+        });
+        if (await courseCard.count() !== 1) {
+            throw new Error('The enrolled editing teacher course is missing from the teacher dashboard.');
+        }
+
+        const expected = [
+            {name: 'Participants', path: '/user/index.php'},
+            {name: 'Notes', path: '/grade/report/index.php'},
+            {name: 'Paramètres du cours', path: '/course/edit.php'},
+        ];
+        const links = [];
+        for (const action of expected) {
+            const link = courseCard.getByRole('link', {name: action.name, exact: true});
+            if (await link.count() !== 1) {
+                throw new Error('Expected native teacher action is missing: ' + action.name);
+            }
+            const href = await link.getAttribute('href');
+            const url = new URL(href, process.env.BASE_URL);
+            if (url.pathname !== action.path || url.searchParams.get('id') !== String(process.env.TEACHER_COURSE_ID)) {
+                throw new Error('Unexpected native destination for ' + action.name + ': ' + href);
+            }
+            links.push({name: action.name, href});
+        }
+
+        for (const width of [320, 390, 768, 1280]) {
+            await page.setViewportSize({width, height: 844});
+            await page.waitForTimeout(100);
+            const dimensions = await page.evaluate(() => ({
+                viewport: document.documentElement.clientWidth,
+                document: document.documentElement.scrollWidth,
+            }));
+            if (dimensions.document > dimensions.viewport + 1) {
+                throw new Error('Horizontal overflow in teacher dashboard at ' + width + 'px: ' +
+                    JSON.stringify(dimensions));
+            }
+        }
+
+        // Verify that the native destinations accept the editing teacher session.
+        for (const link of links) {
+            await page.goto(new URL(link.href, process.env.BASE_URL).toString(), {
+                waitUntil: 'domcontentloaded',
+            });
+            const current = new URL(page.url());
+            if (current.pathname.endsWith('/login/index.php') || current.pathname === '/error/index.php') {
+                throw new Error('Native destination rejected the editing teacher: ' + link.name + ' (' + current.href + ')');
+            }
+            if (await page.getByText('You do not have permission to view this page', {exact: false}).count()) {
+                throw new Error('Native destination denied the editing teacher: ' + link.name);
+            }
+        }
+
+        console.log('Teacher dashboard and native course actions passed: ' + JSON.stringify(links));
+    } finally {
+        await browser.close();
+    }
+}
+
+main().catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+});
