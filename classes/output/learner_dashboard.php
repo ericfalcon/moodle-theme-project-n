@@ -125,7 +125,6 @@ class learner_dashboard {
             // Épure's proven split is capability-based: an enrolled course is either
             // taught (grade:viewall) or followed. Never inspect role names/archetypes.
             $isteacher = self::is_teaching($coursecontext, (int) $USER->id);
-            $islearner = !$isteacher;
 
             $card = [
                 'fullname' => format_string($course->fullname),
@@ -142,7 +141,7 @@ class learner_dashboard {
                 }
                 $teachercourses[] = $teachercard;
             }
-            if ($islearner || !$isteacher) {
+            if (!$isteacher) {
                 $learnercourses[] = $card;
             }
         }
