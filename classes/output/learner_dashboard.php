@@ -37,11 +37,11 @@ class learner_dashboard {
      * Moodle or Iomad role archetypes. Iomad course roles are recognised through
      * the capabilities they grant, including moodle/grade:viewall.
      *
-     * @param \\context_course $context Course context.
+     * @param \context_course $context Course context.
      * @param int $userid User id.
      * @return bool
      */
-    private static function is_teaching(\\context_course $context, int $userid): bool {
+    private static function is_teaching(\context_course $context, int $userid): bool {
         global $USER;
 
         if (has_capability('moodle/grade:viewall', $context, $userid, false)) {
