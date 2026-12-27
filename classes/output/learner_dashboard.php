@@ -70,7 +70,8 @@ class learner_dashboard {
     private static function get_teacher_actions(\context_course $context, int $courseid): array {
         $actions = [];
 
-        if (has_capability('moodle/course:viewparticipants', $context)) {
+        // Use Moodle's own access helper: it also recognises course:enrolreview.
+        if (course_can_view_participants($context)) {
             $actions[] = [
                 'key' => 'participants',
                 'label' => get_string('teacheractionparticipants', 'theme_projectn'),
