@@ -21,19 +21,6 @@ defined('MOODLE_INTERNAL') || die();
 class learner_dashboard {
 
     /**
-     * Moodle and Iomad role archetypes which represent teaching assignments.
-     *
-     * Iomad declares its company course roles as archetypes, so no role
-     * shortnames or locally invented role classification are needed here.
-     */
-    private const TEACHER_ARCHETYPES = [
-        'editingteacher',
-        'teacher',
-        'companycourseeditor',
-        'companycoursenoneditor',
-    ];
-
-    /**
      * Whether the custom presentation applies to the current Moodle page.
      *
      * @param \moodle_page $page Current page.
@@ -41,6 +28,33 @@ class learner_dashboard {
      */
     public static function applies(\moodle_page $page): bool {
         return $page->pagetype === 'my-index' && isloggedin() && !isguestuser();
+    }
+
+    /**
+     * Whether the user teaches a course, based on Moodle's effective capabilities.
+     *
+     * This follows Épure's established approach instead of maintaining a list of
+     * Moodle or Iomad role archetypes. Iomad course roles are recognised through
+     * the capabilities they grant, including moodle/grade:viewall.
+     *
+     * @param \\context_course $context Course context.
+     * @param int $userid User id.
+     * @return bool
+     */
+    private static function is_teaching(\\context_course $context, int $userid): bool {
+        global $USER;
+
+        if (has_capability('moodle/grade:viewall', $context, $userid, false)) {
+            return true;
+        }
+
+        // Respect Moodle's temporary role switch for the current user.
+        if ((int) $USER->id === $userid && is_role_switched($context->instanceid)) {
+            return false;
+        }
+
+        // A site administrator teaches courses they are not enrolled in.
+        return is_siteadmin($userid) && !is_enrolled($context, $userid, '', true);
     }
 
     /**
@@ -68,16 +82,14 @@ class learner_dashboard {
             $coursecontext = \context_course::instance($course->id);
             $assignedroles = get_user_roles($coursecontext, $USER->id, true);
             $islearner = false;
-            $isteacher = false;
 
             foreach ($assignedroles as $assignedrole) {
-                $archetype = $roles[$assignedrole->roleid]->archetype ?? '';
-                if (in_array($archetype, self::TEACHER_ARCHETYPES, true)) {
-                    $isteacher = true;
-                } else if ($archetype === 'student') {
+                if (($roles[$assignedrole->roleid]->archetype ?? '') === 'student') {
                     $islearner = true;
+                    break;
                 }
             }
+            $isteacher = self::is_teaching($coursecontext, (int) $USER->id);
 
             $card = [
                 'fullname' => format_string($course->fullname),
