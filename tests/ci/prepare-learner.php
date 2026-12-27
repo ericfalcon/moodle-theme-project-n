@@ -338,7 +338,6 @@ if ($DB->record_exists('user', ['username' => $teacherusername, 'mnethostid' => 
 }
 if ($company) {
     $company->assign_user_to_company($teacher->id);
-    $company->add_course($course);
 }
 $editingroles = get_archetype_roles('editingteacher');
 $editingrole = reset($editingroles);
