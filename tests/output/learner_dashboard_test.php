@@ -203,9 +203,9 @@ final class learner_dashboard_test extends \advanced_testcase {
     }
 
     /**
-     * A manager with Moodle's grade:viewall capability follows Épure's native teaching classification.
+     * A manager with grade:viewall remains a learner when enrolled as a student and also gets the teacher view.
      */
-    public function test_manager_with_grade_viewall_capability_is_classified_as_teacher(): void {
+    public function test_manager_with_grade_viewall_capability_appears_in_both_sections(): void {
         $this->resetAfterTest();
         $course = $this->getDataGenerator()->create_course([
             'fullname' => 'Formation de gestion',
@@ -225,7 +225,8 @@ final class learner_dashboard_test extends \advanced_testcase {
         $context = learner_dashboard::get_template_context();
 
         $this->assertTrue($context['hasteachercourses']);
-        $this->assertFalse($context['haslearnercourses']);
+        $this->assertTrue($context['haslearnercourses']);
         $this->assertSame('Formation de gestion', $context['learnercourses'][0]['fullname']);
+        $this->assertSame('Formation de gestion', $context['teachercourses'][0]['fullname']);
     }
 }
