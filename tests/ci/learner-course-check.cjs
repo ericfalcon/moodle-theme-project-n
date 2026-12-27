@@ -31,6 +31,28 @@ async function main() {
             throw new Error('The dedicated learner account could not log in.');
         }
 
+        // The dashboard summary must reflect the unread notification created through
+        // Moodle's native message API, and link to Moodle's own preference controls.
+        await page.goto(new URL('/my/', process.env.BASE_URL).toString(), {waitUntil: 'domcontentloaded'});
+        const notificationSummary = page.locator('.projectn-notification-summary');
+        if (await notificationSummary.count() !== 1 || !(await notificationSummary.isVisible())) {
+            throw new Error('The native notification summary is missing from the learner dashboard.');
+        }
+        const notificationCountText = await notificationSummary.locator('.projectn-notification-summary__count').innerText();
+        const notificationCount = notificationCountText.match(/\\d+/);
+        if (!notificationCount || Number(notificationCount[0]) < 1) {
+            throw new Error('The native notification summary does not show the unread notification: ' + notificationCountText);
+        }
+        const notificationPreferences = notificationSummary.getByRole('link', {name: 'Notification preferences', exact: true});
+        if (await notificationPreferences.count() !== 1) {
+            throw new Error('The native notification preferences link is missing.');
+        }
+        await notificationPreferences.click();
+        if (new URL(page.url()).pathname !== '/message/notificationpreferences.php') {
+            throw new Error('The notification preferences link did not open Moodle’s native preferences page.');
+        }
+        console.log('Learner native notification summary and preferences passed (' + notificationCount[0] + ' unread).');
+
         const courses = [
             {
                 name: 'topics',
