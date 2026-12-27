@@ -63,18 +63,18 @@ class learner_dashboard {
      * Each destination is exposed only when its own effective course capability is
      * granted. The destination performs its normal Moodle/Iomad access checks again.
      *
-     * @param \\context_course $context Course context.
+     * @param \context_course $context Course context.
      * @param int $courseid Course id.
      * @return array
      */
-    private static function get_teacher_actions(\\context_course $context, int $courseid): array {
+    private static function get_teacher_actions(\context_course $context, int $courseid): array {
         $actions = [];
 
         if (has_capability('moodle/course:viewparticipants', $context)) {
             $actions[] = [
                 'key' => 'participants',
                 'label' => get_string('teacheractionparticipants', 'theme_projectn'),
-                'url' => (new \\moodle_url('/user/index.php', ['id' => $courseid]))->out(false),
+                'url' => (new \moodle_url('/user/index.php', ['id' => $courseid]))->out(false),
             ];
         }
 
@@ -83,7 +83,7 @@ class learner_dashboard {
             $actions[] = [
                 'key' => 'grades',
                 'label' => get_string('teacheractiongrades', 'theme_projectn'),
-                'url' => (new \\moodle_url('/grade/report/grader/index.php', ['id' => $courseid]))->out(false),
+                'url' => (new \moodle_url('/grade/report/grader/index.php', ['id' => $courseid]))->out(false),
             ];
         }
 
@@ -91,7 +91,7 @@ class learner_dashboard {
             $actions[] = [
                 'key' => 'settings',
                 'label' => get_string('teacheractionsettings', 'theme_projectn'),
-                'url' => (new \\moodle_url('/course/edit.php', ['id' => $courseid]))->out(false),
+                'url' => (new \moodle_url('/course/edit.php', ['id' => $courseid]))->out(false),
             ];
         }
 
