@@ -197,7 +197,7 @@ async function verifyNavigationAndUserMenu(page, width, pageName) {
         '.block_myoverview [data-region="filter"] .dropdown-toggle, .block_timeline .dropdown-toggle, select.cal_courses_flt, .singleselect select, .urlselect select'
     )].map(control => ({
         control: control.outerHTML,
-        describedby: (control.getAttribute('aria-describedby') || '').split(/\\s+/).filter(Boolean),
+        describedby: (control.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean),
     })));
     const missingFilterContext = filterContext.filter(item =>
         !item.describedby.some(id => ['projectn-note-updates', 'projectn-note-changes'].includes(id))
