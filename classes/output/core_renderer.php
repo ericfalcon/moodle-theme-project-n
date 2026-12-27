@@ -18,12 +18,10 @@ defined('MOODLE_INTERNAL') || die();
 class core_renderer extends \theme_boost\output\core_renderer {
 
     /**
-     * Add the theme's learner dashboard while Moodle is building the page header.
+     * Present the native Moodle dashboard with a view suited to each course role.
      *
-     * This follows the renderer lifecycle used by mature Moodle themes: the page
-     * type is checked before the main content has started rendering. In
-     * particular, no page body classes or other page metadata are changed from
-     * main_content(), which is too late in Moodle's output lifecycle.
+     * The role distinction only selects a presentation template. Enrolments,
+     * roles, capabilities and course access remain managed by Moodle and Iomad.
      *
      * @return string
      */
@@ -35,6 +33,20 @@ class core_renderer extends \theme_boost\output\core_renderer {
         }
 
         $context = learner_dashboard::get_template_context();
-        return $header . $this->render_from_template('theme_projectn/learner_dashboard', $context);
+        $dashboard = '';
+
+        if (!empty($context['haslearnercourses'])) {
+            $dashboard .= $this->render_from_template('theme_projectn/dashboard_learner', $context);
+        }
+
+        if (!empty($context['hasteachercourses'])) {
+            $dashboard .= $this->render_from_template('theme_projectn/dashboard_teacher', $context);
+        }
+
+        if (empty($context['hasanycourses'])) {
+            $dashboard .= $this->render_from_template('theme_projectn/dashboard_learner', $context);
+        }
+
+        return $header . $dashboard;
     }
 }
