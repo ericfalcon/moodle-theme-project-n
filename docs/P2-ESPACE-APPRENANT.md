@@ -7,9 +7,9 @@
 P2 transforme le tableau de bord existant en un espace apprenant cohérent et complète le parcours dans le cours. Le thème organise l'information et facilite les accès ; Moodle reste responsable des inscriptions, disponibilités, achèvements, échéances, notifications, capacités et contrôles d'accès.
 
 Incréments livrables :
-1. **P2.1 — Tableau de bord** : cartes de formation, progression, prochaine activité et actions à venir ; fiabilisation des états vides et des données.
+1. **P2.1 — Tableau de bord** : deux présentations Mustache (apprenant et formateur), listes de cours issues des inscriptions et rôles natifs, états vides et accès directs.
 2. **P2.2 — Page de cours** : hiérarchie du cours, accès aux sections et activités, navigation native conservée, présentation mobile.
-3. **P2.3 — Échéances et notifications** : intégration des notifications et événements Moodle natifs, sans stockage ni système parallèle.
+3. **P2.3 — Échéances et notifications** : améliorer le repérage et l'accès aux interfaces Moodle natives, sans reconstruire un résumé métier ni un système parallèle.
 4. **P2.4 — États et aide** : chargement, absence de contenu, activité indisponible, erreur et aide contextuelle.
 5. **P2.5 — Validation** : parcours complets, tests automatisés et manuels, accessibilité et responsive.
 
@@ -18,10 +18,8 @@ Incréments livrables :
 - Les cours affichés proviennent des API d'inscription Moodle ; aucun cours n'est déduit d'une simple URL ou d'un rôle global.
 - Les cours où l'utilisateur intervient comme formateur restent distingués des formations suivies comme apprenant. Un compte peut apparaître dans les deux espaces.
 - Les activités et ressources sont affichées selon leur disponibilité et leur visibilité effectives.
-- La progression repose sur l'achèvement Moodle, uniquement lorsque le suivi est activé. Une absence de suivi ne doit jamais être présentée comme 0 %.
-- La prochaine activité est la première activité visible et non achevée selon l'ordre du cours ; son URL est construite à partir des données de module fournies par Moodle.
-- Les échéances proviennent des API calendrier/actions Moodle. Une action non réalisable n'est pas présentée comme un lien actif.
-- Les notifications restent celles de Moodle (messagerie, notifications et préférences). Le thème améliore leur repérage sans remplacer les fournisseurs natifs.
+- Les indicateurs de progression, la prochaine activité et les échéances restent présentés par les interfaces natives Moodle ; le tableau de bord Noria ne les recalcule pas et ne les agrège pas.
+- Les notifications restent celles de Moodle (messagerie, notifications et préférences). Noria améliore l'accès à leurs interfaces natives sans ajouter de compteur ou de système parallèle.
 - Les liens vers les pages natives conservent leurs contrôles d'accès serveur. Masquer un lien n'est jamais une mesure de sécurité.
 
 ## 3. Parcours prioritaires
@@ -48,7 +46,7 @@ Incréments livrables :
 
 ## 4. Architecture technique
 
-- Le tableau de bord reste un fournisseur de contexte (classes/output/learner_dashboard.php) et un template Mustache.
+- Le tableau de bord reste un fournisseur de contexte minimal (classes/output/learner_dashboard.php) et deux templates Mustache distincts. Le fournisseur ne calcule aucun indicateur métier.
 - La page de cours reste rendue par Moodle et son format de cours. P2 privilégie les API Output et les points d'extension documentés de Boost/Moodle ; aucune copie complète du layout ou du moteur de format de cours.
 - Navigation primaire/secondaire, fil d'Ariane, index du cours, liens précédent/suivant et contrôles d'activité natifs sont conservés.
 - Toute surcharge Mustache est limitée à un composant précis, justifiée par un besoin démontré et comparée entre Moodle 4.5 à 5.3. Les chemins public/ et changements de templates sont pris en compte.
@@ -61,7 +59,7 @@ Incréments livrables :
 - Aucun défilement horizontal global ; traitement dédié des contenus intrinsèquement larges.
 - Cibles tactiles visées : au moins 44 × 44 CSS px pour les commandes principales.
 - Titres de liens explicites ; libellés d'action compréhensibles hors contexte.
-- Progression sémantique avec nom accessible et valeur numérique.
+- Les indicateurs natifs conservés dans les pages Moodle gardent leur sémantique et leur nom accessible.
 - Les états ne reposent jamais sur la couleur seule.
 - Ordre DOM, visuel et focus cohérents ; focus visible ; clavier complet.
 - Menus et tiroirs utilisables au clavier et au tactile, sans survol obligatoire.
@@ -73,12 +71,10 @@ Incréments livrables :
 |---|---|---|
 | Aucun cours | Apprenant sans inscription active | État vide explicite, aucun faux lien |
 | Cours sans achèvement | Suivi désactivé | Pas de progression artificielle |
-| Cours avec achèvement | Activités suivies, certaines terminées | Pourcentage cohérent avec les activités visibles et suivies |
-| Prochaine activité | Activité visible non terminée | URL exacte de l'activité |
-| Activité masquée | Activité non visible | Ni affichage ni lien |
+| Cours avec suivi d'achèvement | Activités suivies, certaines terminées | Le lien vers les outils natifs permet de consulter l'état détaillé |
+| Activité masquée | Activité non visible | Les règles natives de visibilité restent appliquées dans le cours |
 | Cours inaccessible | Inscription suspendue ou accès expiré | Contrôle serveur conservé, accès non garanti |
-| Échéance actionnable | Événement avec URL valide | Lien exact vers l'action |
-| Échéance informative | Événement sans URL actionnable | Information sans faux bouton |
+| Échéances | Calendrier Moodle | Accès à l'interface native, sans agrégation propre au thème |
 | Multi-rôle | Apprenant dans un cours, formateur dans un autre | Deux espaces distincts |
 | Iomad multi-entreprise | Utilisateur dans un contexte entreprise | Aucune donnée hors périmètre |
 

@@ -121,7 +121,7 @@ Critères d'acceptation :
 
 ## P2 — Espace apprenant
 
-**Objectif :** rendre le suivi des formations et les prochaines actions immédiatement compréhensibles.
+**Objectif :** rendre les formations et les accès natifs immédiatement repérables, sans dupliquer les outils Moodle.
 
 Périmètre :
 - tableau de bord centré sur les formations et actions à réaliser ;
@@ -144,22 +144,19 @@ Critères d'acceptation :
 
 ## P3 — Espace formateur
 
-**Objectif :** simplifier la création et le pilotage d'un cours sans remplacer les outils Moodle.
+**Objectif :** rendre les outils natifs de création et de pilotage d'un cours plus lisibles, sans créer de parcours métier parallèle.
 
 Périmètre MVP :
-- création guidée d'un cours ;
-- organisation des sections ;
-- ajout d'activités et ressources par intention pédagogique : transmettre, pratiquer, évaluer, collaborer ;
-- accès aux paramètres natifs avancés à tout moment ;
-- prévisualisation du cours côté apprenant ;
-- parcours mobile pour les opérations simples et fréquentes.
+- présentation et hiérarchisation visuelle des commandes natives de création et de gestion ;
+- adaptation responsive des pages natives de cours et d'activités ;
+- accès direct aux paramètres, participants, évaluations et prévisualisation natifs, selon les capacités Moodle/Iomad.
 
 Version 1.x :
 - réorganisation avancée et réutilisation enrichie des contenus ;
 - accès consolidé aux participants, évaluations et corrections ;
 - amélioration des opérations complexes sur smartphone.
 
-Les fonctions non intégrées au MVP restent accessibles par les pages natives Moodle lorsque les droits le permettent.
+Les opérations pédagogiques restent réalisées par les outils Moodle/Iomad. Noria ne crée pas de workflow de création ou de gestion concurrent.
 
 Critères d'acceptation :
 - aucune fonction guidée ne crée un format de cours propriétaire ;
@@ -172,7 +169,7 @@ Critères d'acceptation :
 
 ## P4 — Espace administrateur
 
-**Objectif :** rendre l'administration plus repérable sans réécrire le cœur de Moodle.
+**Objectif :** rendre l'administration native plus repérable sans réécrire le cœur de Moodle.
 
 Périmètre version 1.x :
 - centre de gestion organisé par domaines ;
@@ -193,7 +190,7 @@ Critères d'acceptation :
 
 ## P5 — Adaptation Iomad
 
-**Objectif :** intégrer les spécificités multi-entreprises dès le MVP, sans dégrader Moodle standard.
+**Objectif :** présenter correctement les contextes et interfaces multi-entreprises Iomad, sans modifier leurs mécanismes.
 
 Travaux anticipés :
 - environnements Iomad de test identifiés dès P0 ;
@@ -202,9 +199,9 @@ Travaux anticipés :
 
 Périmètre MVP :
 - détection fiable de l'environnement Iomad ;
-- prise en compte du contexte entreprise dans les écrans du MVP ;
-- adaptation minimale des parcours et menus nécessaires aux rôles impliqués dans ces parcours ;
-- accès aux fonctions de gestionnaire d'entreprise nécessaires au MVP ;
+- présentation du contexte entreprise et des interfaces Iomad natives ;
+- adaptation visuelle des menus selon les capacités et contextes effectifs ;
+- accès aux fonctions natives de gestion d'entreprise, sans réimplémentation ;
 - tests dédiés du cloisonnement des données entre entreprises.
 
 Version 1.x :

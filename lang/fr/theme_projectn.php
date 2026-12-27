@@ -30,7 +30,3 @@ $string['teacherdashboarddescription'] = 'Retrouvez les formations dans lesquell
 $string['teacherdashboardemptytitle'] = 'Aucune formation en tant qu’enseignant';
 $string['teacherdashboardemptydescription'] = 'Les formations dans lesquelles vous avez un rôle d’enseignement apparaîtront ici.';
 
-$string['learnerdashboardprogress'] = 'Progression : {$a} %';
-$string['learnerdashboardnextactivity'] = 'Prochaine activité';
-$string['upcomingactionsheading'] = 'Échéances à venir';
-$string['upcomingactionsdescription'] = 'Les actions à réaliser dans vos formations au cours des 30 prochains jours.';
