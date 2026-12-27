@@ -70,7 +70,7 @@ final class learner_dashboard_test extends \advanced_testcase {
         $sender = $this->getDataGenerator()->create_user();
         $this->setUser($user);
 
-        \\core_message\\tests\\helper::send_fake_unread_notification(
+        \core_message\tests\helper::send_fake_unread_notification(
             $sender,
             $user,
             'Project N notification count test'
