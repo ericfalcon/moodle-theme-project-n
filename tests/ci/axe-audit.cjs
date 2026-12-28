@@ -108,6 +108,10 @@ async function main() {
                 { name: 'learner-course-index', path: '/course/index.php' },
                 { name: 'learner-course-view', path: '/course/view.php?id=' + encodeURIComponent(process.env.LEARNER_COURSE_ID) },
                 { name: 'learner-weekly-course-view', path: '/course/view.php?id=' + encodeURIComponent(process.env.LEARNER_WEEKLY_COURSE_ID) },
+                {
+                    name: 'learner-singleactivity-view',
+                    path: '/course/view.php?id=' + encodeURIComponent(process.env.LEARNER_SINGLEACTIVITY_COURSE_ID),
+                },
             ];
             for (const target of learnerPages) {
                 await learnerPage.goto(new URL(target.path, baseUrl).toString(), { waitUntil: 'domcontentloaded' });
@@ -116,6 +120,18 @@ async function main() {
                     const courseContentCount = await learnerPage.locator('.course-content').count();
                     if (!currentUrl.pathname.endsWith('/course/view.php') || courseContentCount === 0) {
                         throw new Error('Learner course view did not load the enrolled course page.');
+                    }
+                }
+                if (target.name === 'learner-singleactivity-view') {
+                    const currentUrl = new URL(learnerPage.url());
+                    const activityContent = learnerPage.getByText(
+                        'Native single activity format content for learner testing.',
+                        { exact: false },
+                    );
+                    if (currentUrl.pathname !== '/mod/page/view.php' || !(await activityContent.isVisible())) {
+                        throw new Error(
+                            'The singleactivity course did not redirect the learner to its native Page activity.',
+                        );
                     }
                 }
                 for (const width of [320, 390, 768, 1280]) {
