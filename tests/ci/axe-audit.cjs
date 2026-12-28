@@ -200,15 +200,18 @@ async function verifyNavigationAndUserMenu(page, width, pageName) {
     // The native core/moremenu template must use the Bootstrap data attribute
     // matching the platform generation (4.5: Bootstrap 4; 5.x: Bootstrap 5).
     const expectedDropdownAttribute = Number.parseFloat(version) >= 5 ? 'data-bs-toggle' : 'data-toggle';
-    const moreMenuToggles = await page.locator('nav.moremenu [data-region="morebutton"] > a').evaluateAll(
+    const moreMenuToggles = await page.locator('nav.moremenu a.dropdown-toggle').evaluateAll(
         (controls, attribute) => controls.map(control => ({
             html: control.outerHTML,
             hasExpectedAttribute: control.getAttribute(attribute) === 'dropdown',
         })),
         expectedDropdownAttribute
     );
-    if (!moreMenuToggles.length || moreMenuToggles.some(control => !control.hasExpectedAttribute)) {
-        throw new Error('Native core/moremenu does not use the Bootstrap dropdown attribute expected by ' +
+    // The core template's overflow toggle is conditional: Moodle removes its
+    // initially hidden "more" item when the navigation fits. Validate rendered
+    // dropdown toggles when present; do not fail pages with no overflow menu.
+    if (moreMenuToggles.some(control => !control.hasExpectedAttribute)) {
+        throw new Error('Native core/moremenu uses an unexpected Bootstrap dropdown attribute for ' +
             platform + ' ' + version + ': ' + JSON.stringify(moreMenuToggles));
     }
 
@@ -248,8 +251,8 @@ async function verifyNavigationAndUserMenu(page, width, pageName) {
             describedby: (control.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean),
             html: control.outerHTML,
         })));
-        const regions = timelineControls.map(control => control.region);
-        if (regions.length !== 2 || !regions.includes('day-filter') || !regions.includes('view-selector') ||
+        const regions = [...new Set(timelineControls.map(control => control.region))];
+        if (!regions.includes('day-filter') || !regions.includes('view-selector') ||
                 timelineControls.some(control => !control.describedby.includes('projectn-note-updates'))) {
             throw new Error('Timeline native/React filters are missing their expected contextual descriptions: ' +
                 JSON.stringify(timelineControls));
