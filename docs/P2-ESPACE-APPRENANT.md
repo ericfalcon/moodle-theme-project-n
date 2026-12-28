@@ -105,8 +105,8 @@ Les captures d'écran précédentes montrent aussi des violations `label-content
 |---|---|---|
 | P2.1 Tableau de bord | Première implémentation présente ; couverture partielle | Scénarios automatisés et testés sur les quatre environnements de référence |
 | P2.2 Page de cours | À réaliser | Parcours sections/activités utilisable et accessible sur smartphone et desktop |
-| P2.3 Échéances / notifications | Interfaces natives conservées ; annonce ARIA du premier toast Boost ajoutée ; validation CI en cours | Matrice Moodle/Iomad verte, test Playwright de la région live, vérification manuelle au lecteur d'écran |
-| P2.4 États / aide | À compléter | États vides, erreurs, indisponibilités et aides testés |
+| P2.3 Échéances / notifications | Interfaces natives conservées ; annonce ARIA des toasts Boost ajoutée ; CI verte après PR #10 | Vérification manuelle au lecteur d'écran et validation des usages réels |
+| P2.4 États / aide | Première amélioration des états vides en cours : action suivante rapprochée du message | États vides, erreurs, indisponibilités et aides testés ; rendu vérifié sur les quatre plateformes |
 | P2.5 Validation | Partielle | CI et tests manuels documentés, aucune anomalie bloquante non traitée |
 
 
@@ -324,3 +324,20 @@ Les diagnostics ont permis de distinguer trois problèmes de test/intégration :
 - sur Moodle 5.3, le libellé visible du prénom sur grand écran n'était pas inclus dans le nom accessible du menu utilisateur ; aria_repair reprend désormais les initiales et le prénom visibles, et le fichier compilé amd/build/aria_repair.min.js est aligné sur la source.
 
 Le contrôle axe-core signale zéro violation imputable à Project N sur les états audités. Les anomalies natives Moodle/Iomad restent distinguées et ne sont pas déclarées corrigées. La PR #4 reste en brouillon : la validation automatisée de cette tranche est réussie, mais les formats additionnels des forks clients et les tests manuels clavier, lecteur d'écran, zoom et reflow restent à effectuer avant clôture complète de P2.2. P2.3 conserve la cloche, les notifications, leurs compteurs, leurs préférences et leurs pages de consultation natifs Moodle/Boost : Noria ne crée aucun compteur ni liste parallèle. Pour l'accessibilité, `aria_repair` reprend d'Épure la création de la région live dès l'initialisation du module, puis l'annonce des nouveaux toasts natifs Boost dans cette région `role="status"` / `aria-live="polite" `. Un scénario Playwright injecte un toast de contrôle et vérifie l'annonce ; la validation de la matrice sur les quatre plateformes reste à confirmer.
+
+
+## 15. P2.4 — action suivante dans les états vides — 28 décembre 2026
+
+L'analyse des templates du tableau de bord a montré que le lien « Voir tous les cours » était déjà présent, mais uniquement dans l'en-tête du bloc. Lorsqu'aucun cours n'est affiché, l'action suivante se trouvait donc à distance du message expliquant l'absence de contenu.
+
+La première correction P2.4 :
+- place le lien natif vers `/my/courses.php` directement sous l'explication de l'état vide apprenant ;
+- applique le même principe à l'état vide formateur ;
+- conserve le lien d'en-tête lorsque la liste contient des cours ;
+- évite de répéter le même lien dans l'en-tête et dans l'état vide ;
+- réutilise le libellé déjà traduit, sans modifier la terminologie existante ;
+- conserve Moodle responsable des inscriptions, des droits et de l'accès à la page cible.
+
+Un test PHPUnit complémentaire rend les deux templates avec un contexte sans cours et vérifie la présence de l'action dans l'état vide ainsi que son absence de l'en-tête. Le style réutilise les dimensions tactiles déjà prévues pour les liens d'action.
+
+**État :** implémentation et test ajoutés sur la branche `feature/p2.4-empty-state-actions`. La correction n'est pas déclarée validée avant exécution de PHPUnit, compilation SCSS, Playwright et axe-core sur Moodle 4.5/5.3 et Iomad 4.5/5.2.
