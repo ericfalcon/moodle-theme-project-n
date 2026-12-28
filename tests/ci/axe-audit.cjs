@@ -108,6 +108,9 @@ async function main() {
                 { name: 'learner-course-index', path: '/course/index.php' },
                 { name: 'learner-course-view', path: '/course/view.php?id=' + encodeURIComponent(process.env.LEARNER_COURSE_ID) },
                 { name: 'learner-weekly-course-view', path: '/course/view.php?id=' + encodeURIComponent(process.env.LEARNER_WEEKLY_COURSE_ID) },
+                { name: 'learner-assignment-view', path: '/mod/assign/view.php?id=' + encodeURIComponent(process.env.LEARNER_ASSIGN_CM_ID) },
+                { name: 'learner-forum-view', path: '/mod/forum/view.php?id=' + encodeURIComponent(process.env.LEARNER_FORUM_CM_ID) },
+                { name: 'learner-quiz-view', path: '/mod/quiz/view.php?id=' + encodeURIComponent(process.env.LEARNER_QUIZ_CM_ID) },
 
             ];
             for (const target of learnerPages) {
