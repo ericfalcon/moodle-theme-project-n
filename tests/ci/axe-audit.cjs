@@ -425,6 +425,19 @@ async function auditPage(page, pageName, width, results, blockingViolations, pla
                     listRole: element.querySelector('ul')?.getAttribute('role') || null,
                     listClass: element.querySelector('ul')?.className || null,
                 })),
+                tooltips: [...document.querySelectorAll('.tooltip')].map(tooltip => {
+                    const id = tooltip.id;
+                    const triggers = id ? [...document.querySelectorAll('[aria-describedby]')]
+                        .filter(element => (element.getAttribute('aria-describedby') || '').split(/\\s+/).includes(id))
+                        .map(element => element.outerHTML) : [];
+                    const rect = tooltip.getBoundingClientRect();
+                    return {
+                        html: tooltip.outerHTML,
+                        visible: getComputedStyle(tooltip).display !== 'none' && rect.width > 0 && rect.height > 0,
+                        rect: {x: rect.x, y: rect.y, width: rect.width, height: rect.height},
+                        triggers: triggers,
+                    };
+                }),
                 stylesheets: [...document.styleSheets].map(sheet => sheet.href).filter(Boolean),
             };
         }),
