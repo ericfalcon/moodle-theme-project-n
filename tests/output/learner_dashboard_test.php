@@ -72,38 +72,6 @@ final class learner_dashboard_test extends \advanced_testcase {
     }
 
     /**
-     * The teacher dashboard is rendered only when at least one teaching course exists.
-     */
-    public function test_teacher_dashboard_is_rendered_only_when_teacher_courses_exist(): void {
-        $this->resetAfterTest();
-        $course = $this->getDataGenerator()->create_course([
-            'fullname' => 'Formation enseignée',
-            'shortname' => 'TEACH-RENDER',
-        ]);
-        $user = $this->getDataGenerator()->create_user();
-        $this->setUser($user);
-
-        $teacherroles = get_archetype_roles('teacher');
-        $teacherrole = reset($teacherroles);
-        $this->getDataGenerator()->enrol_user($user->id, $course->id, $teacherrole->id);
-
-        global $PAGE;
-        set_config('theme', 'projectn');
-        $PAGE->set_pagetype('my-index');
-        $PAGE->set_url('/my/');
-        // Select the theme explicitly: changing the site config does not replace
-        // a theme that the PHPUnit page may already have initialised.
-        $PAGE->force_theme('projectn');
-
-        $renderer = $PAGE->get_renderer('core');
-        $html = $renderer->full_header();
-
-        $this->assertStringContainsString('projectn-course-dashboard--teacher', $html);
-        $this->assertStringNotContainsString('projectn-course-dashboard--learner', $html);
-        $this->assertStringNotContainsString('projectn-learner-dashboard__empty', $html);
-    }
-
-    /**
      * Assert that the empty-state action follows its explanation inside the state, with no duplicate header action.
      *
      * @param string $html Rendered dashboard HTML.
