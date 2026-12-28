@@ -28,8 +28,20 @@ class core_renderer extends \theme_boost\output\core_renderer {
     public function full_header() {
         $header = parent::full_header();
 
+        // Render the global navigation after Boost's page header. The earlier
+        // before_standard_top_of_body hook runs before Boost's fixed navbar and
+        // caused the navigation to be covered on tablet and desktop widths.
+        $navigation = '';
+        $excludedlayouts = ['login', 'popup', 'embedded', 'maintenance', 'print', 'secure'];
+        if (isloggedin() && !isguestuser() && !in_array($this->page->pagelayout, $excludedlayouts, true)) {
+            $navigation = $this->render_from_template(
+                'theme_projectn/global_navigation',
+                global_navigation::get_template_context()
+            );
+        }
+
         if (!learner_dashboard::applies($this->page)) {
-            return $header;
+            return $header . $navigation;
         }
 
         $context = learner_dashboard::get_template_context();
@@ -46,6 +58,6 @@ class core_renderer extends \theme_boost\output\core_renderer {
             $dashboard .= $this->render_from_template('theme_projectn/dashboard_learner', $context);
         }
 
-        return $header . $dashboard;
+        return $header . $navigation . $dashboard;
     }
 }
