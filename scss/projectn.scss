@@ -210,7 +210,8 @@ summary:focus-visible,
 }
 
 .projectn-learner-dashboard__more,
-.projectn-course-card__action {
+.projectn-course-card__action,
+.projectn-learner-dashboard__empty-action {
     display: inline-flex;
     min-height: 2.75rem;
     align-items: center;
@@ -293,6 +294,10 @@ summary:focus-visible,
 .projectn-learner-dashboard__empty p {
     margin: 0;
     color: var(--projectn-color-text-muted);
+}
+
+.projectn-learner-dashboard__empty-action {
+    margin-top: 0.75rem;
 }
 
 @media (min-width: 576px) {
