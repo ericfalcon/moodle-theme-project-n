@@ -345,3 +345,15 @@ La revue de la réorientation a révélé que le parcours `singleactivity` avait
 Ces éléments ont été retirés. Les tests apprenant courants vérifient maintenant les cours standards `topics` et `weeks`, les activités visibles/masquées, les conditions de disponibilité et l'ouverture d'une Page native depuis le cours `topics`. Les mentions de `singleactivity` dans les anciennes sections de ce document restent un historique de la tranche précédente, pas un état courant.
 
 **À vérifier dans la CI :** absence de référence active à `LEARNER_SINGLEACTIVITY_COURSE_ID`, exécution de la préparation des fixtures, du contrôle Playwright apprenant et de l'audit axe-core sur les quatre plateformes. Aucun test local n'est revendiqué pour ces modifications.
+
+
+## Reprise du 28 décembre 2026 — extension des pages d'activités
+
+- **Branche / SHA de départ :** `main` après fusion de la PR #14, commit `2492804d6755b285ad2aa85879f3a30a9303f1bc`.
+- **Branche de travail :** `test/p2.2-assignment-forum-quiz`.
+- **Travail réalisé :** ajout de fixtures natives Devoir, Forum et Test au cours apprenant standard ; transmission des identifiants de modules à la CI ; ajout de leurs pages de consultation à l'audit Playwright/axe-core.
+- **Fichiers modifiés :** `tests/ci/prepare-learner.php`, `tests/ci/axe-audit.cjs`, `docs/P2-ESPACE-APPRENANT.md`.
+- **Référence Épure consultée :** `amd/src/aria_repair.js`, `tests/activity_page_test.php` et `tests/behat/accessibility.feature`. Les tests Épure confirment l'intérêt de vérifier les pages de modules depuis les cours usuels et de conserver les comportements natifs ; aucun correctif ARIA d'Épure n'a été recopié sans défaut démontré.
+- **Tests lancés :** aucun test runtime local disponible dans cette opération. La CI de la PR doit établir la validité des fixtures, la syntaxe PHP et le comportement des quatre plateformes.
+- **Anomalies / limites :** les parcours de dépôt Devoir, création/réponse Forum et tentative Test ne sont pas encore simulés ; cette tranche couvre leurs pages natives de consultation. Les modules doivent être présents et activés dans les quatre plateformes de référence.
+- **Prochaine action :** ouvrir la PR, suivre tous les jobs sur le SHA exact, corriger les défauts de fixture ou d'audit, puis seulement annoncer la validation. Ne pas fusionner sans autorisation explicite.
