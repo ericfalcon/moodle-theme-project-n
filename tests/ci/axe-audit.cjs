@@ -201,10 +201,11 @@ async function verifyNavigationAndUserMenu(page, width, pageName) {
     // matching the platform generation (4.5: Bootstrap 4; 5.x: Bootstrap 5).
     const expectedDropdownAttribute = Number.parseFloat(version) >= 5 ? 'data-bs-toggle' : 'data-toggle';
     const moreMenuToggles = await page.locator('nav.moremenu [data-region="morebutton"] > a').evaluateAll(
-        controls => controls.map(control => ({
+        (controls, attribute) => controls.map(control => ({
             html: control.outerHTML,
-            hasExpectedAttribute: control.getAttribute(expectedDropdownAttribute) === 'dropdown',
-        }))
+            hasExpectedAttribute: control.getAttribute(attribute) === 'dropdown',
+        })),
+        expectedDropdownAttribute
     );
     if (!moreMenuToggles.length || moreMenuToggles.some(control => !control.hasExpectedAttribute)) {
         throw new Error('Native core/moremenu does not use the Bootstrap dropdown attribute expected by ' +
