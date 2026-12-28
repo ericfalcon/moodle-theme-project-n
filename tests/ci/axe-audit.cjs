@@ -84,6 +84,28 @@ async function main() {
                 throw new Error('Dedicated learner login failed.');
             }
 
+            // Boost inserts native notifications asynchronously. Project N must announce the
+            // each newly inserted toast through a live region created during module initialization.
+            await learnerPage.goto(new URL('/my/', baseUrl).toString(), { waitUntil: 'domcontentloaded' });
+            await learnerPage.waitForFunction(() => {
+                const region = document.getElementById('projectn-status-repair');
+                return region && region.getAttribute('role') === 'status' &&
+                    region.getAttribute('aria-live') === 'polite';
+            }, undefined, { timeout: 5000 });
+            const notificationMessage = 'Project N notification announcement test';
+            await learnerPage.evaluate((message) => {
+                const toast = document.createElement('div');
+                toast.className = 'toast-wrapper';
+                toast.textContent = message;
+                document.body.append(toast);
+            }, notificationMessage);
+            await learnerPage.waitForFunction((message) => {
+                const region = document.getElementById('projectn-status-repair');
+                return region && region.getAttribute('role') === 'status' &&
+                    region.getAttribute('aria-live') === 'polite' && region.textContent.trim() === message;
+            }, notificationMessage, { timeout: 5000 });
+            await learnerPage.locator('.toast-wrapper').filter({ hasText: notificationMessage }).evaluate(element => element.remove());
+
             const learnerPages = [
                 { name: 'learner-dashboard', path: '/my/' },
                 { name: 'learner-course-index', path: '/course/index.php' },

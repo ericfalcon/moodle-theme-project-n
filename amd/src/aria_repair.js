@@ -188,6 +188,59 @@ const contextChanges = (list, page) => {
 };
 
 /**
+ * The region that announces dynamic status messages to screen readers.
+ *
+ * It exists before a message is inserted: a live region created together with
+ * its content is not reliably announced by assistive technologies.
+ *
+ * @return {HTMLElement}
+ */
+const statusRegion = () => {
+    let region = document.getElementById('projectn-status-repair');
+    if (!region) {
+        region = document.createElement('div');
+        region.id = 'projectn-status-repair';
+        region.className = 'sr-only visually-hidden';
+        region.setAttribute('role', 'status');
+        region.setAttribute('aria-live', 'polite');
+        document.body.append(region);
+    }
+    return region;
+};
+
+/**
+ * Announces a status message after the live region has been cleared.
+ *
+ * @param {string} text Message.
+ */
+const announce = (text) => {
+    const message = (text || '').replace(/\\s+/g, ' ').trim();
+    if (!message) {
+        return;
+    }
+    const region = statusRegion();
+    region.textContent = '';
+    window.setTimeout(() => {
+        region.textContent = message;
+    }, 150);
+};
+
+/**
+ * Announces native Moodle notifications when Boost inserts their toast wrapper.
+ *
+ * @see https://github.com/ericfalcon/moodle-theme_epure/blob/main/amd/src/aria_repair.js
+ */
+const statusMessages = () => {
+    const watched = new WeakSet();
+    new MutationObserver((mutations) => mutations.forEach((mutation) => mutation.addedNodes.forEach((node) => {
+        if (node.nodeType === 1 && node.classList.contains('toast-wrapper') && !watched.has(node)) {
+            watched.add(node);
+            window.setTimeout(() => announce(node.textContent), 300);
+        }
+    }))).observe(document.body, {childList: true});
+};
+
+/**
  * The repairs of what Moodle draws after the page: now, and each time something is added to the page.
  */
 const later = (texts) => {
@@ -198,6 +251,7 @@ const later = (texts) => {
         resizeHandles();
     };
     run();
+    statusMessages();
     new MutationObserver((mutations) => {
         if (mutations.some((mutation) => mutation.addedNodes.length)) {
             run();
@@ -212,6 +266,7 @@ const later = (texts) => {
  * @param {{site: string, page: string}} menus Names of the menu of the site and of the menu of the page.
  */
 export const init = (names = {}, menus = {site: '', page: ''}, texts = {}) => {
+    statusRegion();
     repair(document, names);
     nameMenus(menus);
     repairUserMenuName();
