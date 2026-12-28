@@ -50,6 +50,5 @@ class hook_callbacks {
                 ],
             ]);
         }
-
     }
 }
