@@ -53,6 +53,34 @@ final class learner_dashboard_test extends \advanced_testcase {
     }
 
     /**
+     * Empty learner and teacher states put the next step beside the explanation.
+     */
+    public function test_empty_states_render_a_contextual_next_step(): void {
+        $this->resetAfterTest();
+        $user = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+
+        global $PAGE;
+        set_config('theme', 'projectn');
+        $PAGE->set_url('/my/');
+
+        $context = learner_dashboard::get_template_context();
+        $renderer = $PAGE->get_renderer('core');
+
+        $learnerhtml = $renderer->render_from_template('theme_projectn/dashboard_learner', $context);
+        $this->assertStringContainsString('class="projectn-learner-dashboard__empty"', $learnerhtml);
+        $this->assertStringContainsString('href="' . $context['moreurl'] . '"', $learnerhtml);
+        $this->assertStringContainsString($context['allcourseslabel'], $learnerhtml);
+        $this->assertStringNotContainsString('class="projectn-learner-dashboard__more"', $learnerhtml);
+
+        $teacherhtml = $renderer->render_from_template('theme_projectn/dashboard_teacher', $context);
+        $this->assertStringContainsString('class="projectn-learner-dashboard__empty"', $teacherhtml);
+        $this->assertStringContainsString('href="' . $context['moreurl'] . '"', $teacherhtml);
+        $this->assertStringContainsString($context['allcourseslabel'], $teacherhtml);
+        $this->assertStringNotContainsString('class="projectn-learner-dashboard__more"', $teacherhtml);
+    }
+
+    /**
      * A student enrolment appears in the learner section with a native URL.
      */
     public function test_student_course_is_classified_as_learner(): void {
