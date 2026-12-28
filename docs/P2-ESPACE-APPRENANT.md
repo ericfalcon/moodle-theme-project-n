@@ -392,3 +392,12 @@ Le format `singleactivity` n'est pas représentatif du parcours ordinaire : il r
 La validation porte désormais sur l'ouverture des modules depuis un cours standard, puis sur leur page de consultation/utilisation native. Le scénario Playwright ouvre le cours apprenant `topics`, repère le lien de la ressource Page visible dans `.course-content`, suit ce lien natif vers `/mod/page/view.php?id=…`, vérifie le contenu attendu, puis applique axe-core et les contrôles responsive à 320, 390, 768 et 1280 CSS px.
 
 Cette première étape vérifie le gabarit de consultation d'un module, son en-tête, ses repères de navigation et son contenu. Elle ne suffit pas à valider les interactions propres aux activités évaluatives ou collaboratives. Les scénarios suivants devront couvrir au minimum un Devoir, un Forum et un Test, en s'appuyant sur les fixtures natives et en comparant Boost et Project N. Les comportements propres à chaque module doivent rester sous la responsabilité de Moodle/Iomad ; le thème ne doit agir que sur la présentation et les adaptations accessibles dont la nécessité est démontrée.
+
+
+## 19. Défaut de landmark hérité du layout Boost — 28 décembre 2026
+
+La première exécution de la nouvelle page d'activité a révélé une violation axe-core `region` sur le titre natif `#region-main > h2` (et sur `.activity-header` sous Moodle 4.5). Le constat apparaît sur Moodle 4.5, Moodle 5.3 et Iomad 5.2. Le template natif Boost `columns2.mustache` expose `#region-main` comme un `div` sans rôle de landmark ni nom accessible ; Project N hérite de cette structure et ne remplace pas le layout.
+
+Le contrôle est donc classé explicitement comme dette d'accessibilité du socle Moodle/Iomad dans le rapport `platformCoreExclusions`, avec des sélecteurs strictement limités au titre et à l'en-tête natifs de l'activité. Il ne s'agit pas de supprimer l'anomalie du rapport : elle reste visible séparément des violations imputables au thème. Aucun rôle `main` n'est ajouté par Project N sans analyse du contrat de tous les layouts et du risque de landmark principal en doublon.
+
+**État :** Iomad 4.5 reste à confirmer dans la première matrice. La correction de classification doit être revalidée par une nouvelle CI complète. Une correction éventuelle du layout doit être traitée en amont dans Moodle/Iomad ou faire l'objet d'une adaptation de thème démontrée sûre sur tous les layouts concernés.
