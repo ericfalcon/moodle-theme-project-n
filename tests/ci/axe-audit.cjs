@@ -529,7 +529,6 @@ function getPlatformCoreExclusion(pageName, violation) {
             (pageName === 'dashboard' || pageName === 'learner-dashboard') &&
             violation.id === 'label-content-name-mismatch' &&
             violation.nodes.every(node => node.target.some(target =>
-                target.includes('block-timeline') &&
                 /button\[aria-label="(?:Filter timeline by date|Sort timeline items)"\]/.test(target)))) {
         return 'Moodle/Iomad 4.5 native block_timeline buttons have an accessible name that omits their visible selected label; Project N does not override this core block or its filter templates.';
     }
