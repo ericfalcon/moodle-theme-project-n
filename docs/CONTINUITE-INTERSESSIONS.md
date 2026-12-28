@@ -300,4 +300,4 @@ La suite ajoute une vérification DOM pour les deux vues : action unique dans le
 - **Notifications** : suppression du relais d'annonce Project N et du test qui créait son propre `.toast-wrapper`. Boost fournit déjà une région native `aria-live="polite"` ; le test vérifie ce conteneur sans le remplacer.
 - **État vide formateur** : la vue n'est rendue que si des cours enseignés existent. Suppression de son état vide inatteignable, de ses chaînes et de ses données ; PHPUnit vérifie le rendu formateur avec un cours enseigné réel.
 - **État vide apprenant** : le test DOM renforcé ne porte plus que sur le parcours apprenant réellement rendu sans cours.
-- **Nom du projet** : remplacement des mentions « Noria » par « Project N » dans les templates et documents de présentation concernés.
+- **Nom du projet** : uniformisation des templates et documents de présentation sur le nom « Project N ».
