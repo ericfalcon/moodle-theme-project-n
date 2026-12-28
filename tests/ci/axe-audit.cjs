@@ -108,18 +108,32 @@ async function main() {
                 { name: 'learner-course-index', path: '/course/index.php' },
                 { name: 'learner-course-view', path: '/course/view.php?id=' + encodeURIComponent(process.env.LEARNER_COURSE_ID) },
                 { name: 'learner-weekly-course-view', path: '/course/view.php?id=' + encodeURIComponent(process.env.LEARNER_WEEKLY_COURSE_ID) },
-                {
-                    name: 'learner-activity-page-view',
-                    path: '/mod/page/view.php?id=' + encodeURIComponent(process.env.LEARNER_PAGE_CMID),
-                },
+
             ];
             for (const target of learnerPages) {
                 await learnerPage.goto(new URL(target.path, baseUrl).toString(), { waitUntil: 'domcontentloaded' });
                 if (target.name === 'learner-course-view') {
                     const currentUrl = new URL(learnerPage.url());
-                    const courseContentCount = await learnerPage.locator('.course-content').count();
-                    if (!currentUrl.pathname.endsWith('/course/view.php') || courseContentCount === 0) {
+                    const courseContent = learnerPage.locator('.course-content');
+                    if (!currentUrl.pathname.endsWith('/course/view.php') || !(await courseContent.count())) {
                         throw new Error('Learner course view did not load the enrolled course page.');
+                    }
+                    const activityLink = courseContent.locator('a[href*="/mod/page/view.php?id="]')
+                        .filter({ hasText: 'Learner visible resource' }).first();
+                    const activityPath = await activityLink.getAttribute('href');
+                    if (!activityPath) {
+                        throw new Error('The visible Page module link is missing from the standard course.');
+                    }
+                    learnerPages.push({ name: 'learner-activity-page-view', path: activityPath });
+                }
+                if (target.name === 'learner-activity-page-view') {
+                    const currentUrl = new URL(learnerPage.url());
+                    const activityContent = learnerPage.getByText(
+                        'Visible learning content for responsive course-view testing.',
+                        { exact: false },
+                    );
+                    if (currentUrl.pathname !== '/mod/page/view.php' || !(await activityContent.isVisible())) {
+                        throw new Error('The learner did not open the native Page module from a standard course.');
                     }
                 }
                 if (target.name === 'learner-activity-page-view') {
