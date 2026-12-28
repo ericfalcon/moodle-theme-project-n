@@ -179,8 +179,11 @@ const contextChanges = (list, page) => {
             control.setAttribute('aria-describedby', [...ids, id].join(' '));
         }
     });
+    // Moodle 5.3 mounts Timeline as a React region; unlike the legacy block
+    // wrapper, its controls must be selected from [data-region="timeline"].
+    // Keep the legacy selector for Moodle/Iomad releases using the Mustache block.
     describe('.block_myoverview [data-region="filter"] .dropdown-toggle, .block_timeline .dropdown-toggle, '
-        + 'select.cal_courses_flt', 'projectn-note-updates');
+        + '[data-region="timeline"] .dropdown-toggle, select.cal_courses_flt', 'projectn-note-updates');
     describe('.singleselect select, .urlselect select', 'projectn-note-changes');
 };
 
