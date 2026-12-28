@@ -104,7 +104,7 @@ Les captures d'écran précédentes montrent aussi des violations `label-content
 | Incrément | État initial | Critère de clôture |
 |---|---|---|
 | P2.1 Tableau de bord | Première implémentation présente ; couverture partielle | Scénarios automatisés et testés sur les quatre environnements de référence |
-| P2.2 Page de cours | À réaliser | Parcours sections/activités utilisable et accessible sur smartphone et desktop |
+| P2.2 Page de cours | Première couche CSS et contrôles navigateur topics/weeks/singleactivity présents ; audit axe-core étendu au parcours singleactivity | Parcours sections/activités utilisable et accessible sur smartphone et desktop, avec formats natifs et états conditionnels vérifiés |
 | P2.3 Échéances / notifications | Interfaces natives conservées ; annonce ARIA des toasts Boost ajoutée ; CI verte après PR #10 | Vérification manuelle au lecteur d'écran et validation des usages réels |
 | P2.4 États / aide | Première amélioration des états vides en cours : action suivante rapprochée du message | États vides, erreurs, indisponibilités et aides testés ; rendu vérifié sur les quatre plateformes |
 | P2.5 Validation | Partielle | CI et tests manuels documentés, aucune anomalie bloquante non traitée |
@@ -368,3 +368,18 @@ La revue a identifié trois défauts à corriger :
 - **Vue formateur :** `core_renderer::full_header()` ne rend cette vue que si `hasteachercourses` est vrai. L'état vide formateur était donc inatteignable ; son markup, ses chaînes et ses données sont retirés. Les tests couvrent l'état vide apprenant et la vue formateur avec un cours réellement enseigné.
 
 Les libellés et la documentation utilisent désormais exclusivement le nom « Project N ».
+
+
+## 14. Extension de l'audit d'accessibilité au format singleactivity — 28 décembre 2026
+
+Le scénario Playwright de P2.2 vérifiait déjà que l'URL native du cours au format `singleactivity` redirige l'apprenant vers l'activité Page configurée et que le contenu reste sans débordement horizontal aux largeurs de référence. L'audit axe-core ne couvrait toutefois pas encore cette page d'activité.
+
+**Complément apporté :**
+- ajout du parcours `learner-singleactivity-view` dans `tests/ci/axe-audit.cjs`, à partir du cours réel préparé par `tests/ci/prepare-learner.php` ;
+- vérification que `/course/view.php?id=…` aboutit bien à `/mod/page/view.php` ;
+- vérification de la présence du contenu natif attendu avant l'audit ;
+- exécution de l'audit axe-core et des contrôles de navigation aux quatre largeurs déjà utilisées : 320, 390, 768 et 1280 CSS px.
+
+Aucun renderer, template ou contrôle d'accès Moodle n'est remplacé. Le format `singleactivity` et le module Page restent entièrement responsables de leur rendu et de leur navigation.
+
+**Statut :** code de test ajouté ; validation multi-plateforme en attente du résultat CI sur la branche de travail. Cette extension ne vaut pas validation manuelle avec clavier, lecteur d'écran ou appareil réel.
