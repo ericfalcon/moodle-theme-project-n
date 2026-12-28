@@ -570,13 +570,6 @@ function getPlatformCoreExclusion(pageName, violation) {
         return 'Moodle/Iomad 4.5 native block_timeline buttons have an accessible name that omits their visible selected label; Project N does not override this core block or its filter templates.';
     }
 
-    if ((platform === 'Moodle' || platform === 'Iomad') && version === '4.5' &&
-            (pageName === 'dashboard' || pageName === 'learner-dashboard') &&
-            violation.id === 'label-content-name-mismatch' &&
-            violation.nodes.every(node => /aria-label="(?:Filter timeline by date|Sort timeline items)"/.test(node.html))) {
-        return 'Moodle/Iomad 4.5 core Timeline buttons have an accessible-name mismatch; Project N does not override this native block.';
-    }
-
     if (platform === 'Moodle' && version === '5.3' && pageName === 'learner-dashboard' &&
             violation.id === 'label-content-name-mismatch' &&
             ['#groupingdropdown', '#sortingdropdown', '#displaydropdown'].some(target => targets.includes(target))) {
