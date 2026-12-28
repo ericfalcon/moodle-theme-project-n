@@ -334,3 +334,14 @@ La première matrice de la PR #14 a bien atteint les pages d'activité sur Moodl
 Le diagnostic du template natif Boost `theme/boost/templates/columns2.mustache` de Moodle 4.5, ainsi que du fork Iomad 4.5, confirme que `#region-main` est un `div` sans rôle `main` ni nom de région. Project N hérite de ce layout ; son renderer ne remplace pas la structure de page. La règle est donc ajoutée à `getPlatformCoreExclusion()` pour la seule page d'activité et uniquement lorsque les cibles sont `#region-main > h2` et/ou `.activity-header`. Le défaut reste comptabilisé dans `platformCoreExclusions`, pas effacé du rapport.
 
 **Suite :** attendre la fin du job Iomad 4.5, puis vérifier la nouvelle CI déclenchée par le classement ciblé. Ne pas ajouter un rôle ARIA générique au thème : Épure ne répare pas ce landmark et aucun contrat commun à tous les layouts n'a encore été démontré. Garder la PR #14 ouverte jusqu'à réussite de la matrice et revue finale ; aucune autorisation de fusion n'a été donnée.
+
+
+## 28 décembre 2026 — suppression complète du parcours singleactivity de la CI courante
+
+La revue de la réorientation a révélé que le parcours `singleactivity` avait été retiré de `axe-audit.cjs`, mais subsistait dans deux autres fichiers :
+- `tests/ci/prepare-learner.php` créait encore un cours activité unique, inscrivait l'apprenant et exportait `LEARNER_SINGLEACTIVITY_COURSE_ID` ;
+- `tests/ci/learner-course-check.cjs` exigeait cette variable et testait la redirection vers la ressource Page.
+
+Ces éléments ont été retirés. Les tests apprenant courants vérifient maintenant les cours standards `topics` et `weeks`, les activités visibles/masquées, les conditions de disponibilité et l'ouverture d'une Page native depuis le cours `topics`. Les mentions de `singleactivity` dans les anciennes sections de ce document restent un historique de la tranche précédente, pas un état courant.
+
+**À vérifier dans la CI :** absence de référence active à `LEARNER_SINGLEACTIVITY_COURSE_ID`, exécution de la préparation des fixtures, du contrôle Playwright apprenant et de l'audit axe-core sur les quatre plateformes. Aucun test local n'est revendiqué pour ces modifications.
