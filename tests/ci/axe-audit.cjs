@@ -87,7 +87,10 @@ async function main() {
             // Boost already renders its native notification live region in the page template.
             // Project N must not create a second region or proxy announcements.
             await learnerPage.goto(new URL('/my/', baseUrl).toString(), { waitUntil: 'domcontentloaded' });
-            await learnerPage.waitForSelector('.toast-wrapper', { timeout: 5000 });
+            await learnerPage.waitForSelector('.toast-wrapper', {
+                state: 'attached',
+                timeout: 5000,
+            });
             const nativeToastRegion = await learnerPage.locator('.toast-wrapper').first().evaluate(element => ({
                 ariaLive: element.getAttribute('aria-live'),
                 ariaAtomic: element.getAttribute('aria-atomic'),
