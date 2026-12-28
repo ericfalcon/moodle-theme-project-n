@@ -197,6 +197,20 @@ async function verifyNavigationAndUserMenu(page, width, pageName) {
         return menus.every(menu => menu.getAttribute('aria-label')?.trim() || menu.getAttribute('aria-labelledby'));
     }, null, { timeout: 5000 });
 
+    // The native core/moremenu template must use the Bootstrap data attribute
+    // matching the platform generation (4.5: Bootstrap 4; 5.x: Bootstrap 5).
+    const expectedDropdownAttribute = Number.parseFloat(version) >= 5 ? 'data-bs-toggle' : 'data-toggle';
+    const moreMenuToggles = await page.locator('nav.moremenu [data-region="morebutton"] > a').evaluateAll(
+        controls => controls.map(control => ({
+            html: control.outerHTML,
+            hasExpectedAttribute: control.getAttribute(expectedDropdownAttribute) === 'dropdown',
+        }))
+    );
+    if (!moreMenuToggles.length || moreMenuToggles.some(control => !control.hasExpectedAttribute)) {
+        throw new Error('Native core/moremenu does not use the Bootstrap dropdown attribute expected by ' +
+            platform + ' ' + version + ': ' + JSON.stringify(moreMenuToggles));
+    }
+
     const filterContext = await page.evaluate(() => {
         const updates = document.querySelectorAll(
             '.block_myoverview [data-region="filter"] .dropdown-toggle, .block_timeline .dropdown-toggle, select.cal_courses_flt'
