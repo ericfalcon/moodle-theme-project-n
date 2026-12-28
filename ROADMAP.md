@@ -39,6 +39,8 @@ Les durées seront estimées à la fin de P0, une fois le périmètre MVP et les
 | Sujet | Décision / orientation | Statut |
 |---|---|---|
 | Thème parent | Boost ; décision de principe retenue, détails d'héritage à documenter en P0 | Retenu |
+| Référence ergonomique | Chamilo 1.x, explicitement pour les espaces apprenant, formateur et administrateur ; simplicité de navigation et de repérage, sans copie de l'identité visuelle ni du modèle métier | Retenu |
+| Icônes | Icônes Font Awesome (`fa-...`) lorsque leur sens est clair, avec libellés visibles et noms accessibles ; compatibilité avec la version fournie par Moodle/Iomad | Retenu |
 | Approche ergonomique | Mobile-first pour les trois espaces, puis adaptation tablette/desktop | Retenu |
 | Navigation | Approche hybride : navigation globale Project N et navigation contextuelle native Moodle | Retenu ; détails à prototyper dans [docs/P0-NAVIGATION.md](docs/P0-NAVIGATION.md) |
 | Accessibilité | WCAG 2.2 AA, RGAA et EN 301 549 applicables ; validation continue | Retenu |
