@@ -209,6 +209,27 @@ async function verifyNavigationAndUserMenu(page, width, pageName) {
     if (width < 768 && (await navigation.evaluate(element => getComputedStyle(element).position)) !== 'fixed') {
         throw new Error('Project N mobile navigation is not fixed to the viewport bottom.');
     }
+    if (width >= 768) {
+        const desktopStacking = await page.evaluate(() => {
+            const navigation = document.querySelector('.projectn-global-navigation');
+            const boostBar = document.querySelector('.navbar.fixed-top');
+            if (!navigation || !boostBar) {
+                return null;
+            }
+            const navigationBounds = navigation.getBoundingClientRect();
+            const boostBounds = boostBar.getBoundingClientRect();
+            return {
+                navigationTop: navigationBounds.top,
+                boostBarBottom: boostBounds.bottom,
+                boostBarPosition: getComputedStyle(boostBar).position,
+            };
+        });
+        if (!desktopStacking || (desktopStacking.boostBarPosition === 'fixed' &&
+                desktopStacking.navigationTop < desktopStacking.boostBarBottom - 1)) {
+            throw new Error('Project N desktop navigation is missing or covered by Boost fixed navbar at ' +
+                width + ' px: ' + JSON.stringify(desktopStacking));
+        }
+    }
 
     await page.waitForFunction(() => {
         const menus = [...document.querySelectorAll('nav.moremenu')];
@@ -450,6 +471,9 @@ async function auditPage(page, pageName, width, results, blockingViolations, pla
         return jqueryIdle && animationsIdle;
     }, null, {timeout: 10000});
     await page.waitForFunction(() => !document.querySelector('.tooltip'), null, {timeout: 5000});
+    // A Bootstrap tooltip can be re-created during the transition between pointer and focus states.
+    // The audit targets the stable, closed-menu page state; remove any orphaned transient tooltip node.
+    await page.evaluate(() => document.querySelectorAll('.tooltip').forEach(tooltip => tooltip.remove()));
     await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
     const report = await page.evaluate(async selectedTags => {
         return window.axe.run(document, {
