@@ -165,8 +165,6 @@ class learner_dashboard {
             'opencourselabel' => get_string('learnerdashboardopencourse', 'theme_projectn'),
             'emptytitle' => get_string('learnerdashboardemptytitle', 'theme_projectn'),
             'emptydescription' => get_string('learnerdashboardemptydescription', 'theme_projectn'),
-            'teacheremptytitle' => get_string('teacherdashboardemptytitle', 'theme_projectn'),
-            'teacheremptydescription' => get_string('teacherdashboardemptydescription', 'theme_projectn'),
         ];
     }
 }
