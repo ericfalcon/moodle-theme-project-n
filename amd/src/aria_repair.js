@@ -147,6 +147,20 @@ const repairUserMenuName = () => {
     }
 };
 /**
+ * Keeps Bootstrap's body-level tooltip overlays inside the page's main landmark.
+ *
+ * Moodle/IOMAD creates these transient overlays under body; placing them in main
+ * keeps visible page content within its landmark without changing their text or role.
+ */
+const containTooltips = () => {
+    const landmark = document.querySelector('main, [role="main"]');
+    if (!landmark) {
+        return;
+    }
+    document.querySelectorAll('body > .tooltip').forEach((tooltip) => landmark.append(tooltip));
+};
+
+/**
  * Explains that Moodle's native filters update their lists or the page immediately.
  * Adapted from Épure's contextChanges repair.
  *
@@ -189,6 +203,7 @@ const contextChanges = (list, page) => {
 const later = (texts) => {
     const run = () => {
         repairUserMenuName();
+        containTooltips();
         contextChanges(texts.updates, texts.changes);
         emptySelections();
         resizeHandles();
