@@ -137,6 +137,10 @@ async function main() {
                     '- ' + violation.id + ' (' + violation.impact + ') on ' + violation.page +
                     ' at ' + violation.width + ' px, ' + violation.nodes.length + ' node(s): ' + targets,
                 );
+                violation.nodes.forEach((node) => console.error('  axe node: ' + JSON.stringify({
+                    html: node.html,
+                    failureSummary: node.failureSummary,
+                })));
             }
             process.exitCode = 1;
         } else {
