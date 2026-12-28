@@ -18,8 +18,8 @@ Incréments livrables :
 - Les cours affichés proviennent des API d'inscription Moodle ; aucun cours n'est déduit d'une simple URL ou d'un rôle global.
 - Les cours où l'utilisateur intervient comme formateur restent distingués des formations suivies comme apprenant. Un compte peut apparaître dans les deux espaces.
 - Les activités et ressources sont affichées selon leur disponibilité et leur visibilité effectives.
-- Les indicateurs de progression, la prochaine activité et les échéances restent présentés par les interfaces natives Moodle ; le tableau de bord Noria ne les recalcule pas et ne les agrège pas.
-- Les notifications restent accessibles par la cloche et les interfaces natives Moodle/Boost. Noria ne duplique ni leur compteur, ni leur liste, ni leurs préférences.
+- Les indicateurs de progression, la prochaine activité et les échéances restent présentés par les interfaces natives Moodle ; le tableau de bord Project N ne les recalcule pas et ne les agrège pas.
+- Les notifications restent accessibles par la cloche et les interfaces natives Moodle/Boost. Project N ne duplique ni leur compteur, ni leur liste, ni leurs préférences.
 - Les liens vers les pages natives conservent leurs contrôles d'accès serveur. Masquer un lien n'est jamais une mesure de sécurité.
 
 ## 3. Parcours prioritaires
@@ -323,7 +323,7 @@ Les diagnostics ont permis de distinguer trois problèmes de test/intégration :
 - requirejs.defined() ne garantit pas que le module AMD a exécuté sa fabrique ; le test attend désormais explicitement l'exécution de theme_boost/loader et core/usermenu avant de tester le menu natif ;
 - sur Moodle 5.3, le libellé visible du prénom sur grand écran n'était pas inclus dans le nom accessible du menu utilisateur ; aria_repair reprend désormais les initiales et le prénom visibles, et le fichier compilé amd/build/aria_repair.min.js est aligné sur la source.
 
-Le contrôle axe-core signale zéro violation imputable à Project N sur les états audités. Les anomalies natives Moodle/Iomad restent distinguées et ne sont pas déclarées corrigées. La PR #4 reste en brouillon : la validation automatisée de cette tranche est réussie, mais les formats additionnels des forks clients et les tests manuels clavier, lecteur d'écran, zoom et reflow restent à effectuer avant clôture complète de P2.2. P2.3 conserve la cloche, les notifications, leurs compteurs, leurs préférences et leurs pages de consultation natifs Moodle/Boost : Noria ne crée aucun compteur ni liste parallèle. Pour l'accessibilité, `aria_repair` reprend d'Épure la création de la région live dès l'initialisation du module, puis l'annonce des nouveaux toasts natifs Boost dans cette région `role="status"` / `aria-live="polite" `. Un scénario Playwright injecte un toast de contrôle et vérifie l'annonce ; la validation de la matrice sur les quatre plateformes reste à confirmer.
+Le contrôle axe-core signale zéro violation imputable à Project N sur les états audités. Les anomalies natives Moodle/Iomad restent distinguées et ne sont pas déclarées corrigées. La PR #4 reste en brouillon : la validation automatisée de cette tranche est réussie, mais les formats additionnels des forks clients et les tests manuels clavier, lecteur d'écran, zoom et reflow restent à effectuer avant clôture complète de P2.2. P2.3 conserve la cloche, les notifications, leurs compteurs, leurs préférences et leurs pages de consultation natifs Moodle/Boost : Project N ne crée aucun compteur ni liste parallèle. Pour l'accessibilité, `aria_repair` reprend d'Épure la création de la région live dès l'initialisation du module, puis l'annonce des nouveaux toasts natifs Boost dans cette région `role="status"` / `aria-live="polite" `. Un scénario Playwright injecte un toast de contrôle et vérifie l'annonce ; la validation de la matrice sur les quatre plateformes reste à confirmer.
 
 
 ## 15. P2.4 — action suivante dans les états vides — 28 décembre 2026
@@ -332,13 +332,13 @@ L'analyse des templates du tableau de bord a montré que le lien « Voir tous le
 
 La première correction P2.4 :
 - place le lien natif vers `/my/courses.php` directement sous l'explication de l'état vide apprenant ;
-- applique le même principe à l'état vide formateur ;
+- conserve la vue formateur uniquement lorsqu'au moins un cours enseigné est présent ; aucun état vide formateur n'est rendu ;
 - conserve le lien d'en-tête lorsque la liste contient des cours ;
 - évite de répéter le même lien dans l'en-tête et dans l'état vide ;
 - réutilise le libellé déjà traduit, sans modifier la terminologie existante ;
 - conserve Moodle responsable des inscriptions, des droits et de l'accès à la page cible.
 
-Un test PHPUnit complémentaire rend les deux templates avec un contexte sans cours et vérifie la présence de l'action dans l'état vide ainsi que son absence de l'en-tête. Le style réutilise les dimensions tactiles déjà prévues pour les liens d'action.
+Un test PHPUnit vérifie le placement DOM de l'action dans le seul état vide réellement accessible (apprenant). Un test distinct vérifie que la vue formateur n'est rendue que lorsqu'un cours enseigné existe. Le style réutilise les dimensions tactiles déjà prévues pour les liens d'action.
 
 **État :** implémentation et test ajoutés sur la branche `feature/p2.4-empty-state-actions`. La correction n'est pas déclarée validée avant exécution de PHPUnit, compilation SCSS, Playwright et axe-core sur Moodle 4.5/5.3 et Iomad 4.5/5.2.
 
@@ -357,3 +357,14 @@ La tranche suivante renforce le contrat de rendu avec une analyse DOM :
 - absence de doublon dans l’en-tête.
 
 Aucune modification fonctionnelle ou chaîne de langue n’est nécessaire. Cette amélioration sécurise la régression de la PR #11 avant de poursuivre les états d’indisponibilité et les erreurs, qui devront faire l’objet d’un défaut concret et d’un test dédié.
+
+
+## 17. Corrections après revue fonctionnelle — 28 décembre 2026
+
+La revue a identifié trois défauts à corriger :
+
+- **Navigation desktop :** le hook `before_standard_top_of_body_html_generation` injectait la navigation avant le rendu du layout Boost, donc avant sa barre fixe. Le hook est désormais réservé aux réparations ARIA ; la navigation est rendue par `core_renderer::full_header()`, après le header Boost. Le test Playwright vérifie son positionnement sous la barre fixe à 768 et 1280 CSS px.
+- **Notifications :** Boost fournit déjà le conteneur natif `.toast-wrapper` avec `aria-live="polite"`. Le relais `statusRegion` / `announce` / `statusMessages` de Project N, sa région parallèle et son test qui fabriquait un nouveau wrapper sont supprimés. Playwright vérifie le conteneur natif réel et l'absence de région redondante.
+- **Vue formateur :** `core_renderer::full_header()` ne rend cette vue que si `hasteachercourses` est vrai. L'état vide formateur était donc inatteignable ; son markup, ses chaînes et ses données sont retirés. Les tests couvrent l'état vide apprenant et la vue formateur avec un cours réellement enseigné.
+
+Les libellés et la documentation utilisent désormais le nom « Project N » de manière cohérente, sans employer « Noria » comme seconde appellation.
