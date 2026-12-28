@@ -101,10 +101,12 @@ async function main() {
                 }
                 for (const width of [320, 390, 768, 1280]) {
                     await learnerPage.setViewportSize({ width: width, height: 844 });
-                    await verifyNavigationAndUserMenu(learnerPage, width, target.name);
+                    // Moodle 5.3 mounts Timeline in React and resolves its accessible
+                    // labels asynchronously. Wait before assertions inspect its controls.
                     if (target.name === 'learner-dashboard' && platform === 'Moodle' && version === '5.3') {
                         await waitForMoodle53TimelineReady(learnerPage);
                     }
+                    await verifyNavigationAndUserMenu(learnerPage, width, target.name);
                     await auditPage(learnerPage, target.name, width, results, blockingViolations, platformCoreExclusions);
                 }
             }
