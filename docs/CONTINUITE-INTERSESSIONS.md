@@ -301,3 +301,16 @@ La suite ajoute une vérification DOM pour les deux vues : action unique dans le
 - **État vide formateur** : la vue n'est rendue que si des cours enseignés existent. Suppression de son état vide inatteignable, de ses chaînes et de ses données ; PHPUnit vérifie le rendu formateur avec un cours enseigné réel.
 - **État vide apprenant** : le test DOM renforcé ne porte plus que sur le parcours apprenant réellement rendu sans cours.
 - **Nom du projet** : uniformisation des templates et documents de présentation sur le nom « Project N ».
+
+
+## Reprise du 28 décembre 2026 — audit axe-core du format singleactivity
+
+- **Branche / SHA de départ :** `test/p2.2-singleactivity-axe`, créée depuis `main` après la fusion de la PR #12 (commit `acbb776b71d4e565ca1e39438a349492acabed2b`).
+- **Travail réalisé :** extension de `tests/ci/axe-audit.cjs` pour ouvrir, avec le compte apprenant non privilégié, un cours natif au format `singleactivity`. Le test vérifie la redirection vers l'activité Page configurée et le contenu attendu, puis applique axe-core et les contrôles de navigation aux largeurs 320, 390, 768 et 1280 CSS px.
+- **Référence Épure :** relecture de `amd/src/aria_repair.js` et de `tests/a11y_test.php`. Aucun correctif ARIA supplémentaire n'est nécessaire pour cette évolution : elle étend la couverture d'audit sans ajouter de sémantique ou d'interaction parallèle.
+- **Références Moodle/Iomad :** branches de référence à jour vérifiées avant modification : Moodle 4.5 `6c9700dc14937fc483502983acebc1ad86157d3e`, Moodle 5.3 `e1db652ad257c0343e3fbb2c16c70629f91a551c`, Iomad 4.5 `9ac82375f9a1b162004205f7168feca2140a5ca2`, Iomad 5.2 `56bb4ce344e8bdb3f8a906084edd901d497628e6`. Le test conserve le contrat natif déjà documenté : le format redirige vers son activité principale.
+- **Fichiers modifiés :** `tests/ci/axe-audit.cjs`, `docs/P2-ESPACE-APPRENANT.md`.
+- **Commits :** `ad19b4d0549c70e03586ba496c75f62949457b39` (test navigateur) ; `e60a54b0e2a7e7fbd0f0c4d3b25128690bfccc00` (documentation P2.2).
+- **Tests lancés :** aucun test local n'a été exécuté dans cette session ; la CI de la PR doit fournir la validation réelle sur les quatre plateformes.
+- **Anomalies restantes :** résultat axe-core et stabilité du parcours singleactivity à confirmer sur Moodle 4.5/5.3 et Iomad 4.5/5.2. Les essais manuels clavier, TalkBack/NVDA et appareils réels restent requis.
+- **Prochaine action :** ouvrir une PR, suivre tous les jobs sur le SHA final, corriger tout échec avant fusion. Ne pas fusionner sans autorisation explicite.
