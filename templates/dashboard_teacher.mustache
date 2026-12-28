@@ -1,5 +1,5 @@
 {{!
-    Noria teacher dashboard presentation.
+    Project N teacher dashboard presentation.
     Teaching tools, participant data and permissions remain native Moodle/Iomad features.
 }}
 <div class="projectn-course-dashboard projectn-course-dashboard--teacher">
@@ -34,13 +34,6 @@
                     </li>
                 {{/teachercourses}}
             </ul>
-        {{/hasteachercourses}}
-        {{^hasteachercourses}}
-            <div class="projectn-learner-dashboard__empty">
-                <h3>{{teacheremptytitle}}</h3>
-                <p>{{teacheremptydescription}}</p>
-                <a class="projectn-learner-dashboard__empty-action" href="{{moreurl}}">{{allcourseslabel}}</a>
-            </div>
         {{/hasteachercourses}}
     </section>
 </div>
