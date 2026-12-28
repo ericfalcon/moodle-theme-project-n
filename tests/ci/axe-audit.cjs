@@ -702,6 +702,18 @@ function getPlatformCoreExclusion(pageName, violation) {
         return 'Moodle 5.3 block_myoverview core templates set aria-label text that does not include the visible dropdown label; Project N does not override this native block.';
     }
 
+    // The native Boost columns2 layout renders #region-main as a plain div,
+    // not as a main landmark or a named region. Its activity heading (and, on
+    // Moodle 4.5, the native activity header) therefore triggers axe's region
+    // rule. Project N inherits this layout and does not replace its structure;
+    // keep the finding visible as platform-core debt rather than adding a
+    // theme-specific landmark repair without a cross-layout contract.
+    if (pageName === 'learner-activity-page-view' && violation.id === 'region' &&
+            targets.length > 0 && targets.every(target =>
+                target === '#region-main > h2' || target === '.activity-header')) {
+        return 'The native Boost columns2 layout exposes #region-main as an unlandmarked div; the activity heading/header is outside a landmark. Project N inherits this Moodle/Iomad core layout and does not override it.';
+    }
+
     return null;
 }
 
