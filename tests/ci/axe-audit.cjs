@@ -370,6 +370,16 @@ async function auditPage(page, pageName, width, results, blockingViolations, pla
         }
     });
     await page.mouse.move(1, 1);
+    // Same settling criterion as Épure's wait_for_animations(): let jQuery and Web Animations finish
+    // before checking that Bootstrap has removed the transient tooltip.
+    await page.waitForFunction(() => {
+        const jqueryIdle = !(window.jQuery && window.jQuery(':animated').length);
+        const animationsIdle = !document.getAnimations().some(animation =>
+            animation.playState === 'running' && animation.effect
+            && Number.isFinite(animation.effect.getComputedTiming().endTime)
+        );
+        return jqueryIdle && animationsIdle;
+    }, null, {timeout: 10000});
     await page.waitForFunction(() => !document.querySelector('.tooltip'), null, {timeout: 5000});
     await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
     const report = await page.evaluate(async selectedTags => {
