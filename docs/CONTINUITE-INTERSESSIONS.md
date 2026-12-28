@@ -276,3 +276,12 @@ L'inspection directe des réponses REST GitHub des runs `43769355760` (qualité)
 - **Branche de travail** : `fix/announce-native-notifications-accessibly`. Les commits et l'état de la CI doivent être relus sur GitHub avant de considérer P2.3 validée.
 - **Limite** : ce test vérifie le contrat DOM/ARIA du toast et son annonce par le thème ; il ne remplace pas une vérification manuelle avec lecteur d'écran. Ne pas fusionner avant CI verte sur Moodle 4.5/5.3 et Iomad 4.5/5.2.
 - **Prochaine action** : contrôler les runs qualité et matrice de cette branche, corriger tout échec, puis compléter la validation manuelle et les formats additionnels des forks clients.
+
+
+## 28 décembre 2026 — P2.4 : action suivante dans les états vides
+
+- **Constat :** les templates apprenant et formateur affichent déjà un état vide, mais le lien « Voir tous les cours » restait dans l'en-tête du bloc. L'action suivante n'était donc pas regroupée avec le message d'absence de contenu.
+- **Correction ciblée :** le lien natif `/my/courses.php` est déplacé sous le texte de l'état vide dans les deux templates ; il reste dans l'en-tête lorsque des cours sont affichés.
+- **Accessibilité :** le lien conserve un libellé explicite visible, une cible tactile d'au moins 44 CSS px via le style partagé, et un ordre DOM cohérent avec le message. Aucun état n'est annoncé artificiellement comme dynamique.
+- **Tests :** ajout d'un test PHPUnit qui rend les deux templates sans cours et vérifie que le lien est présent dans l'état vide et absent de l'en-tête. L'exécution du test et la matrice navigateur restent à confirmer par la CI de la branche.
+- **Branche :** `feature/p2.4-empty-state-actions`. Pas de fusion avant réussite des jobs qualité et des quatre environnements de référence.
