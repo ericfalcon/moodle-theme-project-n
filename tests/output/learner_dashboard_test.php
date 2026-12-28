@@ -53,9 +53,9 @@ final class learner_dashboard_test extends \advanced_testcase {
     }
 
     /**
-     * Empty learner and teacher states put the next step beside the explanation.
+     * The learner empty state puts its next step beside the explanation.
      */
-    public function test_empty_states_render_a_contextual_next_step(): void {
+    public function test_learner_empty_state_renders_a_contextual_next_step(): void {
         $this->resetAfterTest();
         $user = $this->getDataGenerator()->create_user();
         $this->setUser($user);
@@ -69,9 +69,35 @@ final class learner_dashboard_test extends \advanced_testcase {
 
         $learnerhtml = $renderer->render_from_template('theme_projectn/dashboard_learner', $context);
         $this->assert_empty_state_action_markup($learnerhtml, $context['moreurl'], $context['allcourseslabel']);
+    }
 
-        $teacherhtml = $renderer->render_from_template('theme_projectn/dashboard_teacher', $context);
-        $this->assert_empty_state_action_markup($teacherhtml, $context['moreurl'], $context['allcourseslabel']);
+    /**
+     * The teacher dashboard is rendered only when at least one teaching course exists.
+     */
+    public function test_teacher_dashboard_is_rendered_only_when_teacher_courses_exist(): void {
+        $this->resetAfterTest();
+        $course = $this->getDataGenerator()->create_course([
+            'fullname' => 'Formation enseignée',
+            'shortname' => 'TEACH-RENDER',
+        ]);
+        $user = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+
+        $teacherroles = get_archetype_roles('teacher');
+        $teacherrole = reset($teacherroles);
+        $this->getDataGenerator()->enrol_user($user->id, $course->id, $teacherrole->id);
+
+        global $PAGE;
+        set_config('theme', 'projectn');
+        $PAGE->set_pagetype('my-index');
+        $PAGE->set_url('/my/');
+
+        $renderer = $PAGE->get_renderer('core');
+        $html = $renderer->full_header();
+
+        $this->assertStringContainsString('projectn-course-dashboard--teacher', $html);
+        $this->assertStringNotContainsString('projectn-course-dashboard--learner', $html);
+        $this->assertStringNotContainsString('projectn-learner-dashboard__empty', $html);
     }
 
     /**
