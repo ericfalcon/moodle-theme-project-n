@@ -361,6 +361,16 @@ async function waitForMoodle53TimelineReady(page) {
 }
 
 async function auditPage(page, pageName, width, results, blockingViolations, platformCoreExclusions) {
+    // Audit the stable page, not a transient Bootstrap tooltip opened by the preceding
+    // menu interaction. Clear hover/focus and wait for Bootstrap to dispose its fading
+    // tooltip node; visible tooltip states need their own interaction audit.
+    await page.evaluate(() => {
+        if (document.activeElement instanceof HTMLElement) {
+            document.activeElement.blur();
+        }
+    });
+    await page.mouse.move(-10, -10);
+    await page.waitForFunction(() => !document.querySelector('.tooltip'), null, {timeout: 5000});
     await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
     const report = await page.evaluate(async selectedTags => {
         return window.axe.run(document, {
