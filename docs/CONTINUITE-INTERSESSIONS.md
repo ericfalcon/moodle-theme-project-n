@@ -314,3 +314,14 @@ La suite ajoute une vérification DOM pour les deux vues : action unique dans le
 - **Tests lancés :** aucun test local n'a été exécuté dans cette session ; la CI de la PR doit fournir la validation réelle sur les quatre plateformes.
 - **Anomalies restantes :** résultat axe-core et stabilité du parcours singleactivity à confirmer sur Moodle 4.5/5.3 et Iomad 4.5/5.2. Les essais manuels clavier, TalkBack/NVDA et appareils réels restent requis.
 - **Prochaine action :** ouvrir une PR, suivre tous les jobs sur le SHA final, corriger tout échec avant fusion. Ne pas fusionner sans autorisation explicite.
+
+
+## 19. Réorientation P2.2 — pages d’activités dans les cours standards — 28 décembre 2026
+
+À la suite de la revue fonctionnelle, le format `singleactivity` n'est plus un axe prioritaire : il ne représente pas un cours ordinaire puisqu'il affiche une activité unique et redirige directement vers celle-ci.
+
+La PR #14 est réorientée pour auditer une page de module native ouverte depuis le cours apprenant standard `topics`. Le scénario Playwright ouvre le cours, repère dans `.course-content` le lien vers la ressource Page visible, suit ce lien natif, vérifie l'URL `/mod/page/view.php` et le contenu attendu, puis exécute axe-core et les contrôles responsive aux largeurs 320, 390, 768 et 1280 CSS px. L'ancienne entrée d'audit `singleactivity` est retirée.
+
+Cette première tranche teste le gabarit de consultation d'un module dans un cours courant ; elle ne prétend pas couvrir les interactions spécifiques d'un Devoir, d'un Forum ou d'un Test. Ces modules devront être ajoutés progressivement, avec des fixtures natives, en prenant comme référence la couverture Behat d'Épure. Ne pas créer de mécanisme d'activité parallèle ni de correctif ARIA générique avant diagnostic DOM.
+
+**Validation :** les modifications de cette réorientation doivent être exécutées par la CI sur Moodle 4.5, Moodle 5.3, Iomad 4.5 et Iomad 5.2. Aucun résultat n'est considéré comme validé avant les jobs terminés sur le SHA final. PR #14 reste ouverte et ne doit pas être fusionnée sans autorisation explicite.
