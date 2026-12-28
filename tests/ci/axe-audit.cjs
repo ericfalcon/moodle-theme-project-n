@@ -203,12 +203,17 @@ async function verifyNavigationAndUserMenu(page, width, pageName) {
         );
         const changes = document.querySelectorAll('.singleselect select, .urlselect select');
         return [
-            ...[...updates].map(control => ({control: control.outerHTML, expected: 'projectn-note-updates'})),
-            ...[...changes].map(control => ({control: control.outerHTML, expected: 'projectn-note-changes'})),
-        ].map(item => ({
-            ...item,
-            describedby: (item.control.match(/aria-describedby="([^"]*)"/)?.[1] || '').split(/\s+/).filter(Boolean),
-        }));
+            ...[...updates].map(control => ({
+                control: control.outerHTML,
+                expected: 'projectn-note-updates',
+                describedby: (control.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean),
+            })),
+            ...[...changes].map(control => ({
+                control: control.outerHTML,
+                expected: 'projectn-note-changes',
+                describedby: (control.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean),
+            })),
+        ];
     });
     const missingFilterContext = filterContext.filter(item => !item.describedby.includes(item.expected));
     if (missingFilterContext.length) {
