@@ -369,7 +369,7 @@ async function auditPage(page, pageName, width, results, blockingViolations, pla
             document.activeElement.blur();
         }
     });
-    await page.mouse.move(-10, -10);
+    await page.mouse.move(1, 1);
     await page.waitForFunction(() => !document.querySelector('.tooltip'), null, {timeout: 5000});
     await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
     const report = await page.evaluate(async selectedTags => {
@@ -438,7 +438,7 @@ async function auditPage(page, pageName, width, results, blockingViolations, pla
                 tooltips: [...document.querySelectorAll('.tooltip')].map(tooltip => {
                     const id = tooltip.id;
                     const triggers = id ? [...document.querySelectorAll('[aria-describedby]')]
-                        .filter(element => (element.getAttribute('aria-describedby') || '').split(/\\s+/).includes(id))
+                        .filter(element => (element.getAttribute('aria-describedby') || '').split(/\s+/).includes(id))
                         .map(element => element.outerHTML) : [];
                     const rect = tooltip.getBoundingClientRect();
                     return {
