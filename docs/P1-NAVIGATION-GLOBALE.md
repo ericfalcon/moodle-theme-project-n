@@ -18,8 +18,9 @@ Ce périmètre réduit permet de valider la chaîne technique complète avant d'
 | Fichier | Responsabilité |
 |---|---|
 | `db/hooks.php` | Enregistre le hook de sortie du cœur |
-| `classes/hook_callbacks.php` | Filtre les contextes d'affichage et délègue le rendu |
+| `classes/hook_callbacks.php` | Initialise les réparations ARIA globales ; ne rend pas la navigation |
 | `classes/output/global_navigation.php` | Construit le contexte de données du template |
+| `classes/output/core_renderer.php` | Insère la navigation après le header Boost dans `full_header()` |
 | `templates/global_navigation.mustache` | Produit le balisage sémantique |
 | `lang/en/theme_projectn.php` | Libellés anglais |
 | `lang/fr/theme_projectn.php` | Libellés français |
@@ -75,10 +76,10 @@ Aucune de ces validations runtime n'est déclarée comme effectuée par le seul 
 - Les entrées « Activités » et « Plus » ne sont pas ajoutées tant que leur contenu utile n'est pas défini par les parcours P0.
 - Les raccourcis formateur et gestionnaire Iomad nécessiteront une construction conditionnée par les capacités et contextes, sans logique d'autorisation parallèle.
 - Le placement visuel est provisoirement une grille compacte dans le flux du document sur smartphone et une ligne sur écran large ; il reste à confronter aux tests utilisateurs et à la référence ergonomique Chamilo.
-- Le hook insère le composant au début du `<body>`. La barre de navigation Boost pouvant être `fixed-top`, il faut contrôler le chevauchement, l'empilement (`z-index`) et l'espace réellement disponible sur Moodle et Iomad. Aucun décalage CSS préventif n'est ajouté avant cette vérification visuelle, afin de ne pas dégrader les autres thèmes ou configurations.
+- La première version injectait le composant au début du `<body>`, avant la barre Boost `fixed-top`, ce qui le masquait sur tablette et ordinateur. Cette insertion a été supprimée : `core_renderer::full_header()` rend désormais la navigation après le header Boost. Le test Playwright vérifie le non-chevauchement à 768 et 1280 CSS px.
 - Le callback vérifie désormais que `$PAGE->theme->name` vaut `projectn` avant tout rendu, car les hooks déclarés par un plugin peuvent être appelés dans un contexte où un autre thème est actif.
 
-**Prochaine tranche :** exécuter `php -l` sur les fichiers PHP modifiés et les tests PHPUnit, puis installer le thème sur un environnement Moodle de référence. Vérifier la chaîne hook → callback → fournisseur de données → Mustache, en particulier l'absence de rendu avec un autre thème actif et le chevauchement éventuel avec la barre Boost `fixed-top`. Corriger les écarts visuels avant de construire la navigation d'espace.
+**Prochaine tranche :** exécuter `php -l` sur les fichiers PHP modifiés et les tests PHPUnit, puis installer le thème sur un environnement Moodle de référence. Vérifier le hook ARIA, l'insertion par `core_renderer::full_header()`, le fournisseur de données et le template Mustache, en particulier l'absence de rendu avec un autre thème actif et le non-chevauchement avec la barre Boost `fixed-top`. Corriger les écarts visuels avant de construire la navigation d'espace.
 
 ## 6. Tableau de bord apprenant et enseignant
 
@@ -107,7 +108,7 @@ Le module `amd/src/aria_repair.js` était déjà présent dans la branche Projec
 
 ### Intégration
 
-Depuis le 13 novembre 2026, `hook_callbacks::before_standard_top_of_body_html_generation()` demande son initialisation AMD sur chaque page où Project N est le thème actif, avant le retour anticipé réservé aux utilisateurs non connectés. Le module reçoit les libellés traduits de navigation du site et de la page (`menusite` et `menupage`), déjà définis dans les packs français et anglais.
+Depuis le 13 novembre 2026, `hook_callbacks::before_standard_top_of_body_html_generation()` demande l'initialisation AMD des réparations ARIA sur chaque page où Project N est le thème actif, avant le retour anticipé réservé aux utilisateurs non connectés. La navigation globale est rendue séparément par `core_renderer::full_header()`. Le module reçoit les libellés traduits de navigation du site et de la page (`menusite` et `menupage`), déjà définis dans les packs français et anglais.
 
 Les réparations reprises sont :
 - normalisation de `aria-hidden="1"` en `aria-hidden="true"` ;
