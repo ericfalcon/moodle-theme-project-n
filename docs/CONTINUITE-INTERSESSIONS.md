@@ -252,3 +252,12 @@ L'inspection directe des réponses REST GitHub des runs `43769355760` (qualité)
 5. Compléter P2.3 et les tests des formats supplémentaires avant de déclarer P2 terminée.
 6. Maintenir la PR en brouillon et ne pas fusionner sans validation explicite.
 
+
+
+## 28 décembre 2026 — Sélecteur ARIA de la Chronologie React (Moodle 5.3)
+
+- **Diagnostic confirmé par le journal CI** : le composant React Chronologie est monté et ses libellés asynchrones sont prêts (le helper `waitForMoodle53TimelineReady()` termine), mais le contrôle de Noria retourne `[]` lorsqu'il cherche les boutons sous `.block_timeline`.
+- **Cause** : Moodle 5.3 expose le composant dans sa région `[data-region="timeline"]`. Le sélecteur repris d'Épure, `.block_timeline .dropdown-toggle`, couvre les rendus natifs Mustache des versions précédentes mais ne couvre pas ce conteneur React.
+- **Correction** : conserver le sélecteur historique et ajouter `[data-region="timeline"] .dropdown-toggle` dans `amd/src/aria_repair.js`. Étendre les assertions Playwright pour reconnaître les deux structures, tout en exigeant les deux filtres et leur description `projectn-note-updates`.
+- **Référence Épure** : son scénario Behat d'accessibilité vérifie le tableau de bord apprenant, mais ne force pas l'ajout du bloc Chronologie. En revanche, son historique de compatibilité Moodle 5.3 documente déjà l'attente des libellés React asynchrones. Project N conserve cette attente et ajoute le sélecteur DOM manquant.
+- **Validation** : attendre la CI déclenchée par les commits `898c4d5` et `6811c8f`. Ne pas considérer le défaut comme clos avant la réussite des quatre environnements de référence et de leurs audits axe-core.
