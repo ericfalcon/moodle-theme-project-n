@@ -270,6 +270,133 @@ foreach ($restrictedsections as $sectionnum => $definition) {
 }
 rebuild_course_cache($course->id, true);
 
+// Add representative native assessment and collaboration modules to the standard course.
+// These fixtures exercise each module's own learner-facing page; Moodle remains responsible for
+// submission, discussion, attempt, availability and capability rules.
+$moduleFixtures = [
+    'assign' => [
+        'name' => 'Learner assignment validation',
+        'settings' => [
+            'alwaysshowdescription' => 0,
+            'submissiondrafts' => 0,
+            'sendnotifications' => 0,
+            'sendlatenotifications' => 1,
+            'duedate' => 0,
+            'allowsubmissionsfromdate' => 0,
+            'grade' => 100,
+            'requiresubmissionstatement' => 0,
+            'teamsubmission' => 0,
+            'requireallteammemberssubmit' => 0,
+            'blindmarking' => 0,
+            'attemptreopenmethod' => 'none',
+            'maxattempts' => -1,
+            'markingworkflow' => 0,
+            'markingallocation' => 0,
+            'assignsubmission_onlinetext_enabled' => 1,
+            'assignsubmission_file_enabled' => 0,
+            'assignfeedback_comments_enabled' => 1,
+        ],
+    ],
+    'forum' => [
+        'name' => 'Learner forum validation',
+        'settings' => [
+            'type' => 'general',
+            'assessed' => 0,
+            'scale' => 0,
+            'maxbytes' => 0,
+            'maxattachments' => 9,
+            'forcesubscribe' => 0,
+            'trackingtype' => 1,
+            'rsstype' => 0,
+            'rssarticles' => 0,
+            'displaywordcount' => 0,
+            'lockdiscussionafter' => 0,
+            'duedate' => 0,
+            'cutoffdate' => 0,
+        ],
+    ],
+    'quiz' => [
+        'name' => 'Learner quiz validation',
+        'settings' => [
+            'timeopen' => 0,
+            'timeclose' => 0,
+            'timelimit' => 0,
+            'overduehandling' => 'autosubmit',
+            'graceperiod' => 0,
+            'preferredbehaviour' => 'deferredfeedback',
+            'canredoquestions' => 0,
+            'attempts' => 0,
+            'grademethod' => 1,
+            'decimalpoints' => 2,
+            'questiondecimalpoints' => -1,
+            'reviewattempt' => 0,
+            'reviewcorrectness' => 0,
+            'reviewmaxmarks' => 0,
+            'reviewspecificfeedback' => 0,
+            'reviewgeneralfeedback' => 0,
+            'reviewrightanswer' => 0,
+            'reviewoverallfeedback' => 0,
+            'questionsperpage' => 1,
+            'navmethod' => 'free',
+            'shuffleanswers' => 1,
+            'sumgrades' => 0,
+            'grade' => 10,
+            'password' => '',
+            'subnet' => '',
+            'browsersecurity' => '',
+            'delay1' => 0,
+            'delay2' => 0,
+            'showuserpicture' => 0,
+            'showblocks' => 0,
+        ],
+    ],
+];
+$moduleCmIds = [];
+foreach ($moduleFixtures as $modname => $fixture) {
+    $moduleid = $DB->get_field('modules', 'id', ['name' => $modname]);
+    if (!$moduleid) {
+        throw new moodle_exception('moduledisabled', 'error', '', $modname);
+    }
+    $existing = $DB->get_record_sql(
+        'SELECT cm.id
+           FROM {course_modules} cm
+           JOIN {modules} m ON m.id = cm.module
+          WHERE cm.course = :courseid AND m.name = :modname',
+        ['courseid' => $course->id, 'modname' => $modname]
+    );
+    if (!$existing) {
+        $moduleinfo = (object)array_merge([
+            'modulename' => $modname,
+            'module' => $moduleid,
+            'course' => $course->id,
+            'section' => 1,
+            'name' => $fixture['name'],
+            'intro' => '<p>Native learner-facing validation content.</p>',
+            'introformat' => FORMAT_HTML,
+            'visible' => 1,
+            'visibleoncoursepage' => 1,
+            'groupmode' => 0,
+            'groupingid' => 0,
+            'completion' => 0,
+            'completionexpected' => 0,
+            'availability' => null,
+            'showdescription' => 1,
+            'cmidnumber' => '',
+        ], $fixture['settings']);
+        add_moduleinfo($moduleinfo, $course);
+    }
+    $cm = $DB->get_record_sql(
+        'SELECT cm.id
+           FROM {course_modules} cm
+           JOIN {modules} m ON m.id = cm.module
+          WHERE cm.course = :courseid AND m.name = :modname',
+        ['courseid' => $course->id, 'modname' => $modname],
+        MUST_EXIST
+    );
+    $moduleCmIds[$modname] = (int)$cm->id;
+}
+rebuild_course_cache($course->id, true);
+
 // Prepare a separate editing teacher for the native teacher-dashboard browser checks.
 $teacherusername = 'projectnteacher';
 $teacherpassword = 'ProjectN-Teacher!2026';
@@ -318,6 +445,6 @@ if ($company) {
 
 $githubenv = getenv('GITHUB_ENV');
 if ($githubenv) {
-    file_put_contents($githubenv, "LEARNER_USERNAME={$username}\nLEARNER_PASSWORD={$password}\nLEARNER_COURSE_ID={$course->id}\nLEARNER_WEEKLY_COURSE_ID={$weeklycourse->id}\nTEACHER_USERNAME={$teacherusername}\nTEACHER_PASSWORD={$teacherpassword}\nTEACHER_COURSE_ID={$course->id}\n", FILE_APPEND);
+    file_put_contents($githubenv, "LEARNER_USERNAME={$username}\nLEARNER_PASSWORD={$password}\nLEARNER_COURSE_ID={$course->id}\nLEARNER_WEEKLY_COURSE_ID={$weeklycourse->id}\nLEARNER_ASSIGN_CM_ID={$moduleCmIds['assign']}\nLEARNER_FORUM_CM_ID={$moduleCmIds['forum']}\nLEARNER_QUIZ_CM_ID={$moduleCmIds['quiz']}\nTEACHER_USERNAME={$teacherusername}\nTEACHER_PASSWORD={$teacherpassword}\nTEACHER_COURSE_ID={$course->id}\n", FILE_APPEND);
 }
 echo "Prepared learner {$username}, enrolled in course {$course->id}.\n";
