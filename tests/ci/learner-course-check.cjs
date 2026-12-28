@@ -31,6 +31,8 @@ async function main() {
             throw new Error('The dedicated learner account could not log in.');
         }
 
+        await page.goto(new URL('/my/', process.env.BASE_URL).toString(), {waitUntil: 'domcontentloaded'});
+
         const courses = [
             {
                 name: 'topics',

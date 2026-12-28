@@ -9,7 +9,7 @@ P2 transforme le tableau de bord existant en un espace apprenant cohérent et co
 Incréments livrables :
 1. **P2.1 — Tableau de bord** : deux présentations Mustache (apprenant et formateur), listes de cours issues des inscriptions et rôles natifs, états vides et accès directs.
 2. **P2.2 — Page de cours** : hiérarchie du cours, accès aux sections et activités, navigation native conservée, présentation mobile.
-3. **P2.3 — Échéances et notifications** : améliorer le repérage et l'accès aux interfaces Moodle natives, sans reconstruire un résumé métier ni un système parallèle.
+3. **P2.3 — Échéances et notifications** : conserver les interfaces natives Moodle (calendrier, cloche et pages de notifications) ; aucune synthèse ni compteur parallèle n'est ajouté au tableau de bord.
 4. **P2.4 — États et aide** : chargement, absence de contenu, activité indisponible, erreur et aide contextuelle.
 5. **P2.5 — Validation** : parcours complets, tests automatisés et manuels, accessibilité et responsive.
 
@@ -19,7 +19,7 @@ Incréments livrables :
 - Les cours où l'utilisateur intervient comme formateur restent distingués des formations suivies comme apprenant. Un compte peut apparaître dans les deux espaces.
 - Les activités et ressources sont affichées selon leur disponibilité et leur visibilité effectives.
 - Les indicateurs de progression, la prochaine activité et les échéances restent présentés par les interfaces natives Moodle ; le tableau de bord Noria ne les recalcule pas et ne les agrège pas.
-- Les notifications restent celles de Moodle (messagerie, notifications et préférences). Noria améliore l'accès à leurs interfaces natives sans ajouter de compteur ou de système parallèle.
+- Les notifications restent accessibles par la cloche et les interfaces natives Moodle/Boost. Noria ne duplique ni leur compteur, ni leur liste, ni leurs préférences.
 - Les liens vers les pages natives conservent leurs contrôles d'accès serveur. Masquer un lien n'est jamais une mesure de sécurité.
 
 ## 3. Parcours prioritaires
@@ -105,7 +105,7 @@ Les captures d'écran précédentes montrent aussi des violations `label-content
 |---|---|---|
 | P2.1 Tableau de bord | Première implémentation présente ; couverture partielle | Scénarios automatisés et testés sur les quatre environnements de référence |
 | P2.2 Page de cours | À réaliser | Parcours sections/activités utilisable et accessible sur smartphone et desktop |
-| P2.3 Échéances / notifications | Échéances calendrier présentes ; notifications non intégrées | API natives utilisées, préférences respectées, états et accès vérifiés |
+| P2.3 Échéances / notifications | Décompte natif des notifications non lues et lien vers les préférences intégrés sur la branche de reprise ; lecture dans le menu natif à valider | PHPUnit, parcours navigateur, accessibilité et matrice Moodle/Iomad verts |
 | P2.4 États / aide | À compléter | États vides, erreurs, indisponibilités et aides testés |
 | P2.5 Validation | Partielle | CI et tests manuels documentés, aucune anomalie bloquante non traitée |
 
@@ -323,4 +323,4 @@ Les diagnostics ont permis de distinguer trois problèmes de test/intégration :
 - requirejs.defined() ne garantit pas que le module AMD a exécuté sa fabrique ; le test attend désormais explicitement l'exécution de theme_boost/loader et core/usermenu avant de tester le menu natif ;
 - sur Moodle 5.3, le libellé visible du prénom sur grand écran n'était pas inclus dans le nom accessible du menu utilisateur ; aria_repair reprend désormais les initiales et le prénom visibles, et le fichier compilé amd/build/aria_repair.min.js est aligné sur la source.
 
-Le contrôle axe-core signale zéro violation imputable à Project N sur les états audités. Les anomalies natives Moodle/Iomad restent distinguées et ne sont pas déclarées corrigées. La PR #4 reste en brouillon : la validation automatisée de cette tranche est réussie, mais les formats additionnels des forks clients et les tests manuels clavier, lecteur d'écran, zoom et reflow restent à effectuer avant clôture complète de P2.2. P2.3 (notifications natives) demeure à intégrer.
+Le contrôle axe-core signale zéro violation imputable à Project N sur les états audités. Les anomalies natives Moodle/Iomad restent distinguées et ne sont pas déclarées corrigées. La PR #4 reste en brouillon : la validation automatisée de cette tranche est réussie, mais les formats additionnels des forks clients et les tests manuels clavier, lecteur d'écran, zoom et reflow restent à effectuer avant clôture complète de P2.2. P2.3 est en cours de reprise sur `feature/p2.3-native-notifications-v2` : le compteur reprend l'API popup native de Boost, le bloc est conditionnel et le lien ouvre la page native de consultation. PHPUnit et Playwright couvrent les états vide et non vide ainsi que la destination native.

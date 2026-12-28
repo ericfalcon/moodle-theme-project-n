@@ -109,7 +109,7 @@ class learner_dashboard {
      * @return array
      */
     public static function get_template_context(): array {
-        global $DB, $USER;
+        global $USER;
 
         $enrolledcourses = enrol_get_my_courses(
             'id, fullname, shortname, visible, showgrades, enablecompletion, legacyfiles',
@@ -117,21 +117,13 @@ class learner_dashboard {
             0
         );
 
-        $roles = $DB->get_records('role', [], '', 'id, archetype');
         $learnercourses = [];
         $teachercourses = [];
 
         foreach ($enrolledcourses as $course) {
             $coursecontext = \context_course::instance($course->id);
-            $assignedroles = get_user_roles($coursecontext, $USER->id, true);
-            $islearner = false;
-
-            foreach ($assignedroles as $assignedrole) {
-                if (($roles[$assignedrole->roleid]->archetype ?? '') === 'student') {
-                    $islearner = true;
-                    break;
-                }
-            }
+            // Épure's proven split is capability-based: an enrolled course is either
+            // taught (grade:viewall) or followed. Never inspect role names/archetypes.
             $isteacher = self::is_teaching($coursecontext, (int) $USER->id);
 
             $card = [
@@ -142,13 +134,14 @@ class learner_dashboard {
 
             if ($isteacher) {
                 $teachercard = $card;
-                $teachercard['actions'] = self::get_teacher_actions($coursecontext, $course);
-                $teachercard['hasactions'] = !empty($teachercard['actions']);
+                // Only prepare action links for the six cards that will be displayed.
+                if (count($teachercourses) < 6) {
+                    $teachercard['actions'] = self::get_teacher_actions($coursecontext, $course);
+                    $teachercard['hasactions'] = !empty($teachercard['actions']);
+                }
                 $teachercourses[] = $teachercard;
             }
-            // Enrolment through Moodle's native course API remains the fallback
-            // for learner presentation when no explicit student archetype exists.
-            if ($islearner || !$isteacher) {
+            if (!$isteacher) {
                 $learnercourses[] = $card;
             }
         }

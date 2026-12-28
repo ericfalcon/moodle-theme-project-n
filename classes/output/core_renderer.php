@@ -34,7 +34,6 @@ class core_renderer extends \theme_boost\output\core_renderer {
 
         $context = learner_dashboard::get_template_context();
         $dashboard = '';
-
         if (!empty($context['haslearnercourses'])) {
             $dashboard .= $this->render_from_template('theme_projectn/dashboard_learner', $context);
         }
