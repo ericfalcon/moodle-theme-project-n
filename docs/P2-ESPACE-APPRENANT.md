@@ -367,4 +367,4 @@ La revue a identifié trois défauts à corriger :
 - **Notifications :** Boost fournit déjà le conteneur natif `.toast-wrapper` avec `aria-live="polite"`. Le relais `statusRegion` / `announce` / `statusMessages` de Project N, sa région parallèle et son test qui fabriquait un nouveau wrapper sont supprimés. Playwright vérifie le conteneur natif réel et l'absence de région redondante.
 - **Vue formateur :** `core_renderer::full_header()` ne rend cette vue que si `hasteachercourses` est vrai. L'état vide formateur était donc inatteignable ; son markup, ses chaînes et ses données sont retirés. Les tests couvrent l'état vide apprenant et la vue formateur avec un cours réellement enseigné.
 
-Les libellés et la documentation utilisent désormais le nom « Project N » de manière cohérente, sans employer « Noria » comme seconde appellation.
+Les libellés et la documentation utilisent désormais exclusivement le nom « Project N ».
