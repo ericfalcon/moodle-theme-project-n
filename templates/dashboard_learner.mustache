@@ -1,6 +1,6 @@
 {{!
     Noria learner dashboard presentation.
-    Course enrolment, access, completion and activity rules remain native Moodle features.
+    Course enrolment, access, completion and activity rules remain native Moodle.
 }}
 <div class="projectn-course-dashboard projectn-course-dashboard--learner">
     <section class="projectn-learner-dashboard" aria-labelledby="projectn-learner-dashboard-title">
@@ -9,7 +9,9 @@
                 <h2 id="projectn-learner-dashboard-title">{{learnerheading}}</h2>
                 <p class="projectn-learner-dashboard__description">{{learnerdescription}}</p>
             </div>
-            <a class="projectn-learner-dashboard__more" href="{{moreurl}}">{{allcourseslabel}}</a>
+            {{#haslearnercourses}}
+                <a class="projectn-learner-dashboard__more" href="{{moreurl}}">{{allcourseslabel}}</a>
+            {{/haslearnercourses}}
         </div>
         {{#haslearnercourses}}
             <ul class="projectn-course-grid">
@@ -28,6 +30,7 @@
             <div class="projectn-learner-dashboard__empty">
                 <h3>{{emptytitle}}</h3>
                 <p>{{emptydescription}}</p>
+                <a class="projectn-learner-dashboard__empty-action" href="{{moreurl}}">{{allcourseslabel}}</a>
             </div>
         {{/haslearnercourses}}
     </section>
