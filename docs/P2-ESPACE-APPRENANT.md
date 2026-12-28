@@ -264,7 +264,7 @@ Le contrat `core_courseformat\main_activity_interface` est présent dans la clas
 
 - [x] Comparaison statique des implémentations `singleactivity` Moodle 4.5 et 5.3.
 - [x] Décision de conserver le renderer et la navigation natifs.
-- [ ] Ajouter un scénario d'installation et de parcours `singleactivity` à la CI.
+- [x] Retirer `singleactivity` du parcours CI de référence : ce format particulier n'est pas représentatif d'un cours standard et ne fait plus partie de P2.2.
 - [ ] Ajouter les scénarios d'apprenant avec et sans disponibilité de section.
 - [ ] Vérifier les formats supplémentaires éventuellement utilisés par les clients Iomad, sans les supposer présents dans Moodle standard.
 
@@ -401,3 +401,12 @@ La première exécution de la nouvelle page d'activité a révélé une violatio
 Le contrôle est donc classé explicitement comme dette d'accessibilité du socle Moodle/Iomad dans le rapport `platformCoreExclusions`, avec des sélecteurs strictement limités au titre et à l'en-tête natifs de l'activité. Il ne s'agit pas de supprimer l'anomalie du rapport : elle reste visible séparément des violations imputables au thème. Aucun rôle `main` n'est ajouté par Project N sans analyse du contrat de tous les layouts et du risque de landmark principal en doublon.
 
 **État :** Iomad 4.5 reste à confirmer dans la première matrice. La correction de classification doit être revalidée par une nouvelle CI complète. Une correction éventuelle du layout doit être traitée en amont dans Moodle/Iomad ou faire l'objet d'une adaptation de thème démontrée sûre sur tous les layouts concernés.
+
+
+## 20. Nettoyage des fixtures de test après réorientation — 28 décembre 2026
+
+La réorientation ne doit pas se limiter à l'audit axe-core. Le contrôle Playwright séparé `learner-course-check.cjs` et la préparation `prepare-learner.php` conservaient encore un cours `singleactivity` ainsi que la variable `LEARNER_SINGLEACTIVITY_COURSE_ID`. Ces éléments étaient devenus inutilisés par l'audit recentré sur les cours standards.
+
+La fixture du cours activité unique, son inscription et sa ressource Page ont été retirées de `prepare-learner.php`. Le contrôle dédié et sa variable d'environnement ont été retirés de `learner-course-check.cjs`. Les contrôles apprenant portent désormais sur les cours natifs `topics` et `weeks`, les activités visibles/masquées, les restrictions de disponibilité et l'ouverture d'une ressource Page depuis le cours standard `topics`.
+
+Les mentions historiques de `singleactivity` dans les sections antérieures décrivent les travaux réalisés à cette date ; elles ne décrivent plus la suite de tests exécutée par la branche actuelle.
