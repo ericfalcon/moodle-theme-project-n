@@ -410,3 +410,18 @@ La réorientation ne doit pas se limiter à l'audit axe-core. Le contrôle Playw
 La fixture du cours activité unique, son inscription et sa ressource Page ont été retirées de `prepare-learner.php`. Le contrôle dédié et sa variable d'environnement ont été retirés de `learner-course-check.cjs`. Les contrôles apprenant portent désormais sur les cours natifs `topics` et `weeks`, les activités visibles/masquées, les restrictions de disponibilité et l'ouverture d'une ressource Page depuis le cours standard `topics`.
 
 Les mentions historiques de `singleactivity` dans les sections antérieures décrivent les travaux réalisés à cette date ; elles ne décrivent plus la suite de tests exécutée par la branche actuelle.
+
+
+## 21. Audit des modules Devoir, Forum et Test — 28 décembre 2026
+
+La première couverture de P2.2 portait sur la ressource Page. Cette tranche étend le parcours apprenant aux trois familles de modules demandées, sans modifier leur rendu ni leurs interactions natives :
+
+- **Devoir** : page native `/mod/assign/view.php`, avec une instance proposant le dépôt de texte en ligne ;
+- **Forum** : page native `/mod/forum/view.php`, avec une instance de forum standard ;
+- **Test** : page native `/mod/quiz/view.php`, avec une instance de test sans tentative ni question préconfigurée.
+
+Les trois instances sont créées dans le cours apprenant standard `topics` par la préparation CI. Leurs identifiants de modules sont transmis au navigateur via `GITHUB_ENV`. L'audit Playwright ouvre chacune des pages natives, puis exécute axe-core et les contrôles responsive à 320, 390, 768 et 1280 CSS px, comme pour la ressource Page.
+
+Cette tranche vérifie les pages de consultation et leurs gabarits, pas encore les parcours complets de dépôt, de publication d'une discussion ou de tentative de test. Ces interactions nécessitent des scénarios dédiés, avec données et états métier contrôlés. Les règles d'accès, capacités, disponibilité, tentatives et soumissions restent celles de Moodle/Iomad.
+
+**État au moment de l'ouverture de la PR :** fixtures et parcours d'audit ajoutés ; aucune validation runtime n'est revendiquée. Les tests PHP, l'installation des modules et l'audit navigateur doivent être confirmés sur Moodle 4.5, Moodle 5.3, Iomad 4.5 et Iomad 5.2.
