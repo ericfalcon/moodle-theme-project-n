@@ -264,3 +264,15 @@ L'inspection directe des réponses REST GitHub des runs `43769355760` (qualité)
   3. étendre les assertions Playwright pour reconnaître les deux structures, exiger les deux filtres et vérifier leur description `projectn-note-updates`.
 - **Référence Épure** : son scénario Behat vérifie le tableau de bord apprenant, mais ne force pas l'ajout du bloc Chronologie. Son historique de compatibilité Moodle 5.3 documente déjà l'attente des libellés React asynchrones. Project N reprend ce principe et l'applique avant les assertions, puis adapte le sélecteur à la région React.
 - **Validation** : attendre la CI déclenchée par les commits de correction. Ne pas considérer le défaut comme clos avant la réussite des quatre environnements de référence et de leurs audits axe-core.
+
+
+## 28 décembre 2026 — P2.3 : annonce accessible des notifications natives
+
+- **État de départ vérifié** : `main` était au commit `9b3fbde62f5a4b7f12d7c20031e33b48d7bd5eb5`, après fusion de la PR #9. La PR #8 (classement par capacités effectives) était déjà fusionnée. La branche historique `feature/p2.3-native-notifications-v2` et les notes qui annonçaient un compteur intégré ne correspondaient pas à une fonctionnalité présente dans le code fusionné.
+- **Décision fonctionnelle** : ne pas ajouter de compteur, de synthèse ou de liste de notifications propre à Noria. La cloche, les préférences, le comptage et les pages de consultation restent ceux de Moodle/Boost. Le travail P2.3 porte sur leur accessibilité, sans réimplémenter le métier.
+- **Référence Épure consultée en premier** : `moodle-theme_epure/amd/src/aria_repair.js`, fonction `statusMessages()`, crée une région live et annonce le premier élément `.toast-wrapper` ajouté par Moodle. Épure sépare ainsi la notification native de son annonce aux technologies d'assistance.
+- **Portage Noria** : `amd/src/aria_repair.js` crée `#projectn-status-repair` avec `role="status"` et `aria-live="polite"`, puis annonce le texte du premier toast Boost après insertion. Le même comportement est reporté dans `amd/build/aria_repair.min.js`.
+- **Test ajouté** : `tests/ci/axe-audit.cjs` injecte un toast de contrôle sur le tableau de bord apprenant et attend la région live, son rôle, sa priorité polie et le texte annoncé. Le toast de contrôle est ensuite retiré avant l'audit axe-core.
+- **Branche de travail** : `fix/announce-native-notifications-accessibly`. Les commits et l'état de la CI doivent être relus sur GitHub avant de considérer P2.3 validée.
+- **Limite** : ce test vérifie le contrat DOM/ARIA du toast et son annonce par le thème ; il ne remplace pas une vérification manuelle avec lecteur d'écran. Ne pas fusionner avant CI verte sur Moodle 4.5/5.3 et Iomad 4.5/5.2.
+- **Prochaine action** : contrôler les runs qualité et matrice de cette branche, corriger tout échec, puis compléter la validation manuelle et les formats additionnels des forks clients.
