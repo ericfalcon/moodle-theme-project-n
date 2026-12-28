@@ -325,3 +325,12 @@ La PR #14 est réorientée pour auditer une page de module native ouverte depuis
 Cette première tranche teste le gabarit de consultation d'un module dans un cours courant ; elle ne prétend pas couvrir les interactions spécifiques d'un Devoir, d'un Forum ou d'un Test. Ces modules devront être ajoutés progressivement, avec des fixtures natives, en prenant comme référence la couverture Behat d'Épure. Ne pas créer de mécanisme d'activité parallèle ni de correctif ARIA générique avant diagnostic DOM.
 
 **Validation :** les modifications de cette réorientation doivent être exécutées par la CI sur Moodle 4.5, Moodle 5.3, Iomad 4.5 et Iomad 5.2. Aucun résultat n'est considéré comme validé avant les jobs terminés sur le SHA final. PR #14 reste ouverte et ne doit pas être fusionnée sans autorisation explicite.
+
+
+## 28 décembre 2026 — audit des pages d'activité : landmark natif Boost
+
+La première matrice de la PR #14 a bien atteint les pages d'activité sur Moodle 4.5, Moodle 5.3 et Iomad 5.2. L'audit axe-core a remonté la règle `region` sur `#region-main > h2` à 320, 390, 768 et 1280 CSS px ; Moodle 4.5 signale également `.activity-header`. Les rapports JSON et captures ont été récupérés. PHPUnit passe sur Moodle 4.5 (15 tests, 66 assertions) ; les jobs qualité sont verts. Les jobs axe des trois plateformes échouent uniquement sur cette règle dans les rapports examinés.
+
+Le diagnostic du template natif Boost `theme/boost/templates/columns2.mustache` de Moodle 4.5, ainsi que du fork Iomad 4.5, confirme que `#region-main` est un `div` sans rôle `main` ni nom de région. Project N hérite de ce layout ; son renderer ne remplace pas la structure de page. La règle est donc ajoutée à `getPlatformCoreExclusion()` pour la seule page d'activité et uniquement lorsque les cibles sont `#region-main > h2` et/ou `.activity-header`. Le défaut reste comptabilisé dans `platformCoreExclusions`, pas effacé du rapport.
+
+**Suite :** attendre la fin du job Iomad 4.5, puis vérifier la nouvelle CI déclenchée par le classement ciblé. Ne pas ajouter un rôle ARIA générique au thème : Épure ne répare pas ce landmark et aucun contrat commun à tous les layouts n'a encore été démontré. Garder la PR #14 ouverte jusqu'à réussite de la matrice et revue finale ; aucune autorisation de fusion n'a été donnée.
