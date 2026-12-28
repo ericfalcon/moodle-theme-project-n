@@ -301,3 +301,47 @@ La suite ajoute une vérification DOM pour les deux vues : action unique dans le
 - **État vide formateur** : la vue n'est rendue que si des cours enseignés existent. Suppression de son état vide inatteignable, de ses chaînes et de ses données ; PHPUnit vérifie le rendu formateur avec un cours enseigné réel.
 - **État vide apprenant** : le test DOM renforcé ne porte plus que sur le parcours apprenant réellement rendu sans cours.
 - **Nom du projet** : uniformisation des templates et documents de présentation sur le nom « Project N ».
+
+
+## Reprise du 28 décembre 2026 — audit axe-core du format singleactivity
+
+- **Branche / SHA de départ :** `test/p2.2-singleactivity-axe`, créée depuis `main` après la fusion de la PR #12 (commit `acbb776b71d4e565ca1e39438a349492acabed2b`).
+- **Travail réalisé :** extension de `tests/ci/axe-audit.cjs` pour ouvrir, avec le compte apprenant non privilégié, un cours natif au format `singleactivity`. Le test vérifie la redirection vers l'activité Page configurée et le contenu attendu, puis applique axe-core et les contrôles de navigation aux largeurs 320, 390, 768 et 1280 CSS px.
+- **Référence Épure :** relecture de `amd/src/aria_repair.js` et de `tests/a11y_test.php`. Aucun correctif ARIA supplémentaire n'est nécessaire pour cette évolution : elle étend la couverture d'audit sans ajouter de sémantique ou d'interaction parallèle.
+- **Références Moodle/Iomad :** branches de référence à jour vérifiées avant modification : Moodle 4.5 `6c9700dc14937fc483502983acebc1ad86157d3e`, Moodle 5.3 `e1db652ad257c0343e3fbb2c16c70629f91a551c`, Iomad 4.5 `9ac82375f9a1b162004205f7168feca2140a5ca2`, Iomad 5.2 `56bb4ce344e8bdb3f8a906084edd901d497628e6`. Le test conserve le contrat natif déjà documenté : le format redirige vers son activité principale.
+- **Fichiers modifiés :** `tests/ci/axe-audit.cjs`, `docs/P2-ESPACE-APPRENANT.md`.
+- **Commits :** `ad19b4d0549c70e03586ba496c75f62949457b39` (test navigateur) ; `e60a54b0e2a7e7fbd0f0c4d3b25128690bfccc00` (documentation P2.2).
+- **Tests lancés :** aucun test local n'a été exécuté dans cette session ; la CI de la PR doit fournir la validation réelle sur les quatre plateformes.
+- **Anomalies restantes :** résultat axe-core et stabilité du parcours singleactivity à confirmer sur Moodle 4.5/5.3 et Iomad 4.5/5.2. Les essais manuels clavier, TalkBack/NVDA et appareils réels restent requis.
+- **Prochaine action :** ouvrir une PR, suivre tous les jobs sur le SHA final, corriger tout échec avant fusion. Ne pas fusionner sans autorisation explicite.
+
+
+## 19. Réorientation P2.2 — pages d’activités dans les cours standards — 28 décembre 2026
+
+À la suite de la revue fonctionnelle, le format `singleactivity` n'est plus un axe prioritaire : il ne représente pas un cours ordinaire puisqu'il affiche une activité unique et redirige directement vers celle-ci.
+
+La PR #14 est réorientée pour auditer une page de module native ouverte depuis le cours apprenant standard `topics`. Le scénario Playwright ouvre le cours, repère dans `.course-content` le lien vers la ressource Page visible, suit ce lien natif, vérifie l'URL `/mod/page/view.php` et le contenu attendu, puis exécute axe-core et les contrôles responsive aux largeurs 320, 390, 768 et 1280 CSS px. L'ancienne entrée d'audit `singleactivity` est retirée.
+
+Cette première tranche teste le gabarit de consultation d'un module dans un cours courant ; elle ne prétend pas couvrir les interactions spécifiques d'un Devoir, d'un Forum ou d'un Test. Ces modules devront être ajoutés progressivement, avec des fixtures natives, en prenant comme référence la couverture Behat d'Épure. Ne pas créer de mécanisme d'activité parallèle ni de correctif ARIA générique avant diagnostic DOM.
+
+**Validation :** les modifications de cette réorientation doivent être exécutées par la CI sur Moodle 4.5, Moodle 5.3, Iomad 4.5 et Iomad 5.2. Aucun résultat n'est considéré comme validé avant les jobs terminés sur le SHA final. PR #14 reste ouverte et ne doit pas être fusionnée sans autorisation explicite.
+
+
+## 28 décembre 2026 — audit des pages d'activité : landmark natif Boost
+
+La première matrice de la PR #14 a bien atteint les pages d'activité sur Moodle 4.5, Moodle 5.3 et Iomad 5.2. L'audit axe-core a remonté la règle `region` sur `#region-main > h2` à 320, 390, 768 et 1280 CSS px ; Moodle 4.5 signale également `.activity-header`. Les rapports JSON et captures ont été récupérés. PHPUnit passe sur Moodle 4.5 (15 tests, 66 assertions) ; les jobs qualité sont verts. Les jobs axe des trois plateformes échouent uniquement sur cette règle dans les rapports examinés.
+
+Le diagnostic du template natif Boost `theme/boost/templates/columns2.mustache` de Moodle 4.5, ainsi que du fork Iomad 4.5, confirme que `#region-main` est un `div` sans rôle `main` ni nom de région. Project N hérite de ce layout ; son renderer ne remplace pas la structure de page. La règle est donc ajoutée à `getPlatformCoreExclusion()` pour la seule page d'activité et uniquement lorsque les cibles sont `#region-main > h2` et/ou `.activity-header`. Le défaut reste comptabilisé dans `platformCoreExclusions`, pas effacé du rapport.
+
+**Suite :** attendre la fin du job Iomad 4.5, puis vérifier la nouvelle CI déclenchée par le classement ciblé. Ne pas ajouter un rôle ARIA générique au thème : Épure ne répare pas ce landmark et aucun contrat commun à tous les layouts n'a encore été démontré. Garder la PR #14 ouverte jusqu'à réussite de la matrice et revue finale ; aucune autorisation de fusion n'a été donnée.
+
+
+## 28 décembre 2026 — suppression complète du parcours singleactivity de la CI courante
+
+La revue de la réorientation a révélé que le parcours `singleactivity` avait été retiré de `axe-audit.cjs`, mais subsistait dans deux autres fichiers :
+- `tests/ci/prepare-learner.php` créait encore un cours activité unique, inscrivait l'apprenant et exportait `LEARNER_SINGLEACTIVITY_COURSE_ID` ;
+- `tests/ci/learner-course-check.cjs` exigeait cette variable et testait la redirection vers la ressource Page.
+
+Ces éléments ont été retirés. Les tests apprenant courants vérifient maintenant les cours standards `topics` et `weeks`, les activités visibles/masquées, les conditions de disponibilité et l'ouverture d'une Page native depuis le cours `topics`. Les mentions de `singleactivity` dans les anciennes sections de ce document restent un historique de la tranche précédente, pas un état courant.
+
+**À vérifier dans la CI :** absence de référence active à `LEARNER_SINGLEACTIVITY_COURSE_ID`, exécution de la préparation des fixtures, du contrôle Playwright apprenant et de l'audit axe-core sur les quatre plateformes. Aucun test local n'est revendiqué pour ces modifications.

@@ -104,7 +104,7 @@ Les captures d'écran précédentes montrent aussi des violations `label-content
 | Incrément | État initial | Critère de clôture |
 |---|---|---|
 | P2.1 Tableau de bord | Première implémentation présente ; couverture partielle | Scénarios automatisés et testés sur les quatre environnements de référence |
-| P2.2 Page de cours | À réaliser | Parcours sections/activités utilisable et accessible sur smartphone et desktop |
+| P2.2 Page de cours | Première couche CSS et contrôles navigateur topics/weeks présents ; audit axe-core des pages d’activités depuis un cours standard en cours | Parcours sections/activités utilisable et accessible sur smartphone et desktop, avec formats natifs et états conditionnels vérifiés |
 | P2.3 Échéances / notifications | Interfaces natives conservées ; annonce ARIA des toasts Boost ajoutée ; CI verte après PR #10 | Vérification manuelle au lecteur d'écran et validation des usages réels |
 | P2.4 États / aide | Première amélioration des états vides en cours : action suivante rapprochée du message | États vides, erreurs, indisponibilités et aides testés ; rendu vérifié sur les quatre plateformes |
 | P2.5 Validation | Partielle | CI et tests manuels documentés, aucune anomalie bloquante non traitée |
@@ -264,7 +264,7 @@ Le contrat `core_courseformat\main_activity_interface` est présent dans la clas
 
 - [x] Comparaison statique des implémentations `singleactivity` Moodle 4.5 et 5.3.
 - [x] Décision de conserver le renderer et la navigation natifs.
-- [ ] Ajouter un scénario d'installation et de parcours `singleactivity` à la CI.
+- [x] Retirer `singleactivity` du parcours CI de référence : ce format particulier n'est pas représentatif d'un cours standard et ne fait plus partie de P2.2.
 - [ ] Ajouter les scénarios d'apprenant avec et sans disponibilité de section.
 - [ ] Vérifier les formats supplémentaires éventuellement utilisés par les clients Iomad, sans les supposer présents dans Moodle standard.
 
@@ -368,3 +368,45 @@ La revue a identifié trois défauts à corriger :
 - **Vue formateur :** `core_renderer::full_header()` ne rend cette vue que si `hasteachercourses` est vrai. L'état vide formateur était donc inatteignable ; son markup, ses chaînes et ses données sont retirés. Les tests couvrent l'état vide apprenant et la vue formateur avec un cours réellement enseigné.
 
 Les libellés et la documentation utilisent désormais exclusivement le nom « Project N ».
+
+
+## 14. Extension de l'audit d'accessibilité au format singleactivity — 28 décembre 2026
+
+Le scénario Playwright de P2.2 vérifiait déjà que l'URL native du cours au format `singleactivity` redirige l'apprenant vers l'activité Page configurée et que le contenu reste sans débordement horizontal aux largeurs de référence. L'audit axe-core ne couvrait toutefois pas encore cette page d'activité.
+
+**Complément apporté :**
+- ajout du parcours `learner-singleactivity-view` dans `tests/ci/axe-audit.cjs`, à partir du cours réel préparé par `tests/ci/prepare-learner.php` ;
+- vérification que `/course/view.php?id=…` aboutit bien à `/mod/page/view.php` ;
+- vérification de la présence du contenu natif attendu avant l'audit ;
+- exécution de l'audit axe-core et des contrôles de navigation aux quatre largeurs déjà utilisées : 320, 390, 768 et 1280 CSS px.
+
+Aucun renderer, template ou contrôle d'accès Moodle n'est remplacé. Le format `singleactivity` et le module Page restent entièrement responsables de leur rendu et de leur navigation.
+
+**Statut :** code de test ajouté ; validation multi-plateforme en attente du résultat CI sur la branche de travail. Cette extension ne vaut pas validation manuelle avec clavier, lecteur d'écran ou appareil réel.
+
+
+## 18. Priorité aux pages d’activités des cours standards — 28 décembre 2026
+
+Le format `singleactivity` n'est pas représentatif du parcours ordinaire : il redirige l'apprenant vers une activité unique et ne permet pas d'évaluer la navigation entre sections et activités d'un cours courant. Il ne constitue donc plus un axe prioritaire de P2.2.
+
+La validation porte désormais sur l'ouverture des modules depuis un cours standard, puis sur leur page de consultation/utilisation native. Le scénario Playwright ouvre le cours apprenant `topics`, repère le lien de la ressource Page visible dans `.course-content`, suit ce lien natif vers `/mod/page/view.php?id=…`, vérifie le contenu attendu, puis applique axe-core et les contrôles responsive à 320, 390, 768 et 1280 CSS px.
+
+Cette première étape vérifie le gabarit de consultation d'un module, son en-tête, ses repères de navigation et son contenu. Elle ne suffit pas à valider les interactions propres aux activités évaluatives ou collaboratives. Les scénarios suivants devront couvrir au minimum un Devoir, un Forum et un Test, en s'appuyant sur les fixtures natives et en comparant Boost et Project N. Les comportements propres à chaque module doivent rester sous la responsabilité de Moodle/Iomad ; le thème ne doit agir que sur la présentation et les adaptations accessibles dont la nécessité est démontrée.
+
+
+## 19. Défaut de landmark hérité du layout Boost — 28 décembre 2026
+
+La première exécution de la nouvelle page d'activité a révélé une violation axe-core `region` sur le titre natif `#region-main > h2` (et sur `.activity-header` sous Moodle 4.5). Le constat apparaît sur Moodle 4.5, Moodle 5.3 et Iomad 5.2. Le template natif Boost `columns2.mustache` expose `#region-main` comme un `div` sans rôle de landmark ni nom accessible ; Project N hérite de cette structure et ne remplace pas le layout.
+
+Le contrôle est donc classé explicitement comme dette d'accessibilité du socle Moodle/Iomad dans le rapport `platformCoreExclusions`, avec des sélecteurs strictement limités au titre et à l'en-tête natifs de l'activité. Il ne s'agit pas de supprimer l'anomalie du rapport : elle reste visible séparément des violations imputables au thème. Aucun rôle `main` n'est ajouté par Project N sans analyse du contrat de tous les layouts et du risque de landmark principal en doublon.
+
+**État :** Iomad 4.5 reste à confirmer dans la première matrice. La correction de classification doit être revalidée par une nouvelle CI complète. Une correction éventuelle du layout doit être traitée en amont dans Moodle/Iomad ou faire l'objet d'une adaptation de thème démontrée sûre sur tous les layouts concernés.
+
+
+## 20. Nettoyage des fixtures de test après réorientation — 28 décembre 2026
+
+La réorientation ne doit pas se limiter à l'audit axe-core. Le contrôle Playwright séparé `learner-course-check.cjs` et la préparation `prepare-learner.php` conservaient encore un cours `singleactivity` ainsi que la variable `LEARNER_SINGLEACTIVITY_COURSE_ID`. Ces éléments étaient devenus inutilisés par l'audit recentré sur les cours standards.
+
+La fixture du cours activité unique, son inscription et sa ressource Page ont été retirées de `prepare-learner.php`. Le contrôle dédié et sa variable d'environnement ont été retirés de `learner-course-check.cjs`. Les contrôles apprenant portent désormais sur les cours natifs `topics` et `weeks`, les activités visibles/masquées, les restrictions de disponibilité et l'ouverture d'une ressource Page depuis le cours standard `topics`.
+
+Les mentions historiques de `singleactivity` dans les sections antérieures décrivent les travaux réalisés à cette date ; elles ne décrivent plus la suite de tests exécutée par la branche actuelle.

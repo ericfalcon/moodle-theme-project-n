@@ -108,14 +108,44 @@ async function main() {
                 { name: 'learner-course-index', path: '/course/index.php' },
                 { name: 'learner-course-view', path: '/course/view.php?id=' + encodeURIComponent(process.env.LEARNER_COURSE_ID) },
                 { name: 'learner-weekly-course-view', path: '/course/view.php?id=' + encodeURIComponent(process.env.LEARNER_WEEKLY_COURSE_ID) },
+
             ];
             for (const target of learnerPages) {
                 await learnerPage.goto(new URL(target.path, baseUrl).toString(), { waitUntil: 'domcontentloaded' });
                 if (target.name === 'learner-course-view') {
                     const currentUrl = new URL(learnerPage.url());
-                    const courseContentCount = await learnerPage.locator('.course-content').count();
-                    if (!currentUrl.pathname.endsWith('/course/view.php') || courseContentCount === 0) {
+                    const courseContent = learnerPage.locator('.course-content');
+                    if (!currentUrl.pathname.endsWith('/course/view.php') || !(await courseContent.count())) {
                         throw new Error('Learner course view did not load the enrolled course page.');
+                    }
+                    const activityLink = courseContent.locator('a[href*="/mod/page/view.php?id="]')
+                        .filter({ hasText: 'Learner visible resource' }).first();
+                    const activityPath = await activityLink.getAttribute('href');
+                    if (!activityPath) {
+                        throw new Error('The visible Page module link is missing from the standard course.');
+                    }
+                    learnerPages.push({ name: 'learner-activity-page-view', path: activityPath });
+                }
+                if (target.name === 'learner-activity-page-view') {
+                    const currentUrl = new URL(learnerPage.url());
+                    const activityContent = learnerPage.getByText(
+                        'Visible learning content for responsive course-view testing.',
+                        { exact: false },
+                    );
+                    if (currentUrl.pathname !== '/mod/page/view.php' || !(await activityContent.isVisible())) {
+                        throw new Error('The learner did not open the native Page module from a standard course.');
+                    }
+                }
+                if (target.name === 'learner-activity-page-view') {
+                    const currentUrl = new URL(learnerPage.url());
+                    const activityContent = learnerPage.getByText(
+                        'Visible learning content for responsive course-view testing.',
+                        { exact: false },
+                    );
+                    if (currentUrl.pathname !== '/mod/page/view.php' || !(await activityContent.isVisible())) {
+                        throw new Error(
+                            'The learner did not open the native Page module from a standard course.',
+                        );
                     }
                 }
                 for (const width of [320, 390, 768, 1280]) {
@@ -670,6 +700,18 @@ function getPlatformCoreExclusion(pageName, violation) {
             violation.id === 'label-content-name-mismatch' &&
             ['#groupingdropdown', '#sortingdropdown', '#displaydropdown'].some(target => targets.includes(target))) {
         return 'Moodle 5.3 block_myoverview core templates set aria-label text that does not include the visible dropdown label; Project N does not override this native block.';
+    }
+
+    // The native Boost columns2 layout renders #region-main as a plain div,
+    // not as a main landmark or a named region. Its activity heading (and, on
+    // Moodle 4.5, the native activity header) therefore triggers axe's region
+    // rule. Project N inherits this layout and does not replace its structure;
+    // keep the finding visible as platform-core debt rather than adding a
+    // theme-specific landmark repair without a cross-layout contract.
+    if (pageName === 'learner-activity-page-view' && violation.id === 'region' &&
+            targets.length > 0 && targets.every(target =>
+                target === '#region-main > h2' || target === '.activity-header')) {
+        return 'The native Boost columns2 layout exposes #region-main as an unlandmarked div; the activity heading/header is outside a landmark. Project N inherits this Moodle/Iomad core layout and does not override it.';
     }
 
     return null;
