@@ -91,6 +91,9 @@ final class learner_dashboard_test extends \advanced_testcase {
         set_config('theme', 'projectn');
         $PAGE->set_pagetype('my-index');
         $PAGE->set_url('/my/');
+        // Select the theme explicitly: changing the site config does not replace
+        // a theme that the PHPUnit page may already have initialised.
+        $PAGE->force_theme('projectn');
 
         $renderer = $PAGE->get_renderer('core');
         $html = $renderer->full_header();
