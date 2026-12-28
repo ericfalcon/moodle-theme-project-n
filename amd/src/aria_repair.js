@@ -266,6 +266,7 @@ const later = (texts) => {
  * @param {{site: string, page: string}} menus Names of the menu of the site and of the menu of the page.
  */
 export const init = (names = {}, menus = {site: '', page: ''}, texts = {}) => {
+    statusRegion();
     repair(document, names);
     nameMenus(menus);
     repairUserMenuName();
