@@ -217,7 +217,8 @@ async function verifyNavigationAndUserMenu(page, width, pageName) {
 
     const filterContext = await page.evaluate(() => {
         const updates = document.querySelectorAll(
-            '.block_myoverview [data-region="filter"] .dropdown-toggle, .block_timeline .dropdown-toggle, select.cal_courses_flt'
+            '.block_myoverview [data-region="filter"] .dropdown-toggle, ' +
+            '.block_timeline .dropdown-toggle, [data-region="timeline"] .dropdown-toggle, select.cal_courses_flt'
         );
         const changes = document.querySelectorAll('.singleselect select, .urlselect select');
         return [
@@ -245,7 +246,9 @@ async function verifyNavigationAndUserMenu(page, width, pageName) {
     if (pageName === 'learner-dashboard') {
         const timelineControls = await page.locator(
             '.block_timeline [data-region="day-filter"] .dropdown-toggle, ' +
-            '.block_timeline [data-region="view-selector"] .dropdown-toggle'
+            '.block_timeline [data-region="view-selector"] .dropdown-toggle, ' +
+            '[data-region="timeline"] [data-region="day-filter"] .dropdown-toggle, ' +
+            '[data-region="timeline"] [data-region="view-selector"] .dropdown-toggle'
         ).evaluateAll(controls => controls.map(control => ({
             region: control.closest('[data-region="day-filter"], [data-region="view-selector"]')?.getAttribute('data-region'),
             describedby: (control.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean),
