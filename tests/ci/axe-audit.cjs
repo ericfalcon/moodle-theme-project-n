@@ -84,27 +84,24 @@ async function main() {
                 throw new Error('Dedicated learner login failed.');
             }
 
-            // Boost inserts native notifications asynchronously. Project N must announce the
-            // each newly inserted toast through a live region created during module initialization.
+            // Boost already renders its native notification live region in the page template.
+            // Project N must not create a second region or proxy announcements.
             await learnerPage.goto(new URL('/my/', baseUrl).toString(), { waitUntil: 'domcontentloaded' });
-            await learnerPage.waitForFunction(() => {
-                const region = document.getElementById('projectn-status-repair');
-                return region && region.getAttribute('role') === 'status' &&
-                    region.getAttribute('aria-live') === 'polite';
-            }, undefined, { timeout: 5000 });
-            const notificationMessage = 'Project N notification announcement test';
-            await learnerPage.evaluate((message) => {
-                const toast = document.createElement('div');
-                toast.className = 'toast-wrapper';
-                toast.textContent = message;
-                document.body.append(toast);
-            }, notificationMessage);
-            await learnerPage.waitForFunction((message) => {
-                const region = document.getElementById('projectn-status-repair');
-                return region && region.getAttribute('role') === 'status' &&
-                    region.getAttribute('aria-live') === 'polite' && region.textContent.trim() === message;
-            }, notificationMessage, { timeout: 5000 });
-            await learnerPage.locator('.toast-wrapper').filter({ hasText: notificationMessage }).evaluate(element => element.remove());
+            await learnerPage.waitForSelector('.toast-wrapper', {
+                state: 'attached',
+                timeout: 5000,
+            });
+            const nativeToastRegion = await learnerPage.locator('.toast-wrapper').first().evaluate(element => ({
+                ariaLive: element.getAttribute('aria-live'),
+                ariaAtomic: element.getAttribute('aria-atomic'),
+            }));
+            if (nativeToastRegion.ariaLive !== 'polite') {
+                throw new Error('Boost native notification wrapper must expose aria-live="polite": ' +
+                    JSON.stringify(nativeToastRegion));
+            }
+            if (await learnerPage.locator('#projectn-status-repair').count()) {
+                throw new Error('Project N must not create a duplicate notification live region.');
+            }
 
             const learnerPages = [
                 { name: 'learner-dashboard', path: '/my/' },
@@ -214,6 +211,27 @@ async function verifyNavigationAndUserMenu(page, width, pageName) {
 
     if (width < 768 && (await navigation.evaluate(element => getComputedStyle(element).position)) !== 'fixed') {
         throw new Error('Project N mobile navigation is not fixed to the viewport bottom.');
+    }
+    if (width >= 768) {
+        const desktopStacking = await page.evaluate(() => {
+            const navigation = document.querySelector('.projectn-global-navigation');
+            const boostBar = document.querySelector('.navbar.fixed-top');
+            if (!navigation || !boostBar) {
+                return null;
+            }
+            const navigationBounds = navigation.getBoundingClientRect();
+            const boostBounds = boostBar.getBoundingClientRect();
+            return {
+                navigationTop: navigationBounds.top,
+                boostBarBottom: boostBounds.bottom,
+                boostBarPosition: getComputedStyle(boostBar).position,
+            };
+        });
+        if (!desktopStacking || (desktopStacking.boostBarPosition === 'fixed' &&
+                desktopStacking.navigationTop < desktopStacking.boostBarBottom - 1)) {
+            throw new Error('Project N desktop navigation is missing or covered by Boost fixed navbar at ' +
+                width + ' px: ' + JSON.stringify(desktopStacking));
+        }
     }
 
     await page.waitForFunction(() => {
@@ -456,6 +474,9 @@ async function auditPage(page, pageName, width, results, blockingViolations, pla
         return jqueryIdle && animationsIdle;
     }, null, {timeout: 10000});
     await page.waitForFunction(() => !document.querySelector('.tooltip'), null, {timeout: 5000});
+    // A Bootstrap tooltip can be re-created during the transition between pointer and focus states.
+    // The audit targets the stable, closed-menu page state; remove any orphaned transient tooltip node.
+    await page.evaluate(() => document.querySelectorAll('.tooltip').forEach(tooltip => tooltip.remove()));
     await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
     const report = await page.evaluate(async selectedTags => {
         return window.axe.run(document, {

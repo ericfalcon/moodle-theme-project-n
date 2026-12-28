@@ -17,7 +17,7 @@ defined('MOODLE_INTERNAL') || die();
  */
 class hook_callbacks {
     /**
-     * Add global accessibility repairs and the global navigation.
+     * Add the global accessibility repairs.
      *
      * Moodle remains responsible for contextual navigation, access checks,
      * course navigation, breadcrumbs and administration menus.
@@ -50,23 +50,5 @@ class hook_callbacks {
                 ],
             ]);
         }
-
-        // The global navigation is intended for authenticated, non-guest users.
-        if (!isloggedin() || isguestuser()) {
-            return;
-        }
-
-        // Avoid adding a second navigation layer to specialised layouts.
-        $excludedlayouts = ['login', 'popup', 'embedded', 'maintenance', 'print', 'secure'];
-        if (in_array($PAGE->pagelayout, $excludedlayouts, true)) {
-            return;
-        }
-
-        $context = \theme_projectn\output\global_navigation::get_template_context();
-        $html = $hook->renderer->render_from_template('theme_projectn/global_navigation', $context);
-
-        // The learner/teacher dashboard must be inserted in the main content,
-        // not here: this hook runs before Boost renders its page layout.
-        $hook->add_html($html);
     }
 }

@@ -53,9 +53,9 @@ final class learner_dashboard_test extends \advanced_testcase {
     }
 
     /**
-     * Empty learner and teacher states put the next step beside the explanation.
+     * The learner empty state puts its next step beside the explanation.
      */
-    public function test_empty_states_render_a_contextual_next_step(): void {
+    public function test_learner_empty_state_renders_a_contextual_next_step(): void {
         $this->resetAfterTest();
         $user = $this->getDataGenerator()->create_user();
         $this->setUser($user);
@@ -68,16 +68,51 @@ final class learner_dashboard_test extends \advanced_testcase {
         $renderer = $PAGE->get_renderer('core');
 
         $learnerhtml = $renderer->render_from_template('theme_projectn/dashboard_learner', $context);
-        $this->assertStringContainsString('class="projectn-learner-dashboard__empty"', $learnerhtml);
-        $this->assertStringContainsString('href="' . $context['moreurl'] . '"', $learnerhtml);
-        $this->assertStringContainsString($context['allcourseslabel'], $learnerhtml);
-        $this->assertStringNotContainsString('class="projectn-learner-dashboard__more"', $learnerhtml);
+        $this->assert_empty_state_action_markup($learnerhtml, $context['moreurl'], $context['allcourseslabel']);
+    }
 
-        $teacherhtml = $renderer->render_from_template('theme_projectn/dashboard_teacher', $context);
-        $this->assertStringContainsString('class="projectn-learner-dashboard__empty"', $teacherhtml);
-        $this->assertStringContainsString('href="' . $context['moreurl'] . '"', $teacherhtml);
-        $this->assertStringContainsString($context['allcourseslabel'], $teacherhtml);
-        $this->assertStringNotContainsString('class="projectn-learner-dashboard__more"', $teacherhtml);
+    /**
+     * Assert that the empty-state action follows its explanation inside the state, with no duplicate header action.
+     *
+     * @param string $html Rendered dashboard HTML.
+     * @param string $url Native Moodle destination.
+     * @param string $label Existing Moodle language string.
+     */
+    private function assert_empty_state_action_markup(string $html, string $url, string $label): void {
+        $document = new \DOMDocument();
+        $previous = libxml_use_internal_errors(true);
+        $document->loadHTML($html);
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+
+        $xpath = new \DOMXPath($document);
+        $emptyxpath = '//*[contains(concat(" ", normalize-space(@class), " "), " projectn-learner-dashboard__empty ")]';
+        $emptycontainers = $xpath->query($emptyxpath);
+        $this->assertSame(1, $emptycontainers->length, 'Exactly one empty state must be rendered.');
+
+        $empty = $emptycontainers->item(0);
+        $actions = $xpath->query(
+            './/a[contains(concat(" ", normalize-space(@class), " "), " projectn-learner-dashboard__empty-action ")]',
+            $empty
+        );
+        $this->assertSame(1, $actions->length, 'The next step must appear exactly once inside the empty state.');
+
+        $action = $actions->item(0);
+        $this->assertSame($url, $action->getAttribute('href'));
+        $this->assertSame($label, trim($action->textContent));
+
+        $orderedaction = $xpath->query(
+            './h3/following-sibling::p[1]/following-sibling::a[contains(concat(" ", normalize-space(@class), " "), " projectn-learner-dashboard__empty-action ")]',
+            $empty
+        );
+        $this->assertSame(1, $orderedaction->length, 'The action must follow the explanatory paragraph.');
+
+        $headeractions = $xpath->query(
+            '//*[contains(concat(" ", normalize-space(@class), " "), " projectn-learner-dashboard__header ")]'
+                . '//a[contains(concat(" ", normalize-space(@class), " "), " projectn-learner-dashboard__more ")]',
+            $document
+        );
+        $this->assertSame(0, $headeractions->length, 'The empty state must not duplicate the header action.');
     }
 
     /**

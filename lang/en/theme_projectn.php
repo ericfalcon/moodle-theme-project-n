@@ -28,8 +28,6 @@ $string['learnerdashboardemptytitle'] = 'No courses to display';
 $string['learnerdashboardemptydescription'] = 'Courses you are enrolled in will appear here.';
 $string['teacherdashboardheading'] = 'Courses I teach';
 $string['teacherdashboarddescription'] = 'Find the courses where your permissions allow you to teach.';
-$string['teacherdashboardemptytitle'] = 'No courses to teach';
-$string['teacherdashboardemptydescription'] = 'Courses where your permissions allow you to teach will appear here.';
 
 $string['teacheractionslabel'] = 'Course actions';
 $string['teacheractionparticipants'] = 'Participants';

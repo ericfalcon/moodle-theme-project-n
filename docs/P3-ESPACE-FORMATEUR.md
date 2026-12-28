@@ -1,6 +1,6 @@
 # P3 — Espace formateur
 
-> Première tranche de réalisation. Les accès restent ceux de Moodle/Iomad ; Noria n'ajoute ni rôle, ni permission, ni workflow pédagogique.
+> Première tranche de réalisation. Les accès restent ceux de Moodle/Iomad ; Project N n'ajoute ni rôle, ni permission, ni workflow pédagogique.
 
 ## 1. Objectif
 
@@ -10,7 +10,7 @@ Le tableau de bord présente les cours pour lesquels l'utilisateur dispose effec
 
 ## 2. Raccourcis de cours
 
-Les raccourcis sont construits dans le contexte du cours à partir des API natives `course_get_user_navigation_options()` et `course_get_user_administration_options()`. Ces fonctions encapsulent les capacités effectives et les conditions propres à Moodle ; Noria ne duplique pas leurs règles.
+Les raccourcis sont construits dans le contexte du cours à partir des API natives `course_get_user_navigation_options()` et `course_get_user_administration_options()`. Ces fonctions encapsulent les capacités effectives et les conditions propres à Moodle ; Project N ne duplique pas leurs règles.
 
 | Action | Destination native | Capacité requise |
 |---|---|---|
@@ -29,7 +29,7 @@ Aucun nom de rôle, archétype ou intitulé Iomad n'est utilisé pour décider d
 - La liste d'actions est identifiée par un groupe accessible et les liens ont une cible tactile minimale de 44 CSS px.
 - Le vocabulaire français par défaut reprend les termes génériques de Moodle (« cours », « enseignant », « participants », « notes ») et n'impose pas « parcours », « stagiaire » ou « formateur ».
 
-Le mécanisme de vocabulaire d'Épure a été examiné avant cette évolution. Épure s'appuie sur `tool_customlang` pour écrire les chaînes personnalisées dans le paquet de langue local, tout en conservant un registre propre pour tracer ses réécritures et préserver les modifications de l'administrateur. Noria ne reproduit pas ce moteur spécialisé : les chaînes propres au thème sont déjà personnalisables avec l'outil natif Moodle **Administration du site > Langue > Personnalisation de la langue** (`tool_customlang`). Cela évite de créer une seconde couche de personnalisation.
+Le mécanisme de vocabulaire d'Épure a été examiné avant cette évolution. Épure s'appuie sur `tool_customlang` pour écrire les chaînes personnalisées dans le paquet de langue local, tout en conservant un registre propre pour tracer ses réécritures et préserver les modifications de l'administrateur. Project N ne reproduit pas ce moteur spécialisé : les chaînes propres au thème sont déjà personnalisables avec l'outil natif Moodle **Administration du site > Langue > Personnalisation de la langue** (`tool_customlang`). Cela évite de créer une seconde couche de personnalisation.
 
 ## 4. Validation
 
@@ -47,4 +47,4 @@ La CI prépare désormais un compte enseignant éditeur distinct et vérifie ave
 3. Vérifier les commandes natives de création et de gestion de cours/activités selon les capacités effectives.
 4. Compléter les tests de parcours formateur sur les quatre environnements de référence et documenter les validations manuelles.
 
-Aucune progression de cours, liste de participants, note ou action pédagogique n'est copiée dans le tableau de bord Noria.
+Aucune progression de cours, liste de participants, note ou action pédagogique n'est copiée dans le tableau de bord Project N.

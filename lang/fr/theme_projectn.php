@@ -28,8 +28,6 @@ $string['learnerdashboardemptytitle'] = 'Aucun cours à afficher';
 $string['learnerdashboardemptydescription'] = 'Les cours auxquels vous êtes inscrit apparaîtront ici.';
 $string['teacherdashboardheading'] = 'Cours que j’enseigne';
 $string['teacherdashboarddescription'] = 'Retrouvez les cours sur lesquels vos droits vous permettent d’enseigner.';
-$string['teacherdashboardemptytitle'] = 'Aucun cours à enseigner';
-$string['teacherdashboardemptydescription'] = 'Les cours sur lesquels vos droits vous permettent d’enseigner apparaîtront ici.';
 
 $string['teacheractionslabel'] = 'Actions du cours';
 $string['teacheractionparticipants'] = 'Participants';

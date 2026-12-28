@@ -156,7 +156,7 @@ Version 1.x :
 - accès consolidé aux participants, évaluations et corrections ;
 - amélioration des opérations complexes sur smartphone.
 
-Les opérations pédagogiques restent réalisées par les outils Moodle/Iomad. Noria ne crée pas de workflow de création ou de gestion concurrent.
+Les opérations pédagogiques restent réalisées par les outils Moodle/Iomad. Project N ne crée pas de workflow de création ou de gestion concurrent.
 
 Critères d'acceptation :
 - aucune fonction guidée ne crée un format de cours propriétaire ;

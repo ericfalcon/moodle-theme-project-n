@@ -269,10 +269,10 @@ L'inspection directe des réponses REST GitHub des runs `43769355760` (qualité)
 ## 28 décembre 2026 — P2.3 : annonce accessible des notifications natives
 
 - **État de départ vérifié** : `main` était au commit `9b3fbde62f5a4b7f12d7c20031e33b48d7bd5eb5`, après fusion de la PR #9. La PR #8 (classement par capacités effectives) était déjà fusionnée. La branche historique `feature/p2.3-native-notifications-v2` et les notes qui annonçaient un compteur intégré ne correspondaient pas à une fonctionnalité présente dans le code fusionné.
-- **Décision fonctionnelle** : ne pas ajouter de compteur, de synthèse ou de liste de notifications propre à Noria. La cloche, les préférences, le comptage et les pages de consultation restent ceux de Moodle/Boost. Le travail P2.3 porte sur leur accessibilité, sans réimplémenter le métier.
-- **Référence Épure consultée en premier** : `moodle-theme_epure/amd/src/aria_repair.js`, fonction `statusMessages()`, crée une région live dès l'initialisation et annonce chaque nouveau wrapper `.toast-wrapper` ajouté par Moodle. Épure sépare ainsi la notification native de son annonce aux technologies d'assistance.
-- **Portage Noria** : `amd/src/aria_repair.js` crée `#projectn-status-repair` dès `init()`, avec `role="status"` et `aria-live="polite"`, puis annonce le texte de chaque nouveau toast Boost après insertion. Le même comportement est reporté dans `amd/build/aria_repair.min.js`.
-- **Test ajouté** : `tests/ci/axe-audit.cjs` injecte un toast de contrôle sur le tableau de bord apprenant et attend d'abord la création de la région live, puis vérifie son rôle, sa priorité polie et le texte annoncé après insertion du toast. Le toast de contrôle est ensuite retiré avant l'audit axe-core.
+- **Décision fonctionnelle** : ne pas ajouter de compteur, de synthèse ou de liste de notifications propre à Project N. La cloche, les préférences, le comptage et les pages de consultation restent ceux de Moodle/Boost. Le travail P2.3 porte sur leur accessibilité, sans réimplémenter le métier.
+- **Correction après revue** : Boost fournit déjà un conteneur `.toast-wrapper` présent dans ses gabarits et doté de `aria-live="polite"`. Le thème ne doit pas créer une deuxième région ni recopier les annonces.
+- **Retrait** : les fonctions `statusRegion`, `announce` et `statusMessages`, l'identifiant `#projectn-status-repair` et leurs équivalents compilés ont été supprimés du module Project N.
+- **Test corrigé** : Playwright ne fabrique plus un wrapper artificiel. Il vérifie le conteneur natif Boost et l'absence d'une région de notification parallèle.
 - **Branche de travail** : `fix/announce-native-notifications-accessibly`. Les commits et l'état de la CI doivent être relus sur GitHub avant de considérer P2.3 validée.
 - **Limite** : ce test vérifie le contrat DOM/ARIA du toast et son annonce par le thème ; il ne remplace pas une vérification manuelle avec lecteur d'écran. Ne pas fusionner avant CI verte sur Moodle 4.5/5.3 et Iomad 4.5/5.2.
 - **Prochaine action** : contrôler les runs qualité et matrice de cette branche, corriger tout échec, puis compléter la validation manuelle et les formats additionnels des forks clients.
@@ -285,3 +285,19 @@ L'inspection directe des réponses REST GitHub des runs `43769355760` (qualité)
 - **Accessibilité :** le lien conserve un libellé explicite visible, une cible tactile d'au moins 44 CSS px via le style partagé, et un ordre DOM cohérent avec le message. Aucun état n'est annoncé artificiellement comme dynamique.
 - **Tests :** ajout d'un test PHPUnit qui rend les deux templates sans cours et vérifie que le lien est présent dans l'état vide et absent de l'en-tête. L'exécution du test et la matrice navigateur restent à confirmer par la CI de la branche.
 - **Branche :** `feature/p2.4-empty-state-actions`. Pas de fusion avant réussite des jobs qualité et des quatre environnements de référence.
+
+
+## 28 décembre 2026 — P2.4 : renforcer le test de placement des actions d’état vide
+
+Après fusion de la PR #11 (commit `083fa699d0c4780021447e68afa7d1277a255162`), la revue du test `learner_dashboard_test` a montré que les assertions vérifiaient la présence du lien, mais pas sa position dans le DOM. Une régression pourrait donc déplacer le lien hors de l’état vide tout en laissant le test vert.
+
+La suite ajoute une vérification DOM pour les deux vues : action unique dans le conteneur d’état vide, après le texte explicatif, avec l’URL et le libellé attendus, et aucun doublon dans l’en-tête. Cette tranche ne modifie ni le comportement Moodle, ni les chaînes de langue.
+
+
+## 28 décembre 2026 — corrections après revue des parcours
+
+- **Navigation globale** : le hook exécuté avant le rendu du corps plaçait la navigation avant la barre fixe Boost. Le hook ne gère plus que les réparations ARIA ; `core_renderer::full_header()` insère maintenant la navigation après le header Boost. La CI vérifie le non-chevauchement aux largeurs desktop de 768 et 1280 CSS px.
+- **Notifications** : suppression du relais d'annonce Project N et du test qui créait son propre `.toast-wrapper`. Boost fournit déjà une région native `aria-live="polite"` ; le test vérifie ce conteneur sans le remplacer.
+- **État vide formateur** : la vue n'est rendue que si des cours enseignés existent. Suppression de son état vide inatteignable, de ses chaînes et de ses données ; PHPUnit vérifie le rendu formateur avec un cours enseigné réel.
+- **État vide apprenant** : le test DOM renforcé ne porte plus que sur le parcours apprenant réellement rendu sans cours.
+- **Nom du projet** : uniformisation des templates et documents de présentation sur le nom « Project N ».
