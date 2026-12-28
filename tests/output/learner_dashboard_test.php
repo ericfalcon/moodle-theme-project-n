@@ -82,13 +82,13 @@ final class learner_dashboard_test extends \advanced_testcase {
      * @param string $label Existing Moodle language string.
      */
     private function assert_empty_state_action_markup(string $html, string $url, string $label): void {
-        $document = new \\DOMDocument();
+        $document = new \DOMDocument();
         $previous = libxml_use_internal_errors(true);
         $document->loadHTML($html);
         libxml_clear_errors();
         libxml_use_internal_errors($previous);
 
-        $xpath = new \\DOMXPath($document);
+        $xpath = new \DOMXPath($document);
         $emptyxpath = '//*[contains(concat(" ", normalize-space(@class), " "), " projectn-learner-dashboard__empty ")]';
         $emptycontainers = $xpath->query($emptyxpath);
         $this->assertSame(1, $emptycontainers->length, 'Exactly one empty state must be rendered.');
