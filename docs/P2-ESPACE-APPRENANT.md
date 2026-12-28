@@ -341,3 +341,19 @@ La première correction P2.4 :
 Un test PHPUnit complémentaire rend les deux templates avec un contexte sans cours et vérifie la présence de l'action dans l'état vide ainsi que son absence de l'en-tête. Le style réutilise les dimensions tactiles déjà prévues pour les liens d'action.
 
 **État :** implémentation et test ajoutés sur la branche `feature/p2.4-empty-state-actions`. La correction n'est pas déclarée validée avant exécution de PHPUnit, compilation SCSS, Playwright et axe-core sur Moodle 4.5/5.3 et Iomad 4.5/5.2.
+
+
+## 16. P2.4 — contrat DOM des actions d’état vide — 28 décembre 2026
+
+La PR #11 est fusionnée dans `main` (commit `083fa699d0c4780021447e68afa7d1277a255162`). La première action suivante est donc intégrée dans les états vides apprenant et formateur.
+
+La revue du test PHPUnit associé a révélé une lacune : les assertions précédentes vérifiaient la présence du lien et de son URL dans le HTML, mais pas son emplacement réel. Elles pouvaient réussir même si le lien était déplacé hors de l’état vide ou placé avant l’explication.
+
+La tranche suivante renforce le contrat de rendu avec une analyse DOM :
+- exactement un conteneur d’état vide par vue ;
+- exactement une action dans ce conteneur ;
+- destination native et libellé attendus ;
+- action située après le paragraphe explicatif ;
+- absence de doublon dans l’en-tête.
+
+Aucune modification fonctionnelle ou chaîne de langue n’est nécessaire. Cette amélioration sécurise la régression de la PR #11 avant de poursuivre les états d’indisponibilité et les erreurs, qui devront faire l’objet d’un défaut concret et d’un test dédié.
