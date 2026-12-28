@@ -197,18 +197,43 @@ async function verifyNavigationAndUserMenu(page, width, pageName) {
         return menus.every(menu => menu.getAttribute('aria-label')?.trim() || menu.getAttribute('aria-labelledby'));
     }, null, { timeout: 5000 });
 
-    const filterContext = await page.evaluate(() => [...document.querySelectorAll(
-        '.block_myoverview [data-region="filter"] .dropdown-toggle, .block_timeline .dropdown-toggle, select.cal_courses_flt, .singleselect select, .urlselect select'
-    )].map(control => ({
-        control: control.outerHTML,
-        describedby: (control.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean),
-    })));
-    const missingFilterContext = filterContext.filter(item =>
-        !item.describedby.some(id => ['projectn-note-updates', 'projectn-note-changes'].includes(id))
-    );
+    const filterContext = await page.evaluate(() => {
+        const updates = document.querySelectorAll(
+            '.block_myoverview [data-region="filter"] .dropdown-toggle, .block_timeline .dropdown-toggle, select.cal_courses_flt'
+        );
+        const changes = document.querySelectorAll('.singleselect select, .urlselect select');
+        return [
+            ...[...updates].map(control => ({control: control.outerHTML, expected: 'projectn-note-updates'})),
+            ...[...changes].map(control => ({control: control.outerHTML, expected: 'projectn-note-changes'})),
+        ].map(item => ({
+            ...item,
+            describedby: (item.control.match(/aria-describedby="([^"]*)"/)?.[1] || '').split(/\\s+/).filter(Boolean),
+        }));
+    });
+    const missingFilterContext = filterContext.filter(item => !item.describedby.includes(item.expected));
     if (missingFilterContext.length) {
-        throw new Error('Native Moodle filters are missing the contextual descriptions adapted from Épure: ' +
+        throw new Error('Native Moodle filters are missing their specific contextual descriptions adapted from Épure: ' +
             JSON.stringify(missingFilterContext));
+    }
+
+    // The Timeline implementation differs by platform generation: Moodle 5.3 renders React controls,
+    // while Moodle/Iomad 4.5 and Iomad 5.2 use their native Mustache templates. All four must expose
+    // both controls and receive the list-update description from the shared ARIA repair.
+    if (pageName === 'learner-dashboard') {
+        const timelineControls = await page.locator(
+            '.block_timeline [data-region="day-filter"] .dropdown-toggle, ' +
+            '.block_timeline [data-region="view-selector"] .dropdown-toggle'
+        ).evaluateAll(controls => controls.map(control => ({
+            region: control.closest('[data-region="day-filter"], [data-region="view-selector"]')?.getAttribute('data-region'),
+            describedby: (control.getAttribute('aria-describedby') || '').split(/\\s+/).filter(Boolean),
+            html: control.outerHTML,
+        })));
+        const regions = timelineControls.map(control => control.region);
+        if (regions.length !== 2 || !regions.includes('day-filter') || !regions.includes('view-selector') ||
+                timelineControls.some(control => !control.describedby.includes('projectn-note-updates'))) {
+            throw new Error('Timeline native/React filters are missing their expected contextual descriptions: ' +
+                JSON.stringify(timelineControls));
+        }
     }
 
     const ariaRepairs = await page.evaluate(() => ({
