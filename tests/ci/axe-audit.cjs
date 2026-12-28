@@ -109,8 +109,8 @@ async function main() {
                 { name: 'learner-course-view', path: '/course/view.php?id=' + encodeURIComponent(process.env.LEARNER_COURSE_ID) },
                 { name: 'learner-weekly-course-view', path: '/course/view.php?id=' + encodeURIComponent(process.env.LEARNER_WEEKLY_COURSE_ID) },
                 {
-                    name: 'learner-singleactivity-view',
-                    path: '/course/view.php?id=' + encodeURIComponent(process.env.LEARNER_SINGLEACTIVITY_COURSE_ID),
+                    name: 'learner-activity-page-view',
+                    path: '/mod/page/view.php?id=' + encodeURIComponent(process.env.LEARNER_PAGE_CMID),
                 },
             ];
             for (const target of learnerPages) {
@@ -122,15 +122,15 @@ async function main() {
                         throw new Error('Learner course view did not load the enrolled course page.');
                     }
                 }
-                if (target.name === 'learner-singleactivity-view') {
+                if (target.name === 'learner-activity-page-view') {
                     const currentUrl = new URL(learnerPage.url());
                     const activityContent = learnerPage.getByText(
-                        'Native single activity format content for learner testing.',
+                        'Visible learning content for responsive course-view testing.',
                         { exact: false },
                     );
                     if (currentUrl.pathname !== '/mod/page/view.php' || !(await activityContent.isVisible())) {
                         throw new Error(
-                            'The singleactivity course did not redirect the learner to its native Page activity.',
+                            'The learner did not open the native Page module from a standard course.',
                         );
                     }
                 }
