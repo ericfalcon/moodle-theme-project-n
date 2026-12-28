@@ -104,7 +104,7 @@ Les captures d'écran précédentes montrent aussi des violations `label-content
 | Incrément | État initial | Critère de clôture |
 |---|---|---|
 | P2.1 Tableau de bord | Première implémentation présente ; couverture partielle | Scénarios automatisés et testés sur les quatre environnements de référence |
-| P2.2 Page de cours | Première couche CSS et contrôles navigateur topics/weeks/singleactivity présents ; audit axe-core étendu au parcours singleactivity | Parcours sections/activités utilisable et accessible sur smartphone et desktop, avec formats natifs et états conditionnels vérifiés |
+| P2.2 Page de cours | Première couche CSS et contrôles navigateur topics/weeks présents ; audit axe-core des pages d’activités depuis un cours standard en cours | Parcours sections/activités utilisable et accessible sur smartphone et desktop, avec formats natifs et états conditionnels vérifiés |
 | P2.3 Échéances / notifications | Interfaces natives conservées ; annonce ARIA des toasts Boost ajoutée ; CI verte après PR #10 | Vérification manuelle au lecteur d'écran et validation des usages réels |
 | P2.4 États / aide | Première amélioration des états vides en cours : action suivante rapprochée du message | États vides, erreurs, indisponibilités et aides testés ; rendu vérifié sur les quatre plateformes |
 | P2.5 Validation | Partielle | CI et tests manuels documentés, aucune anomalie bloquante non traitée |
@@ -383,3 +383,12 @@ Le scénario Playwright de P2.2 vérifiait déjà que l'URL native du cours au f
 Aucun renderer, template ou contrôle d'accès Moodle n'est remplacé. Le format `singleactivity` et le module Page restent entièrement responsables de leur rendu et de leur navigation.
 
 **Statut :** code de test ajouté ; validation multi-plateforme en attente du résultat CI sur la branche de travail. Cette extension ne vaut pas validation manuelle avec clavier, lecteur d'écran ou appareil réel.
+
+
+## 18. Priorité aux pages d’activités des cours standards — 28 décembre 2026
+
+Le format `singleactivity` n'est pas représentatif du parcours ordinaire : il redirige l'apprenant vers une activité unique et ne permet pas d'évaluer la navigation entre sections et activités d'un cours courant. Il ne constitue donc plus un axe prioritaire de P2.2.
+
+La validation porte désormais sur l'ouverture des modules depuis un cours standard, puis sur leur page de consultation/utilisation native. Le scénario Playwright ouvre le cours apprenant `topics`, repère le lien de la ressource Page visible dans `.course-content`, suit ce lien natif vers `/mod/page/view.php?id=…`, vérifie le contenu attendu, puis applique axe-core et les contrôles responsive à 320, 390, 768 et 1280 CSS px.
+
+Cette première étape vérifie le gabarit de consultation d'un module, son en-tête, ses repères de navigation et son contenu. Elle ne suffit pas à valider les interactions propres aux activités évaluatives ou collaboratives. Les scénarios suivants devront couvrir au minimum un Devoir, un Forum et un Test, en s'appuyant sur les fixtures natives et en comparant Boost et Project N. Les comportements propres à chaque module doivent rester sous la responsabilité de Moodle/Iomad ; le thème ne doit agir que sur la présentation et les adaptations accessibles dont la nécessité est démontrée.
