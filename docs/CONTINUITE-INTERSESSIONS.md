@@ -285,3 +285,10 @@ L'inspection directe des réponses REST GitHub des runs `43769355760` (qualité)
 - **Accessibilité :** le lien conserve un libellé explicite visible, une cible tactile d'au moins 44 CSS px via le style partagé, et un ordre DOM cohérent avec le message. Aucun état n'est annoncé artificiellement comme dynamique.
 - **Tests :** ajout d'un test PHPUnit qui rend les deux templates sans cours et vérifie que le lien est présent dans l'état vide et absent de l'en-tête. L'exécution du test et la matrice navigateur restent à confirmer par la CI de la branche.
 - **Branche :** `feature/p2.4-empty-state-actions`. Pas de fusion avant réussite des jobs qualité et des quatre environnements de référence.
+
+
+## 28 décembre 2026 — P2.4 : renforcer le test de placement des actions d’état vide
+
+Après fusion de la PR #11 (commit `083fa699d0c4780021447e68afa7d1277a255162`), la revue du test `learner_dashboard_test` a montré que les assertions vérifiaient la présence du lien, mais pas sa position dans le DOM. Une régression pourrait donc déplacer le lien hors de l’état vide tout en laissant le test vert.
+
+La suite ajoute une vérification DOM pour les deux vues : action unique dans le conteneur d’état vide, après le texte explicatif, avec l’URL et le libellé attendus, et aucun doublon dans l’en-tête. Cette tranche ne modifie ni le comportement Moodle, ni les chaînes de langue.
