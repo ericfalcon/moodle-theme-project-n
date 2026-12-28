@@ -207,7 +207,7 @@ async function verifyNavigationAndUserMenu(page, width, pageName) {
             ...[...changes].map(control => ({control: control.outerHTML, expected: 'projectn-note-changes'})),
         ].map(item => ({
             ...item,
-            describedby: (item.control.match(/aria-describedby="([^"]*)"/)?.[1] || '').split(/\\s+/).filter(Boolean),
+            describedby: (item.control.match(/aria-describedby="([^"]*)"/)?.[1] || '').split(/\s+/).filter(Boolean),
         }));
     });
     const missingFilterContext = filterContext.filter(item => !item.describedby.includes(item.expected));
@@ -225,7 +225,7 @@ async function verifyNavigationAndUserMenu(page, width, pageName) {
             '.block_timeline [data-region="view-selector"] .dropdown-toggle'
         ).evaluateAll(controls => controls.map(control => ({
             region: control.closest('[data-region="day-filter"], [data-region="view-selector"]')?.getAttribute('data-region'),
-            describedby: (control.getAttribute('aria-describedby') || '').split(/\\s+/).filter(Boolean),
+            describedby: (control.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean),
             html: control.outerHTML,
         })));
         const regions = timelineControls.map(control => control.region);
