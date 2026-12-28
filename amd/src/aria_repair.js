@@ -146,12 +146,54 @@ const repairUserMenuName = () => {
         toggle.setAttribute('aria-label', (visibleText + ' ' + currentName).trim());
     }
 };
+
+/**
+ * Explains that Moodle's native filters update their lists or the page immediately.
+ * Adapted from Épure's contextChanges repair.
+ *
+ * @param {string} list Note for filters that update a list.
+ * @param {string} page Note for filters that update the page.
+ */
+const contextChanges = (list, page) => {
+    // Keep the visually hidden descriptions inside the main landmark. Otherwise axe-core
+    // correctly reports the explanatory text as content outside any landmark.
+    const landmark = document.querySelector('main, [role="main"]');
+    if (!landmark) {
+        return;
+    }
+    const note = (id, text) => {
+        if (!text || document.getElementById(id)) {
+            return;
+        }
+        const element = document.createElement('span');
+        element.id = id;
+        element.className = 'sr-only visually-hidden';
+        element.textContent = text;
+        landmark.append(element);
+    };
+    note('projectn-note-updates', list);
+    note('projectn-note-changes', page);
+    const describe = (selector, id) => document.querySelectorAll(selector).forEach((control) => {
+        const ids = (control.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+        if (document.getElementById(id) && !ids.includes(id)) {
+            control.setAttribute('aria-describedby', [...ids, id].join(' '));
+        }
+    });
+    // Moodle 5.3 mounts Timeline as a React region; unlike the legacy block
+    // wrapper, its controls must be selected from [data-region="timeline"].
+    // Keep the legacy selector for Moodle/Iomad releases using the Mustache block.
+    describe('.block_myoverview [data-region="filter"] .dropdown-toggle, .block_timeline .dropdown-toggle, '
+        + '[data-region="timeline"] .dropdown-toggle, select.cal_courses_flt', 'projectn-note-updates');
+    describe('.singleselect select, .urlselect select', 'projectn-note-changes');
+};
+
 /**
  * The repairs of what Moodle draws after the page: now, and each time something is added to the page.
  */
-const later = () => {
+const later = (texts) => {
     const run = () => {
         repairUserMenuName();
+        contextChanges(texts.updates, texts.changes);
         emptySelections();
         resizeHandles();
     };
@@ -169,12 +211,12 @@ const later = () => {
  * @param {Object<string, string>} names Names of the fields of IOMAD with an empty label, by their name.
  * @param {{site: string, page: string}} menus Names of the menu of the site and of the menu of the page.
  */
-export const init = (names = {}, menus = {site: '', page: ''}) => {
+export const init = (names = {}, menus = {site: '', page: ''}, texts = {}) => {
     repair(document, names);
     nameMenus(menus);
     repairUserMenuName();
     clearChoices();
-    later();
+    later(texts);
     window.addEventListener('load', () => {
         repair(document, names);
         nameMenus(menus);

@@ -35,3 +35,6 @@ $string['teacheractionslabel'] = 'Actions du cours';
 $string['teacheractionparticipants'] = 'Participants';
 $string['teacheractiongrades'] = 'Notes';
 $string['teacheractionsettings'] = 'Paramètres du cours';
+
+$string['repairupdates'] = 'La liste se met à jour dès le choix.';
+$string['repairchanges'] = 'La page change dès le choix.';

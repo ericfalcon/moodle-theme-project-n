@@ -252,3 +252,15 @@ L'inspection directe des réponses REST GitHub des runs `43769355760` (qualité)
 5. Compléter P2.3 et les tests des formats supplémentaires avant de déclarer P2 terminée.
 6. Maintenir la PR en brouillon et ne pas fusionner sans validation explicite.
 
+
+
+## 28 décembre 2026 — Sélecteur ARIA et synchronisation de la Chronologie React (Moodle 5.3)
+
+- **Diagnostic confirmé par le journal CI** : l'assertion de `verifyNavigationAndUserMenu()` échoue sur le tableau de bord apprenant avec un tableau vide (`[]`). Dans la boucle Playwright, cette assertion était appelée avant `waitForMoodle53TimelineReady()` : le test inspectait donc les filtres avant de garantir le montage React et le chargement de leurs libellés accessibles.
+- **Cause complémentaire** : le sélecteur repris d'Épure, `.block_timeline .dropdown-toggle`, couvre les rendus natifs Mustache des versions précédentes, mais le composant React Moodle 5.3 expose sa région sous `[data-region="timeline"]`. Le sélecteur historique ne suffit donc pas pour cette génération.
+- **Corrections** :
+  1. déplacer l'attente `waitForMoodle53TimelineReady()` avant les assertions du tableau de bord apprenant Moodle 5.3 ;
+  2. conserver le sélecteur historique et ajouter `[data-region="timeline"] .dropdown-toggle` dans `amd/src/aria_repair.js` ;
+  3. étendre les assertions Playwright pour reconnaître les deux structures, exiger les deux filtres et vérifier leur description `projectn-note-updates`.
+- **Référence Épure** : son scénario Behat vérifie le tableau de bord apprenant, mais ne force pas l'ajout du bloc Chronologie. Son historique de compatibilité Moodle 5.3 documente déjà l'attente des libellés React asynchrones. Project N reprend ce principe et l'applique avant les assertions, puis adapte le sélecteur à la région React.
+- **Validation** : attendre la CI déclenchée par les commits de correction. Ne pas considérer le défaut comme clos avant la réussite des quatre environnements de référence et de leurs audits axe-core.

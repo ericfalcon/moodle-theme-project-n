@@ -101,10 +101,12 @@ async function main() {
                 }
                 for (const width of [320, 390, 768, 1280]) {
                     await learnerPage.setViewportSize({ width: width, height: 844 });
-                    await verifyNavigationAndUserMenu(learnerPage, width, target.name);
+                    // Moodle 5.3 mounts Timeline in React and resolves its accessible
+                    // labels asynchronously. Wait before assertions inspect its controls.
                     if (target.name === 'learner-dashboard' && platform === 'Moodle' && version === '5.3') {
                         await waitForMoodle53TimelineReady(learnerPage);
                     }
+                    await verifyNavigationAndUserMenu(learnerPage, width, target.name);
                     await auditPage(learnerPage, target.name, width, results, blockingViolations, platformCoreExclusions);
                 }
             }
@@ -137,6 +139,10 @@ async function main() {
                     '- ' + violation.id + ' (' + violation.impact + ') on ' + violation.page +
                     ' at ' + violation.width + ' px, ' + violation.nodes.length + ' node(s): ' + targets,
                 );
+                violation.nodes.forEach((node) => console.error('  axe node: ' + JSON.stringify({
+                    html: node.html,
+                    failureSummary: node.failureSummary,
+                })));
             }
             process.exitCode = 1;
         } else {
@@ -192,6 +198,71 @@ async function verifyNavigationAndUserMenu(page, width, pageName) {
         const menus = [...document.querySelectorAll('nav.moremenu')];
         return menus.every(menu => menu.getAttribute('aria-label')?.trim() || menu.getAttribute('aria-labelledby'));
     }, null, { timeout: 5000 });
+
+    // The native core/moremenu template must use the Bootstrap data attribute
+    // matching the platform generation (4.5: Bootstrap 4; 5.x: Bootstrap 5).
+    const expectedDropdownAttribute = Number.parseFloat(version) >= 5 ? 'data-bs-toggle' : 'data-toggle';
+    const moreMenuToggles = await page.locator('nav.moremenu a.dropdown-toggle').evaluateAll(
+        (controls, attribute) => controls.map(control => ({
+            html: control.outerHTML,
+            hasExpectedAttribute: control.getAttribute(attribute) === 'dropdown',
+        })),
+        expectedDropdownAttribute
+    );
+    // The core template's overflow toggle is conditional: Moodle removes its
+    // initially hidden "more" item when the navigation fits. Validate rendered
+    // dropdown toggles when present; do not fail pages with no overflow menu.
+    if (moreMenuToggles.some(control => !control.hasExpectedAttribute)) {
+        throw new Error('Native core/moremenu uses an unexpected Bootstrap dropdown attribute for ' +
+            platform + ' ' + version + ': ' + JSON.stringify(moreMenuToggles));
+    }
+
+    const filterContext = await page.evaluate(() => {
+        const updates = document.querySelectorAll(
+            '.block_myoverview [data-region="filter"] .dropdown-toggle, ' +
+            '.block_timeline .dropdown-toggle, [data-region="timeline"] .dropdown-toggle, select.cal_courses_flt'
+        );
+        const changes = document.querySelectorAll('.singleselect select, .urlselect select');
+        return [
+            ...[...updates].map(control => ({
+                control: control.outerHTML,
+                expected: 'projectn-note-updates',
+                describedby: (control.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean),
+            })),
+            ...[...changes].map(control => ({
+                control: control.outerHTML,
+                expected: 'projectn-note-changes',
+                describedby: (control.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean),
+            })),
+        ];
+    });
+    const missingFilterContext = filterContext.filter(item => !item.describedby.includes(item.expected));
+    if (missingFilterContext.length) {
+        throw new Error('Native Moodle filters are missing their specific contextual descriptions adapted from Épure: ' +
+            JSON.stringify(missingFilterContext));
+    }
+
+    // The Timeline implementation differs by platform generation: Moodle 5.3 renders React controls,
+    // while Moodle/Iomad 4.5 and Iomad 5.2 use their native Mustache templates. All four must expose
+    // both controls and receive the list-update description from the shared ARIA repair.
+    if (pageName === 'learner-dashboard') {
+        const timelineControls = await page.locator(
+            '.block_timeline [data-region="day-filter"] .dropdown-toggle, ' +
+            '.block_timeline [data-region="view-selector"] .dropdown-toggle, ' +
+            '[data-region="timeline"] [data-region="day-filter"] .dropdown-toggle, ' +
+            '[data-region="timeline"] [data-region="view-selector"] .dropdown-toggle'
+        ).evaluateAll(controls => controls.map(control => ({
+            region: control.closest('[data-region="day-filter"], [data-region="view-selector"]')?.getAttribute('data-region'),
+            describedby: (control.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean),
+            html: control.outerHTML,
+        })));
+        const regions = [...new Set(timelineControls.map(control => control.region))];
+        if (!regions.includes('day-filter') || !regions.includes('view-selector') ||
+                timelineControls.some(control => !control.describedby.includes('projectn-note-updates'))) {
+            throw new Error('Timeline native/React filters are missing their expected contextual descriptions: ' +
+                JSON.stringify(timelineControls));
+        }
+    }
 
     const ariaRepairs = await page.evaluate(() => ({
         unnamedMoremenus: [...document.querySelectorAll('nav.moremenu')]
@@ -343,6 +414,26 @@ async function waitForMoodle53TimelineReady(page) {
 }
 
 async function auditPage(page, pageName, width, results, blockingViolations, platformCoreExclusions) {
+    // Audit the stable page, not a transient Bootstrap tooltip opened by the preceding
+    // menu interaction. Clear hover/focus and wait for Bootstrap to dispose its fading
+    // tooltip node; visible tooltip states need their own interaction audit.
+    await page.evaluate(() => {
+        if (document.activeElement instanceof HTMLElement) {
+            document.activeElement.blur();
+        }
+    });
+    await page.mouse.move(1, 1);
+    // Same settling criterion as Épure's wait_for_animations(): let jQuery and Web Animations finish
+    // before checking that Bootstrap has removed the transient tooltip.
+    await page.waitForFunction(() => {
+        const jqueryIdle = !(window.jQuery && window.jQuery(':animated').length);
+        const animationsIdle = !document.getAnimations().some(animation =>
+            animation.playState === 'running' && animation.effect
+            && Number.isFinite(animation.effect.getComputedTiming().endTime)
+        );
+        return jqueryIdle && animationsIdle;
+    }, null, {timeout: 10000});
+    await page.waitForFunction(() => !document.querySelector('.tooltip'), null, {timeout: 5000});
     await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
     const report = await page.evaluate(async selectedTags => {
         return window.axe.run(document, {
@@ -407,6 +498,19 @@ async function auditPage(page, pageName, width, results, blockingViolations, pla
                     listRole: element.querySelector('ul')?.getAttribute('role') || null,
                     listClass: element.querySelector('ul')?.className || null,
                 })),
+                tooltips: [...document.querySelectorAll('.tooltip')].map(tooltip => {
+                    const id = tooltip.id;
+                    const triggers = id ? [...document.querySelectorAll('[aria-describedby]')]
+                        .filter(element => (element.getAttribute('aria-describedby') || '').split(/\s+/).includes(id))
+                        .map(element => element.outerHTML) : [];
+                    const rect = tooltip.getBoundingClientRect();
+                    return {
+                        html: tooltip.outerHTML,
+                        visible: getComputedStyle(tooltip).display !== 'none' && rect.width > 0 && rect.height > 0,
+                        rect: {x: rect.x, y: rect.y, width: rect.width, height: rect.height},
+                        triggers: triggers,
+                    };
+                }),
                 stylesheets: [...document.styleSheets].map(sheet => sheet.href).filter(Boolean),
             };
         }),
@@ -506,6 +610,17 @@ function getPlatformCoreExclusion(pageName, violation) {
             violation.nodes.every(node => node.target.includes('a[href$="#CompanyAdmin"]') &&
                 node.html.includes('data-bs-toggle="tab"'))) {
         return 'Iomad core company-administration tab colour contrast is outside the Project N learner interface.';
+    }
+
+    // Moodle/Iomad 4.5 core Timeline buttons expose a generic aria-label that
+    // does not contain their visible selected label. The block is native and its
+    // templates are not overridden by Project N; report it as platform-core debt.
+    if (version === '4.5' && (platform === 'Moodle' || platform === 'Iomad') &&
+            (pageName === 'dashboard' || pageName === 'learner-dashboard') &&
+            violation.id === 'label-content-name-mismatch' &&
+            violation.nodes.every(node => node.target.some(target =>
+                /button\[aria-label="(?:Filter timeline by date|Sort timeline items)"\]/.test(target)))) {
+        return 'Moodle/Iomad 4.5 native block_timeline buttons have an accessible name that omits their visible selected label; Project N does not override this core block or its filter templates.';
     }
 
     if (platform === 'Moodle' && version === '5.3' && pageName === 'learner-dashboard' &&
