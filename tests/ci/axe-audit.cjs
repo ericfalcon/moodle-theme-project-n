@@ -87,6 +87,11 @@ async function main() {
             // Boost inserts native notifications asynchronously. Project N must announce the
             // first toast through a live region that already exists before its message is written.
             await learnerPage.goto(new URL('/my/', baseUrl).toString(), { waitUntil: 'domcontentloaded' });
+            await learnerPage.waitForFunction(() => {
+                const region = document.getElementById('projectn-status-repair');
+                return region && region.getAttribute('role') === 'status' &&
+                    region.getAttribute('aria-live') === 'polite';
+            }, { timeout: 5000 });
             const notificationMessage = 'Project N notification announcement test';
             await learnerPage.evaluate((message) => {
                 const toast = document.createElement('div');
