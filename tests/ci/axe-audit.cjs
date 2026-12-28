@@ -84,27 +84,21 @@ async function main() {
                 throw new Error('Dedicated learner login failed.');
             }
 
-            // Boost inserts native notifications asynchronously. Project N must announce the
-            // each newly inserted toast through a live region created during module initialization.
+            // Boost already renders its native notification live region in the page template.
+            // Project N must not create a second region or proxy announcements.
             await learnerPage.goto(new URL('/my/', baseUrl).toString(), { waitUntil: 'domcontentloaded' });
-            await learnerPage.waitForFunction(() => {
-                const region = document.getElementById('projectn-status-repair');
-                return region && region.getAttribute('role') === 'status' &&
-                    region.getAttribute('aria-live') === 'polite';
-            }, undefined, { timeout: 5000 });
-            const notificationMessage = 'Project N notification announcement test';
-            await learnerPage.evaluate((message) => {
-                const toast = document.createElement('div');
-                toast.className = 'toast-wrapper';
-                toast.textContent = message;
-                document.body.append(toast);
-            }, notificationMessage);
-            await learnerPage.waitForFunction((message) => {
-                const region = document.getElementById('projectn-status-repair');
-                return region && region.getAttribute('role') === 'status' &&
-                    region.getAttribute('aria-live') === 'polite' && region.textContent.trim() === message;
-            }, notificationMessage, { timeout: 5000 });
-            await learnerPage.locator('.toast-wrapper').filter({ hasText: notificationMessage }).evaluate(element => element.remove());
+            await learnerPage.waitForSelector('.toast-wrapper', { timeout: 5000 });
+            const nativeToastRegion = await learnerPage.locator('.toast-wrapper').first().evaluate(element => ({
+                ariaLive: element.getAttribute('aria-live'),
+                ariaAtomic: element.getAttribute('aria-atomic'),
+            }));
+            if (nativeToastRegion.ariaLive !== 'polite') {
+                throw new Error('Boost native notification wrapper must expose aria-live="polite": ' +
+                    JSON.stringify(nativeToastRegion));
+            }
+            if (await learnerPage.locator('#projectn-status-repair').count()) {
+                throw new Error('Project N must not create a duplicate notification live region.');
+            }
 
             const learnerPages = [
                 { name: 'learner-dashboard', path: '/my/' },
