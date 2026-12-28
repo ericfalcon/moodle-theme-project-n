@@ -115,6 +115,20 @@ async function main() {
             ];
             for (const target of learnerPages) {
                 await learnerPage.goto(new URL(target.path, baseUrl).toString(), { waitUntil: 'domcontentloaded' });
+                const expectedModuleNames = {
+                    'learner-assignment-view': 'Learner assignment validation',
+                    'learner-forum-view': 'Learner forum validation',
+                    'learner-quiz-view': 'Learner quiz validation',
+                };
+                if (expectedModuleNames[target.name]) {
+                    const currentUrl = new URL(learnerPage.url());
+                    const expectedPath = target.name === 'learner-assignment-view' ? '/mod/assign/view.php' :
+                        target.name === 'learner-forum-view' ? '/mod/forum/view.php' : '/mod/quiz/view.php';
+                    if (currentUrl.pathname !== expectedPath ||
+                            !(await learnerPage.getByRole('heading', {name: expectedModuleNames[target.name]}).count())) {
+                        throw new Error('The native module page did not load for ' + target.name + '.');
+                    }
+                }
                 if (target.name === 'learner-course-view') {
                     const currentUrl = new URL(learnerPage.url());
                     const courseContent = learnerPage.locator('.course-content');
