@@ -520,8 +520,20 @@ async function auditPage(page, pageName, width, results, blockingViolations, pla
         }
     });
     await page.mouse.move(1, 1);
+    // Explicitly hide Bootstrap tooltips left open by the preceding navigation/menu
+    // assertions. Bootstrap 5 exposes instances through its namespace; Bootstrap 4
+    // exposes the jQuery plugin. Moving the pointer alone does not reliably dispose
+    // a tooltip when focus and hover changed in the same interaction.
+    await page.evaluate(() => {
+        document.querySelectorAll('[data-bs-toggle="tooltip"], [data-toggle="tooltip"]').forEach(trigger => {
+            window.bootstrap?.Tooltip?.getInstance(trigger)?.hide();
+            if (window.jQuery?.fn?.tooltip && window.jQuery(trigger).data('bs.tooltip')) {
+                window.jQuery(trigger).tooltip('hide');
+            }
+        });
+    });
     // Same settling criterion as Épure's wait_for_animations(): let jQuery and Web Animations finish
-    // before checking that Bootstrap has removed the transient tooltip.
+    // before auditing the stable, closed-tooltip state.
     await page.waitForFunction(() => {
         const jqueryIdle = !(window.jQuery && window.jQuery(':animated').length);
         const animationsIdle = !document.getAnimations().some(animation =>
@@ -530,9 +542,13 @@ async function auditPage(page, pageName, width, results, blockingViolations, pla
         );
         return jqueryIdle && animationsIdle;
     }, null, {timeout: 10000});
-    await page.waitForFunction(() => !document.querySelector('.tooltip'), null, {timeout: 5000});
-    // A Bootstrap tooltip can be re-created during the transition between pointer and focus states.
-    // The audit targets the stable, closed-menu page state; remove any orphaned transient tooltip node.
+    // Bootstrap may retain a hidden tooltip node in the DOM after hide(). Wait for
+    // visible tooltips to close, not for the implementation to destroy every node.
+    await page.waitForFunction(() => [...document.querySelectorAll('.tooltip')].every(tooltip => {
+        const style = window.getComputedStyle(tooltip);
+        return style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0;
+    }), null, {timeout: 5000});
+    // Remove only the now-hidden transient nodes from this isolated audit snapshot.
     await page.evaluate(() => document.querySelectorAll('.tooltip').forEach(tooltip => tooltip.remove()));
     await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
     const report = await page.evaluate(async selectedTags => {
