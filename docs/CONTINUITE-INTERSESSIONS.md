@@ -399,7 +399,7 @@ Le test ne doit pas exiger la destruction immédiate du nœud DOM Bootstrap : le
 - **Branche / base :** `feature/p3-first-impression-pages`, créée depuis `main`.
 - **Périmètre prioritaire confirmé :** accueil du site, tableau de bord personnel et Mes cours, car ce sont les premières pages visibles du parcours.
 - **Documentation consultée :** `docs/P0-CADRAGE.md`, `docs/P2-ESPACE-APPRENANT.md`, `docs/P1-NAVIGATION-GLOBALE.md`, `ROADMAP.md).
-- **Fichiers modifiés :** `scss/projectn.scss) (première couche visuelle ciblée) ; nouveau document `docs/P3-PREMIERE-IMPRESSION.md`.
+- **Fichiers modifiés :** `scss/projectn.scss` (première couche visuelle ciblée) ; nouveau document `docs/P3-PREMIERE-IMPRESSION.md`.
 - **Vérification du DOM Moodle :** sur Moodle 5.3, `public/index.php` définit le layout `frontpage` et le type `site-index`. `public/my/courses.php` définit le layout `mycourses`, ajoute la classe de corps `page-mycourses`, mais utilise le type `my-index` comme le tableau de bord. Le CSS de Mes cours est donc ciblé par `body.page-mycourses`.
 - **Limite :** la première couche CSS est committée mais n'a pas encore été testée visuellement ni validée par la CI sur les quatre plateformes. Les sélecteurs de cours doivent être confrontés au DOM réel de chaque environnement.
 - **Prochaine action :** poursuivre la composition visuelle des trois pages, puis exécuter la CI complète et inspecter les rendus responsive/accessibilité. Ne pas fusionner sans autorisation.
