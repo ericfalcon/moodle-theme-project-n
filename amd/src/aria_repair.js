@@ -211,14 +211,6 @@ const repairTabLists = () => {
 };
 
 /**
- * Repairs known ARIA defects in Moodle's native My courses overview.
- *
- * The page remains core-rendered; these narrowly scoped changes repair its
- * card list, progress names, decorative-image role and filter names.
- *
- * @param {string} progresslabel Accessible fallback name for course progress.
- */
-/**
  * Includes visible filter labels in the accessible names of Moodle Timeline buttons.
  * Moodle 5.3 supplies generic aria-label values that omit the selected visible text.
  */
@@ -232,6 +224,14 @@ const repairTimelineButtonNames = () => {
     });
 };
 
+/**
+ * Repairs known ARIA defects in Moodle's native My courses overview.
+ *
+ * The page remains core-rendered; these narrowly scoped changes repair its
+ * card list, progress names, decorative-image role and filter names.
+ *
+ * @param {string} progresslabel Accessible fallback name for course progress.
+ */
 const repairMyCourses = (progresslabel) => {
     if (!document.body.classList.contains('page-mycourses')) {
         return;
