@@ -393,3 +393,13 @@ Le run `52508949260` sur le SHA `75d2052b2ce313dfacaba4c19bbadebf1ab113fb` a ter
 Le test ne doit pas exiger la destruction immédiate du nœud DOM Bootstrap : les versions Bootstrap 4 et 5 peuvent conserver un tooltip masqué après `hide()`. La correction ferme explicitement les instances initialisées (API Bootstrap 5 ou plugin jQuery Bootstrap 4), attend la fin des animations puis vérifie que les infobulles ne sont plus visibles. Les nœuds transitoires masqués sont ensuite retirés du seul contexte navigateur isolé de l'audit. Les contrôles ARIA et les règles axe-core restent inchangés.
 
 **Validation attendue :** nouvelle matrice sur les quatre plateformes. Vérifier que Moodle 5.3 atteint les audits axe-core Devoir, Forum et Test, puis examiner toutes les violations et exclusions enregistrées. Cette correction de test ne constitue pas encore une validation de l'accessibilité des pages.
+
+## Reprise du 29 décembre 2026 — chantier première impression
+
+- **Branche / base :** `feature/p3-first-impression-pages`, créée depuis `main`.
+- **Périmètre prioritaire confirmé :** accueil du site, tableau de bord personnel et Mes cours, car ce sont les premières pages visibles du parcours.
+- **Documentation consultée :** `docs/P0-CADRAGE.md`, `docs/P2-ESPACE-APPRENANT.md`, `docs/P1-NAVIGATION-GLOBALE.md`, `ROADMAP.md).
+- **Fichiers modifiés :** `scss/projectn.scss) (première couche visuelle ciblée) ; nouveau document `docs/P3-PREMIERE-IMPRESSION.md`.
+- **Vérification du DOM Moodle :** sur Moodle 5.3, `public/index.php` définit le layout `frontpage` et le type `site-index`. `public/my/courses.php` définit le layout `mycourses`, ajoute la classe de corps `page-mycourses`, mais utilise le type `my-index` comme le tableau de bord. Le CSS de Mes cours est donc ciblé par `body.page-mycourses`.
+- **Limite :** la première couche CSS est committée mais n'a pas encore été testée visuellement ni validée par la CI sur les quatre plateformes. Les sélecteurs de cours doivent être confrontés au DOM réel de chaque environnement.
+- **Prochaine action :** poursuivre la composition visuelle des trois pages, puis exécuter la CI complète et inspecter les rendus responsive/accessibilité. Ne pas fusionner sans autorisation.
