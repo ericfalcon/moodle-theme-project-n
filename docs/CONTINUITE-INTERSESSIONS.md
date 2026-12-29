@@ -486,7 +486,7 @@ La revue de code a aussi mis en évidence que Moodle 5.3 utilise `pagetype=my-in
 
 ## 29 décembre 2026 — PR #17 : repli apprenant et navigation desktop
 
-- **Tableau de bord :** présence de block_myoverview vérifiée via block_manager après chargement des blocs visibles. Si le bloc est présent, aucune liste apprenant Project N n'est ajoutée ; s'il est absent, le panneau apprenant Project N assure le repli, avec cours ou état vide.
+- **Tableau de bord :** présence de block_myoverview vérifiée via block_manager après chargement des blocs visibles. Si le bloc est présent, aucune liste apprenant Project N n'est ajoutée ; s'il est absent, le panneau apprenant Project N assure le repli uniquement lorsqu'il existe des inscriptions apprenant. Sans cours apprenant, aucun panneau de repli ni état vide Project N n'est rendu.
 - **Liens :** le titre reste l'unique lien d'accès dans les cartes apprenant et formateur.
 - **Navigation desktop :** les liens primaires Boost sont masqués à partir de 768 CSS px pour éviter la répétition ; le menu natif complet reste accessible dans son tiroir, dont le bouton d'ouverture est exposé sur tablette et desktop.
 - **Tests :** Playwright adapte l'assertion de présence des cartes à la configuration native réelle, vérifie le tiroir Boost et utilise un fixture hors écran pour tester l'annonce live sans modifier le bloc natif.
@@ -494,3 +494,11 @@ La revue de code a aussi mis en évidence que Moodle 5.3 utilise `pagetype=my-in
 
 
 Le fallback apprenant est conditionné à la présence d'inscriptions apprenant ; un compte administrateur ou formateur sans inscription apprenant ne reçoit pas de panneau vide artificiel.
+
+
+## Revue complémentaire PR #17 — 29 décembre 2026
+
+- **Navigation desktop/tablette :** retrait du masquage CSS de `.navbar .primary-navigation` à partir de 768 px. La navigation native Boost doit rester visible : elle peut exposer « Administration du site » et des liens personnalisés propres au client, absents de la navigation de tâches Project N. Le tiroir natif reste disponible selon le comportement normal de Boost, sans forcer son ouverture comme substitut au menu principal.
+- **Réparations des filtres :** suppression de la seconde boucle de réparation des filtres Regroupement, Tri et Affichage dans `repairMyCourses()`. `repairOverviewDropdownNames()` devient l'unique implémentation et est appelée dans les cycles d'initialisation et de chargement ; source AMD et build sont alignés.
+- **Documentation du repli :** correction de la formulation « avec cours ou état vide ». Le panneau apprenant de repli n'existe que si des inscriptions apprenant sont présentes ; sans cours, aucun panneau Project N n'est rendu.
+- **Tests :** suppression de l'assertion qui imposait l'invisibilité de la navigation Boost et l'ouverture de son tiroir à partir de 768 px. Les contrôles natifs du menu utilisateur restent couverts. CI à relancer sur la tête finale ; PR #17 reste non fusionnée.
