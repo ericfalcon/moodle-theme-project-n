@@ -343,3 +343,9 @@ La tête `da6f62ae381edc501fc1ecc9b28467da6f3f9817` de `feature/p2-learner-works
 ## Reprise P3 — 27 décembre 2026
 
 La PR #6 a été fusionnée dans `main` (commit `2ed9674ffee3e4e035ae46562a2b280d980ab360`) : le tableau de bord distingue désormais les cours suivis et les cours enseignés, avec deux templates Mustache. La première tranche P3 est engagée sur `feature/p3-teacher-course-actions` : les cartes de cours enseignés exposent des raccourcis natifs vers les participants, le rapport de notes et les paramètres, chacun conditionné par les capacités effectives dans le contexte du cours. Les libellés français du tableau de bord ont été ramenés au vocabulaire générique Moodle ; les chaînes du thème restent personnalisables avec `tool_customlang`, sans reproduire le moteur spécialisé d'Épure. Voir [docs/P3-ESPACE-FORMATEUR.md](docs/P3-ESPACE-FORMATEUR.md). Cette tranche n'est pas considérée comme validée avant réussite de la CI complète et vérification des parcours navigateur.
+
+## Mise à jour P3 — 29 décembre 2026 : premières pages visibles
+
+Le chantier de première impression est engagé sur `feature/p3-first-impression-pages`, depuis `main`. Il couvre l'accueil du site, le tableau de bord personnel et Mes cours. Une première couche SCSS ciblée a été ajoutée pour les pages natives, et la hiérarchie des cartes du tableau de bord est renforcée. Le document de suivi est [P3-PREMIERE-IMPRESSION.md](docs/P3-PREMIERE-IMPRESSION.md).
+
+Cette première tranche n'est pas une refonte achevée : les sélecteurs doivent être vérifiés sur les environnements Moodle/Iomad, puis le rendu doit être inspecté à plusieurs largeurs, en mode sombre et avec les contrôles d'accessibilité. La page Mes cours utilise le type de page natif `my-index` et la classe de corps `page-mycourses` dans Moodle 5.3 ; les styles utilisent cette classe dédiée pour ne pas confondre Mes cours et le tableau de bord.
