@@ -368,3 +368,8 @@ Ces éléments ont été retirés. Les tests apprenant courants vérifient maint
 - **Limite du diagnostic :** le log initial ne fournit pas la requête SQL ni le nom du champ fautif. Ne pas attribuer l'échec à un paramètre précis sans nouveau résultat probant.
 - **Commit de correction :** `0c544aa5ca996b1bfb1b771cac74db114cf1688c`.
 - **Suite immédiate :** attendre la nouvelle matrice CI sur Moodle 4.5/5.3 et Iomad 4.5/5.2. Vérifier que la préparation termine avant d'interpréter les résultats Playwright/axe-core. PR non fusionnée ; aucune autorisation de fusion donnée.
+
+
+### 29 décembre 2026 — correction de l'identification du Forum
+
+La CI du commit précédent a validé la création des activités avec les générateurs Moodle et les tests PHPUnit (15 tests, 66 assertions), puis a échoué dans Playwright sur la page Forum sur les quatre plateformes. L'analyse de la capture et de la fixture a montré que la recherche idempotente réutilisait le premier forum du cours — potentiellement le forum d'annonces créé par Moodle — au lieu du forum nommé « Learner forum validation ». La recherche réutilise maintenant uniquement une instance portant le nom exact attendu. Nouvelle CI requise ; ne pas considérer la PR comme validée avant son achèvement.
