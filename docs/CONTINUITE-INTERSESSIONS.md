@@ -418,3 +418,11 @@ Le test ne doit pas exiger la destruction immédiate du nœud DOM Bootstrap : le
 
 
 La revue de code a aussi mis en évidence que Moodle 5.3 utilise `pagetype=my-index` à la fois pour `/my/` et `/my/courses.php`. `learner_dashboard::applies()` est donc maintenant restreint aux URL natives du tableau de bord (`/my/` et `/my/index.php`). Un test PHPUnit vérifie explicitement que la page Mes cours ne reçoit pas la présentation du tableau de bord ; Playwright vérifie également cette séparation. La correction est portée par le commit `ec542aba63209fe1c734b795a0e5a780336fa058`.
+
+
+## Compléments de robustesse P3 — 29 décembre 2026
+
+- La page `my/courses.php` partage le `pagetype=my-index` du tableau de bord. `learner_dashboard::applies()` est restreint aux URL `/my/` et `/my/index.php` ; un test PHPUnit et un contrôle Playwright empêchent l'injection du tableau de bord dans Mes cours.
+- Le module `theme_projectn/aria_repair` répare, uniquement sur `body.page-mycourses`, les défauts ARIA observés dans les gabarits natifs : rôle des onglets, sémantique de la liste de cartes, nom des barres de progression, rôle des images avec texte alternatif et correspondance entre nom accessible et libellé visible des filtres. Source AMD et build sont alignés.
+- `tests/ci/prepare-learner.php` active l'accueil natif du site et fixe la préférence d'accueil des comptes de test sur `HOMEPAGE_SITE`, afin que Moodle 5.3+ ne redirige pas artificiellement les audits vers `/my/` lorsque My home est désactivé.
+- La classe `page-mycourses` a été vérifiée dans les sources des quatre plateformes de référence : Moodle 4.5/5.3 et Iomad 4.5/5.2.

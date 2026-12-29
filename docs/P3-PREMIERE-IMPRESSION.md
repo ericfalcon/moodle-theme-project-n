@@ -59,6 +59,8 @@ Cette première couche de styles est une base de travail, pas une refonte termin
 - [x] Ajouter les assertions PHPUnit et Playwright sur les quatre destinations et leur état courant.
 - [x] Ajouter les assertions navigateur sur les panneaux et la présentation du tableau de bord.
 - [ ] Revue visuelle des rendus sur les quatre plateformes et aux quatre largeurs de référence.
+- [x] Restreindre l'injection du tableau de bord aux URL `/my/` et `/my/index.php`, malgré le `pagetype=my-index` partagé par Mes cours.
+- [x] Ajouter les réparations ARIA ciblées de la page Mes cours et aligner la source AMD avec son build.
 
 La navigation principale expose maintenant quatre destinations distinctes : Accueil, Tableau de bord, Mes cours et Calendrier. Le profil reste accessible par le menu utilisateur natif de Moodle. Le tableau de bord n'est plus présenté comme une variante de l'accueil : chaque destination possède son propre état courant et son propre lien.
 

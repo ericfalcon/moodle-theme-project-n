@@ -191,9 +191,65 @@ const contextChanges = (list, page) => {
 /**
  * The repairs of what Moodle draws after the page: now, and each time something is added to the page.
  */
+
+/**
+ * Repairs known ARIA defects in Moodle's native My courses overview.
+ *
+ * The page remains core-rendered; these narrowly scoped changes repair its
+ * tab list, card list, progress names, decorative-image role and filter names.
+ */
+const repairMyCourses = () => {
+    if (!document.body.classList.contains('page-mycourses')) {
+        return;
+    }
+
+    document.querySelectorAll('.nav-tabs[role="tablist"] > li.nav-item').forEach((item) => {
+        if (item.querySelector('[role="tab"]')) {
+            item.setAttribute('role', 'presentation');
+        }
+    });
+
+    document.querySelectorAll('[data-region="card-deck"][role="list"]').forEach((deck) => {
+        [...deck.children].forEach((wrapper) => {
+            const card = wrapper.querySelector('.dashboard-card[role="listitem"]');
+            if (card) {
+                wrapper.setAttribute('role', 'listitem');
+                card.removeAttribute('role');
+            }
+        });
+    });
+
+    document.querySelectorAll('.dashboard-card .progress-bar[role="progressbar"]').forEach((bar) => {
+        const title = bar.closest('.dashboard-card')?.querySelector('.coursename a, .coursename');
+        if (!title) {
+            return;
+        }
+        if (!title.id) {
+            const nextId = document.querySelectorAll('[id^="projectn-course-progress-label-"]').length + 1;
+            title.id = 'projectn-course-progress-label-' + nextId;
+        }
+        bar.setAttribute('aria-labelledby', title.id);
+    });
+
+    document.querySelectorAll('img[role="presentation"][alt]:not([alt=""])').forEach((image) => {
+        image.removeAttribute('role');
+    });
+
+    ['#groupingdropdown', '#sortingdropdown', '#displaydropdown'].forEach((selector) => {
+        document.querySelectorAll(selector).forEach((control) => {
+            const visibleText = (control.innerText || control.textContent || '').replace(/\s+/g, ' ').trim();
+            const accessibleName = control.getAttribute('aria-label') || '';
+            if (visibleText && accessibleName &&
+                    !accessibleName.toLocaleLowerCase().includes(visibleText.toLocaleLowerCase())) {
+                control.setAttribute('aria-label', (visibleText + ' ' + accessibleName).trim());
+            }
+        });
+    });
+};
 const later = (texts) => {
     const run = () => {
         repairUserMenuName();
+        repairMyCourses();
         contextChanges(texts.updates, texts.changes);
         emptySelections();
         resizeHandles();
@@ -222,5 +278,6 @@ export const init = (names = {}, menus = {site: '', page: ''}, texts = {}) => {
         repair(document, names);
         nameMenus(menus);
         repairUserMenuName();
+        repairMyCourses();
     });
 };
