@@ -435,3 +435,8 @@ La référence Épure `tests/behat/preaudit.feature` prépare les activités ave
 La correction supprime notamment les longues listes de paramètres copiées dans le script, dont certaines différences de nommage entre formulaires et stockage peuvent provoquer des écritures invalides. La cause SQL exacte de l'échec initial n'est pas établie par le log disponible ; la correction vise le défaut de méthode identifié par comparaison avec Épure, sans prétendre avoir isolé un champ fautif unique.
 
 **Validation attendue :** relancer la préparation des fixtures sur Moodle 4.5/5.3 et Iomad 4.5/5.2, puis vérifier les trois URL natives, les titres attendus, axe-core et les largeurs 320/390/768/1280. Les tests de dépôt de devoir, de discussion et de tentative de Test restent hors périmètre de cette tranche.
+
+
+### Correction de la fixture Forum (29 décembre 2026)
+
+La première CI utilisant les générateurs natifs a confirmé la préparation des activités sur les quatre plateformes et exécuté Playwright. Elle a révélé que le repérage idempotent d'une activité réutilisait le premier module du type demandé dans le cours. Moodle peut créer automatiquement un forum d'annonces ; l'identifiant transmis au navigateur désignait donc ce forum par défaut et non l'activité « Learner forum validation ». Le repérage est désormais effectué par le nom exact de l'instance, puis par son couple module/instance dans `course_modules`. Cette correction évite de confondre une activité native préexistante avec la fixture de validation.
