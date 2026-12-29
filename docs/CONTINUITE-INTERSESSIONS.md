@@ -373,3 +373,14 @@ Ces éléments ont été retirés. Les tests apprenant courants vérifient maint
 ### 29 décembre 2026 — correction de l'identification du Forum
 
 La CI du commit précédent a validé la création des activités avec les générateurs Moodle et les tests PHPUnit (15 tests, 66 assertions), puis a échoué dans Playwright sur la page Forum sur les quatre plateformes. L'analyse de la capture et de la fixture a montré que la recherche idempotente réutilisait le premier forum du cours — potentiellement le forum d'annonces créé par Moodle — au lieu du forum nommé « Learner forum validation ». La recherche réutilise maintenant uniquement une instance portant le nom exact attendu. Nouvelle CI requise ; ne pas considérer la PR comme validée avant son achèvement.
+
+
+## 29 décembre 2026 — diagnostic des échecs axe-core de la PR #15
+
+- **SHA diagnostiqué :** `f8b3f6080cd494ef23e8899c2aaf1afb5c85efb1`.
+- **Moodle 5.3 :** le log montre que `#jump-to-activity` est un `select.urlselect`. Le sélecteur repris d'Épure, `.urlselect select`, ne correspond pas à cette structure où la classe est portée par le contrôle lui-même. Project N prend désormais en charge les deux structures dans `amd/src/aria_repair.js` et `amd/build/aria_repair.min.js`. Playwright attend l'ajout de `aria-describedby` lorsqu'un sélecteur natif concerné est présent, puis vérifie la description attendue.
+- **Moodle/Iomad 4.5 et Iomad 5.2 :** les 12 occurrences de `region` proviennent des pages natives Devoir, Forum et Test (trois pages × quatre largeurs), avec les seuls nœuds `#region-main > h2` et `.activity-header`. L'exclusion ciblée existante de la ressource Page est étendue aux trois pages ; les occurrences demeurent visibles dans `platformCoreExclusions` et ne sont pas comptées comme des corrections du défaut.
+- **Portée du diagnostic :** Moodle 5.3 s'arrêtait avant axe-core sur cette vérification ARIA ; les défauts `region` y seront donc confirmés ou infirmés après correction.
+- **Dette amont :** le landmark absent du layout natif Boost doit faire l'objet d'un signalement Moodle Tracker, après vérification de son périmètre sur les layouts concernés. Aucun ticket n'est déclaré créé à ce stade.
+- **Fichiers corrigés :** `amd/src/aria_repair.js`, `amd/build/aria_repair.min.js`, `tests/ci/axe-audit.cjs`, `docs/P2-ESPACE-APPRENANT.md` et ce document.
+- **Validation :** nouvelle CI requise sur les quatre plateformes. Ne pas fusionner avant réussite des jobs requis et revue finale ; aucune autorisation de fusion n'a été donnée.
