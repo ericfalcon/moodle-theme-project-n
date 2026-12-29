@@ -213,15 +213,15 @@ async function main() {
             for (const width of [320, 390, 768, 1280]) {
                 await page.setViewportSize({ width: width, height: 844 });
                 await verifyNavigationAndUserMenu(page, width, target.name);
+                if (target.name === 'dashboard' && platform === 'Moodle' && version === '5.3') {
+                    await waitForMoodle53TimelineReady(page);
+                }
                 if (['site-home', 'dashboard', 'my-courses'].includes(target.name) &&
                         [390, 1280].includes(width)) {
                     await captureFirstImpressionReview(page, target.name, width);
                     if (platform === 'Moodle' && version === '5.3') {
                         await captureFirstImpressionReview(page, target.name, width, 'dark');
                     }
-                }
-                if (target.name === 'dashboard' && platform === 'Moodle' && version === '5.3') {
-                    await waitForMoodle53TimelineReady(page);
                 }
                 await auditPage(page, target.name, width, results, blockingViolations, platformCoreExclusions);
             }
