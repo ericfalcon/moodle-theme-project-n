@@ -199,7 +199,7 @@ const contextChanges = (list, page) => {
 const statusMessages = () => {
     const watched = new WeakSet();
     const announce = (text) => {
-        const message = (text || '').replace(/\\s+/g, ' ').trim();
+        const message = (text || '').replace(/\s+/g, ' ').trim();
         const landmark = document.querySelector('main, [role="main"]');
         if (!message || !landmark) {
             return;
@@ -392,7 +392,6 @@ export const init = (names = {}, menus = {site: '', page: ''}, texts = {}) => {
         repairUserMenuName();
         repairTabLists();
         repairTimelineButtonNames();
-        repairOverviewDropdownNames();
         repairMyCourses(texts.progress);
     });
 };

@@ -137,3 +137,12 @@ Le module ARIA surveille désormais les régions `.block_myoverview [data-region
 Cette région est distincte du conteneur global de notifications Boost (`.toast-wrapper`) : elle ne remplace pas et ne duplique pas les annonces de notifications. Le thème ne crée aucun message visible, ne modifie pas les filtres et ne reconstruit pas l'état vide Moodle. La région live est placée dans le landmark principal pour éviter du contenu caché hors landmark.
 
 Le test Playwright reproduit la transition DOM produite par le bloc natif lorsqu'un filtre ne retourne aucun cours, vérifie l'annonce, puis restaure le contenu initial. Il vérifie le contrat d'annonce, pas le fonctionnement interne des filtres Moodle ; ceux-ci restent pilotés par le bloc natif et doivent aussi être contrôlés manuellement sur les plateformes cibles.
+
+
+## Revue de la PR — corrections de robustesse
+
+- Le chemin de la page Mes cours est reconnu par suffixe `/my/courses.php`, afin de fonctionner aussi lorsque Moodle est installé dans un sous-répertoire.
+- La normalisation du texte annoncé dans `statusMessages()` utilise bien l'expression régulière JavaScript `/\\s+/g` (espaces et retours à la ligne).
+- La réparation des noms des trois filtres de `block_myoverview` n'est plus appelée une seconde fois lors de l'événement `load` : l'initialisation et l'observateur DOM assurent déjà cette responsabilité.
+- Le script d'audit axe-core n'exclut pas la règle `label-content-name-mismatch` : elle n'apparaît ni dans une liste d'exclusion ni dans une configuration de règles désactivées. Les contrôles de nommage des filtres restent donc audités.
+- La présence des cours apprenant sur une installation neuve doit être validée sur un compte avec inscription et sans bloc `block_myoverview` sur le tableau de bord. La suppression des données et du template apprenant reste conditionnée à ce test : ils ne seront pas supprimés avant d'avoir établi qu'aucun scénario natif ne dépend d'une vue de repli.

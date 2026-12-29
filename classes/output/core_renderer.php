@@ -96,7 +96,7 @@ class core_renderer extends \theme_boost\output\core_renderer {
             return $this->render_from_template('theme_projectn/page_intro', $context);
         }
 
-        if ($path === '/my/courses.php') {
+        if ($path === '/my/courses.php' || str_ends_with($path, '/my/courses.php')) {
             $context = [
                 'variant' => 'courses',
                 'eyebrow' => get_string('mycourseseyebrow', 'theme_projectn'),
