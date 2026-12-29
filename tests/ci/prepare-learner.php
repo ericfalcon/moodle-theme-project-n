@@ -271,19 +271,22 @@ foreach ($restrictedsections as $sectionnum => $definition) {
 rebuild_course_cache($course->id, true);
 
 // Add native assessment and collaboration modules to the standard course.
-// Follow Épure's Behat fixtures: provide only identifying fields and let each
-// Moodle module form supply its own defaults, avoiding version-sensitive settings.
+// Reuse Moodle's test data generators, as Épure does through native Behat fixtures:
+// module-specific generators provide required defaults for each supported version.
+require_once($CFG->dirroot . '/lib/testing/generator/lib.php');
+$datagenerator = new testing_data_generator();
 $moduleFixtures = [
-    'assign' => ['name' => 'Learner assignment validation', 'settings' => []],
-    'forum' => ['name' => 'Learner forum validation', 'settings' => []],
-    'quiz' => ['name' => 'Learner quiz validation', 'settings' => []],
+    'assign' => 'Learner assignment validation',
+    'forum' => 'Learner forum validation',
+    'quiz' => 'Learner quiz validation',
 ];
 $moduleCmIds = [];
-foreach ($moduleFixtures as $modname => $fixture) {
+foreach ($moduleFixtures as $modname => $name) {
     $moduleid = $DB->get_field('modules', 'id', ['name' => $modname]);
     if (!$moduleid) {
         throw new moodle_exception('moduledisabled', 'error', '', $modname);
     }
+
     $existing = $DB->get_record_sql(
         'SELECT cm.id
            FROM {course_modules} cm
@@ -291,36 +294,20 @@ foreach ($moduleFixtures as $modname => $fixture) {
           WHERE cm.course = :courseid AND m.name = :modname',
         ['courseid' => $course->id, 'modname' => $modname]
     );
-    if (!$existing) {
-        $moduleinfo = (object)array_merge([
-            'modulename' => $modname,
-            'module' => $moduleid,
-            'course' => $course->id,
-            'section' => 1,
-            'name' => $fixture['name'],
-            'intro' => '<p>Native learner-facing validation content.</p>',
-            'introformat' => FORMAT_HTML,
-            'visible' => 1,
-            'visibleoncoursepage' => 1,
-            'groupmode' => 0,
-            'groupingid' => 0,
-            'completion' => 0,
-            'completionexpected' => 0,
-            'availability' => null,
-            'showdescription' => 1,
-            'cmidnumber' => '',
-        ], $fixture['settings']);
-        add_moduleinfo($moduleinfo, $course);
+
+    if ($existing) {
+        $moduleCmIds[$modname] = (int)$existing->id;
+        continue;
     }
-    $cm = $DB->get_record_sql(
-        'SELECT cm.id
-           FROM {course_modules} cm
-           JOIN {modules} m ON m.id = cm.module
-          WHERE cm.course = :courseid AND m.name = :modname',
-        ['courseid' => $course->id, 'modname' => $modname],
-        MUST_EXIST
-    );
-    $moduleCmIds[$modname] = (int)$cm->id;
+
+    $activity = $datagenerator->create_module($modname, [
+        'course' => $course->id,
+        'section' => 1,
+        'name' => $name,
+        'intro' => '<p>Native learner-facing validation content.</p>',
+        'introformat' => FORMAT_HTML,
+    ]);
+    $moduleCmIds[$modname] = (int)$activity->cmid;
 }
 rebuild_course_cache($course->id, true);
 
