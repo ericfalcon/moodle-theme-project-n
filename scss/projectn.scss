@@ -684,14 +684,14 @@ summary:focus-visible,
 /* Shared page rhythm and heading hierarchy. */
 body.pagelayout-frontpage #region-main,
 body.pagetype-my-index #region-main,
-body.pagetype-my-courses #region-main {
+body.page-mycourses #region-main {
     min-width: 0;
 }
 
 body.pagelayout-frontpage #region-main > h2,
 body.pagetype-my-index #region-main > h2,
-body.pagetype-my-courses #region-main > h2,
-body.pagetype-my-courses #region-main > .page-header-headings h1 {
+body.page-mycourses #region-main > h2,
+body.page-mycourses #region-main > .page-header-headings h1 {
     margin-bottom: 1.25rem;
     color: var(--projectn-color-text);
     font-size: clamp(1.5rem, 2.5vw, 2rem);
@@ -770,13 +770,13 @@ body.pagelayout-frontpage .course_category_tree .categoryname {
 }
 
 /* My courses: preserve Moodle's filters and sorting, clarify the catalogue. */
-body.pagetype-my-courses #region-main #coursesearch,
-body.path-my.pagetype-my-courses #region-main .course-search,
-body.pagetype-my-courses #region-main [data-region="courses-view"] {
+body.page-mycourses #region-main #coursesearch,
+body.page-mycourses #region-main .course-search,
+body.page-mycourses #region-main [data-region="courses-view"] {
     min-width: 0;
 }
 
-body.pagetype-my-courses #region-main #coursesearch {
+body.page-mycourses #region-main #coursesearch {
     margin-block: 0 1.25rem;
     padding: 1rem;
     background: var(--projectn-color-surface);
@@ -784,9 +784,9 @@ body.pagetype-my-courses #region-main #coursesearch {
     border-radius: var(--projectn-radius-md);
 }
 
-body.pagetype-my-courses #region-main .coursebox,
-body.pagetype-my-courses #region-main .dashboard-card,
-body.pagetype-my-courses #region-main [data-region="course-content"] .course-listitem {
+body.page-mycourses #region-main .coursebox,
+body.page-mycourses #region-main .dashboard-card,
+body.page-mycourses #region-main [data-region="course-content"] .course-listitem {
     min-width: 0;
     margin-block: 0 0.875rem;
     color: var(--projectn-color-text);
@@ -796,35 +796,35 @@ body.pagetype-my-courses #region-main [data-region="course-content"] .course-lis
     box-shadow: var(--projectn-shadow-card);
 }
 
-body.pagetype-my-courses #region-main .coursebox {
+body.page-mycourses #region-main .coursebox {
     padding: 1.125rem;
 }
 
-body.pagetype-my-courses #region-main .coursebox .coursename,
-body.pagetype-my-courses #region-main .dashboard-card .coursename,
-body.pagetype-my-courses #region-main .course-listitem .coursename {
+body.page-mycourses #region-main .coursebox .coursename,
+body.page-mycourses #region-main .dashboard-card .coursename,
+body.page-mycourses #region-main .course-listitem .coursename {
     font-size: 1.125rem;
     font-weight: 700;
     line-height: 1.35;
     overflow-wrap: anywhere;
 }
 
-body.pagetype-my-courses #region-main .coursebox .coursename a,
-body.pagetype-my-courses #region-main .dashboard-card .coursename a,
-body.pagetype-my-courses #region-main .course-listitem .coursename a {
+body.page-mycourses #region-main .coursebox .coursename a,
+body.page-mycourses #region-main .dashboard-card .coursename a,
+body.page-mycourses #region-main .course-listitem .coursename a {
     color: var(--projectn-color-text);
     text-underline-offset: 0.2em;
 }
 
-body.pagetype-my-courses #region-main .coursebox .coursename a:hover,
-body.pagetype-my-courses #region-main .dashboard-card .coursename a:hover,
-body.pagetype-my-courses #region-main .course-listitem .coursename a:hover {
+body.page-mycourses #region-main .coursebox .coursename a:hover,
+body.page-mycourses #region-main .dashboard-card .coursename a:hover,
+body.page-mycourses #region-main .course-listitem .coursename a:hover {
     color: var(--projectn-color-link);
 }
 
-body.pagetype-my-courses #region-main .coursebox .content,
-body.pagetype-my-courses #region-main .dashboard-card .content,
-body.pagetype-my-courses #region-main .course-listitem .course-summary {
+body.page-mycourses #region-main .coursebox .content,
+body.page-mycourses #region-main .dashboard-card .content,
+body.page-mycourses #region-main .course-listitem .course-summary {
     min-width: 0;
     overflow-wrap: anywhere;
 }
@@ -928,7 +928,7 @@ body.pagetype-my-courses #region-main .course-listitem .course-summary {
 
     body.pagelayout-frontpage #frontpage-course-list .coursebox,
     body.pagelayout-frontpage .course_category_tree .coursebox,
-    body.pagetype-my-courses #region-main .coursebox {
+    body.page-mycourses #region-main .coursebox {
         padding: 0.875rem;
     }
 }
