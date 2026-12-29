@@ -189,16 +189,6 @@ const contextChanges = (list, page) => {
 };
 
 /**
- * The repairs of what Moodle draws after the page: now, and each time something is added to the page.
- */
-
-/**
- * Repairs known ARIA defects in Moodle's native My courses overview.
- *
- * The page remains core-rendered; these narrowly scoped changes repair its
- * tab list, card list, progress names, decorative-image role and filter names.
- */
-/**
  * Gives native Bootstrap tab lists their required presentation wrappers.
  * This also covers Iomad company-administration tabs on the dashboard.
  */
