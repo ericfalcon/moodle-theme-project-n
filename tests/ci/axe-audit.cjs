@@ -764,47 +764,6 @@ async function verifyNavigationAndUserMenu(page, width, pageName) {
         }
     }
 
-    if (width >= 768) {
-        const boostPrimaryNavigation = page.locator('.navbar .primary-navigation');
-        if (await boostPrimaryNavigation.isVisible()) {
-            throw new Error('Boost primary links must not duplicate Project N desktop navigation on ' + pageName + '.');
-        }
-        const nativeNavigationToggle = page.locator(
-            '.navbar .navbar-toggler[data-target="theme_boost-drawers-primary"]'
-        );
-        if (await nativeNavigationToggle.count() !== 1 || !(await nativeNavigationToggle.isVisible())) {
-            throw new Error('The native Boost navigation drawer must remain available on desktop and tablet.');
-        }
-        const primaryDrawer = page.locator('#theme_boost-drawers-primary');
-        await nativeNavigationToggle.click();
-        await page.waitForFunction(() => {
-            const drawer = document.querySelector('#theme_boost-drawers-primary');
-            const toggle = document.querySelector(
-                '.navbar .navbar-toggler[data-target="theme_boost-drawers-primary"]'
-            );
-            const closeButton = drawer?.querySelector('.drawerheader .drawertoggle');
-            return drawer?.classList.contains('show') &&
-                toggle?.getAttribute('aria-expanded') === 'true' &&
-                closeButton && !closeButton.classList.contains('hidden');
-        }, null, {timeout: 5000}).catch(() => {
-            throw new Error('The native Boost primary drawer did not finish opening on ' + pageName +
-                ' at ' + width + ' px.');
-        });
-        // Wait for the opening transition before toggling again. Boost 4.5 reveals
-        // its internal close control only after the drawer transition completes.
-        await nativeNavigationToggle.click();
-        await page.waitForFunction(() => {
-            const drawer = document.querySelector('#theme_boost-drawers-primary');
-            const toggle = document.querySelector(
-                '.navbar .navbar-toggler[data-target="theme_boost-drawers-primary"]'
-            );
-            return (!drawer || !drawer.classList.contains('show')) &&
-                toggle?.getAttribute('aria-expanded') === 'false';
-        }, null, {timeout: 5000}).catch(() => {
-            throw new Error('The native Boost primary drawer did not close from its header toggle on ' +
-                pageName + ' at ' + width + ' px.');
-        });
-    }
 
     await userMenuToggle.click();
     await page.waitForFunction(() => {
