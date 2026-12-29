@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - test/behat-foundation
   pull_request:
     branches:
       - main
@@ -21,7 +22,7 @@ concurrency:
 jobs:
   reference-platforms:
     name: Reference ${{ matrix.platform }} ${{ matrix.version }}
-    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     strategy:
       fail-fast: false
       matrix:
