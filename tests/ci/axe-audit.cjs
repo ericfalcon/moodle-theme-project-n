@@ -17,7 +17,9 @@ fs.mkdirSync(outputDirectory, { recursive: true });
 
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 const pagesToAudit = [
+    { name: 'site-home', path: '/index.php?redirect=0' },
     { name: 'dashboard', path: '/my/' },
+    { name: 'my-courses', path: '/my/courses.php' },
     { name: 'course-index', path: '/course/index.php' },
 ];
 
@@ -104,7 +106,9 @@ async function main() {
             }
 
             const learnerPages = [
+                { name: 'learner-site-home', path: '/index.php?redirect=0' },
                 { name: 'learner-dashboard', path: '/my/' },
+                { name: 'learner-my-courses', path: '/my/courses.php' },
                 { name: 'learner-course-index', path: '/course/index.php' },
                 { name: 'learner-course-view', path: '/course/view.php?id=' + encodeURIComponent(process.env.LEARNER_COURSE_ID) },
                 { name: 'learner-weekly-course-view', path: '/course/view.php?id=' + encodeURIComponent(process.env.LEARNER_WEEKLY_COURSE_ID) },
