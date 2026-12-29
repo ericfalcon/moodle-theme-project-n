@@ -770,12 +770,8 @@ async function verifyNavigationAndUserMenu(page, width, pageName) {
             const drawer = document.querySelector('#theme_boost-drawers-primary');
             return drawer?.classList.contains('show');
         }, null, {timeout: 5000});
-        const closePrimaryDrawer = primaryDrawer.locator('[data-action="closedrawer"]').first();
-        if (await closePrimaryDrawer.count() !== 1 || !(await closePrimaryDrawer.isVisible())) {
-            throw new Error('The native Boost navigation drawer has no visible close control.');
-        }
-        // Toggle from the header control itself. The drawer's internal close button can
-        // overlap Moodle's floating side-panel toggle in the page content at some widths.
+        // Toggle from the header control itself. Boost's internal close control differs
+        // between Moodle generations, while the native header toggle is shared.
         await nativeNavigationToggle.click();
         await page.waitForFunction(() => {
             const drawer = document.querySelector('#theme_boost-drawers-primary');

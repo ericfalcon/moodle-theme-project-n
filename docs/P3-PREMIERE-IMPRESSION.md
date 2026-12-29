@@ -161,3 +161,6 @@ Le chargement des blocs utilise la valeur par défaut de block_manager : les blo
 
 
 Le panneau apprenant de repli n'est rendu que si des inscriptions apprenant existent. Un compte administrateur ou formateur sans inscription apprenant ne reçoit donc pas d'état vide « Mes cours suivis » artificiel ; les cours enseignés restent présentés dans le panneau de gestion dédié.
+
+
+Le contrôle d'ouverture/fermeture du tiroir natif est testé via le bouton de navigation du header, commun aux versions Boost 4.5 et 5.x ; les contrôles de fermeture internes du tiroir varient selon les templates natifs.
