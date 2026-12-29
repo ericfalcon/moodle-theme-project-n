@@ -152,7 +152,7 @@ Le test Playwright utilise un fixture hors écran isolé qui reproduit la transi
 
 - Le renderer charge les blocs du tableau de bord avec les règles de visibilité natives de block_manager et vérifie la présence de block_myoverview. Si le bloc est présent, la liste apprenant reste entièrement native et Project N évite la duplication. S'il est absent et que des inscriptions apprenant existent, le panneau apprenant Project N sert de solution de repli. Aucun état vide apprenant artificiel n'est affiché aux comptes administrateurs ou formateurs sans inscription apprenant.
 - Les cartes apprenant et formateur utilisent le titre du cours comme seul lien d'accès ; aucun second lien ne répète la même destination.
-- À partir de 768 CSS px, les liens primaires Boost sont masqués pour éviter la double navigation. Le menu natif complet reste disponible dans le tiroir Boost, dont le bouton d'ouverture est rendu visible sur tablette et desktop. La navigation Project N expose les quatre destinations principales.
+- À partir de 768 CSS px, la navigation primaire Boost reste visible. Elle peut contenir des liens d'administration et des entrées personnalisées propres au site, qui ne sont pas nécessairement représentés dans la navigation de tâches Project N. La navigation Project N expose ses quatre destinations principales sans masquer les entrées natives.
 - Playwright vérifie la présence du panneau apprenant en fonction du bloc natif réellement rendu et ouvre/ferme le tiroir natif à 768 et 1280 CSS px.
 - Le test de l'annonce de l'état vide utilise désormais un fixture hors écran isolé ; il ne remplace plus le DOM du bloc natif ni ne détruit ses gestionnaires d'événements.
 
@@ -164,3 +164,10 @@ Le panneau apprenant de repli n'est rendu que si des inscriptions apprenant exis
 
 
 Le contrôle d'ouverture/fermeture du tiroir natif est testé via le bouton de navigation du header, commun aux versions Boost 4.5 et 5.x ; les contrôles de fermeture internes du tiroir varient selon les templates natifs.
+
+
+### Ajustement après revue — 29 décembre 2026
+
+La navigation primaire native Boost n'est pas masquée sur tablette ou desktop : « Administration du site » et les liens personnalisés par les clients doivent rester directement visibles. La navigation Project N complète les parcours usuels sans se substituer au menu natif. Le tiroir Boost conserve son comportement standard, sans CSS qui transforme le menu principal en tiroir obligatoire.
+
+Le panneau apprenant de repli est rendu uniquement lorsqu'il existe des inscriptions apprenant et que le bloc natif `block_myoverview` est absent. Sans cours apprenant, aucun panneau Project N ni état vide de repli n'est affiché ; l'état vide éventuel du bloc natif reste sous la responsabilité de Moodle.
