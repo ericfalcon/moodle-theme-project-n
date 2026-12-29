@@ -491,3 +491,6 @@ La revue de code a aussi mis en évidence que Moodle 5.3 utilise `pagetype=my-in
 - **Navigation desktop :** les liens primaires Boost sont masqués à partir de 768 CSS px pour éviter la répétition ; le menu natif complet reste accessible dans son tiroir, dont le bouton d'ouverture est exposé sur tablette et desktop.
 - **Tests :** Playwright adapte l'assertion de présence des cartes à la configuration native réelle, vérifie le tiroir Boost et utilise un fixture hors écran pour tester l'annonce live sans modifier le bloc natif.
 - **Validation :** CI requise sur la nouvelle tête ; aucune fusion sans autorisation explicite.
+
+
+Le fallback apprenant est conditionné à la présence d'inscriptions apprenant ; un compte administrateur ou formateur sans inscription apprenant ne reçoit pas de panneau vide artificiel.

@@ -387,3 +387,6 @@ La revue des captures de la PR #17 a révélé une liste de cours apprenant dupl
 ## P3 — Navigation principale desktop — 29 décembre 2026
 
 Les captures desktop montraient les mêmes destinations dans la navigation primaire Boost et dans la barre Project N. À partir de 768 CSS px, Project N devient l'unique navigation primaire visible. Les liens Boost restent accessibles dans le tiroir natif ; le bouton d'ouverture de ce tiroir est exposé sur tablette et desktop. Les menus secondaires, actions de page et contrôles utilisateur natifs ne sont pas supprimés. Playwright vérifie l'ouverture et la fermeture du tiroir sur les plateformes cibles.
+
+
+Le panneau de repli n'est rendu que si des inscriptions apprenant existent. Les comptes administrateurs ou formateurs sans inscription apprenant ne reçoivent pas de panneau vide « Mes cours suivis ».

@@ -136,7 +136,7 @@ Le module ARIA surveille désormais les régions `.block_myoverview [data-region
 
 Cette région est distincte du conteneur global de notifications Boost (`.toast-wrapper`) : elle ne remplace pas et ne duplique pas les annonces de notifications. Le thème ne crée aucun message visible, ne modifie pas les filtres et ne reconstruit pas l'état vide Moodle. La région live est placée dans le landmark principal pour éviter du contenu caché hors landmark.
 
-Le test Playwright reproduit la transition DOM produite par le bloc natif lorsqu'un filtre ne retourne aucun cours, vérifie l'annonce, puis restaure le contenu initial. Il vérifie le contrat d'annonce, pas le fonctionnement interne des filtres Moodle ; ceux-ci restent pilotés par le bloc natif et doivent aussi être contrôlés manuellement sur les plateformes cibles.
+Le test Playwright utilise un fixture hors écran isolé qui reproduit la transition DOM produite par le bloc natif lorsqu'un filtre ne retourne aucun cours ; il vérifie l'annonce sans modifier le bloc réel. Il vérifie le contrat d'annonce, pas le fonctionnement interne des filtres Moodle ; ceux-ci restent pilotés par le bloc natif et doivent aussi être contrôlés manuellement sur les plateformes cibles.
 
 
 ## Revue de la PR — corrections de robustesse
@@ -150,7 +150,7 @@ Le test Playwright reproduit la transition DOM produite par le bloc natif lorsqu
 
 ## 29 décembre 2026 — composition conditionnelle du tableau de bord et navigation desktop
 
-- Le renderer charge les blocs visibles du tableau de bord et vérifie la présence de block_myoverview avec l'API native block_manager. Si le bloc est présent, la liste apprenant reste entièrement native et Project N évite la duplication. S'il est absent, le panneau apprenant Project N sert de solution de repli, y compris pour l'état vide.
+- Le renderer charge les blocs du tableau de bord avec les règles de visibilité natives de block_manager et vérifie la présence de block_myoverview. Si le bloc est présent, la liste apprenant reste entièrement native et Project N évite la duplication. S'il est absent et que des inscriptions apprenant existent, le panneau apprenant Project N sert de solution de repli. Aucun état vide apprenant artificiel n'est affiché aux comptes administrateurs ou formateurs sans inscription apprenant.
 - Les cartes apprenant et formateur utilisent le titre du cours comme seul lien d'accès ; aucun second lien ne répète la même destination.
 - À partir de 768 CSS px, les liens primaires Boost sont masqués pour éviter la double navigation. Le menu natif complet reste disponible dans le tiroir Boost, dont le bouton d'ouverture est rendu visible sur tablette et desktop. La navigation Project N expose les quatre destinations principales.
 - Playwright vérifie la présence du panneau apprenant en fonction du bloc natif réellement rendu et ouvre/ferme le tiroir natif à 768 et 1280 CSS px.
