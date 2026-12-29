@@ -26,26 +26,25 @@ class core_renderer extends \theme_boost\output\core_renderer {
      * @return string
      */
     public function main_content() {
+        // Prepare the dashboard context before Boost starts rendering the main
+        // content. Native APIs used by the context may still register page
+        // requirements or body classes, which Moodle forbids after output starts.
+        $dashboardcontext = null;
+        if (isloggedin() && !isguestuser() && $this->page->url instanceof \\moodle_url) {
+            // Moodle may expose the dashboard path with or without a trailing slash
+            // depending on the request/rewriting layer and platform version.
+            $path = rtrim($this->page->url->get_path(), '/');
+            if (in_array($path, ['/my', '/my/index.php'], true)) {
+                $dashboardcontext = learner_dashboard::get_template_context();
+            }
+        }
+
         $content = parent::main_content();
-
-        if (!isloggedin() || isguestuser()) {
+        if ($dashboardcontext === null) {
             return $content;
         }
 
-        if (!($this->page->url instanceof \moodle_url)) {
-            return $content;
-        }
-
-        // Moodle may expose the dashboard path with or without a trailing slash
-        // depending on the request/rewriting layer and platform version.
-        $path = rtrim($this->page->url->get_path(), '/');
-        if (!in_array($path, ['/my', '/my/index.php'], true)) {
-            return $content;
-        }
-
-        $context = learner_dashboard::get_template_context();
-        $dashboard = $this->render_from_template('theme_projectn/learner_dashboard', $context);
-
+        $dashboard = $this->render_from_template('theme_projectn/learner_dashboard', $dashboardcontext);
         return $dashboard . $content;
     }
 }
