@@ -305,4 +305,43 @@ final class learner_dashboard_test extends \advanced_testcase {
             $context['learnercourses'][0]['nextactivityurl']
         );
     }
+
+    /**
+     * The dashboard counts only unread notifications addressed to the current user.
+     */
+    public function test_unread_notification_count_uses_recipient_and_read_state(): void {
+        $this->resetAfterTest();
+        $user = $this->getDataGenerator()->create_user();
+        $sender = $this->getDataGenerator()->create_user();
+        $otheruser = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+
+        global $DB;
+        $notification = (object)[
+            'useridfrom' => $sender->id,
+            'useridto' => $user->id,
+            'subject' => 'Unread notification fixture',
+            'fullmessage' => 'Notification used by the dashboard count test.',
+            'fullmessageformat' => FORMAT_PLAIN,
+            'timecreated' => time(),
+        ];
+        $DB->insert_record('notifications', $notification);
+
+        $readnotification = clone $notification;
+        $readnotification->timeread = time();
+        $DB->insert_record('notifications', $readnotification);
+
+        $othernotification = clone $notification;
+        $othernotification->useridto = $otheruser->id;
+        $DB->insert_record('notifications', $othernotification);
+
+        $context = learner_dashboard::get_template_context();
+
+        $this->assertSame(1, $context['unreadnotificationcount']);
+        $this->assertSame(
+            get_string('unreadnotificationscount', 'theme_projectn', 1),
+            $context['unreadnotificationscountlabel']
+        );
+    }
+
 }
