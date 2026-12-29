@@ -356,3 +356,10 @@ Cette première tranche n'est pas une refonte achevée : les sélecteurs doivent
 La branche `feature/p3-first-impression-pages` complète le premier lot visuel des trois pages prioritaires. La navigation globale sépare désormais Accueil, Tableau de bord et Mes cours ; le profil reste dans le menu utilisateur Moodle. Des panneaux d'orientation sont ajoutés à l'accueil et à Mes cours sans remplacer leurs contenus ou contrôles natifs. Les cartes du tableau de bord évitent les liens redondants vers un même cours. Les tests PHPUnit et Playwright vérifient les destinations, les états courants et la présence des présentations attendues.
 
 **Statut :** contrôles qualité PHP et matrice plateforme à confirmer sur la dernière tête après les réparations ARIA ciblées et la configuration du scénario d'accueil. Le rendu réel et la compatibilité restent à valider sur Moodle 4.5/5.3 et Iomad 4.5/5.2. Ce lot ne clôt pas la refonte ergonomique ni la validation manuelle.
+
+
+## Compléments P3 — cartes de cours et synchronisation des audits — 29 décembre 2026
+
+Les cartes des espaces apprenant et formateur affichent désormais une action explicite « Accéder au cours », avec un nom accessible contextualisé par le titre du cours. Les raccourcis de gestion formateur restent distincts et conditionnés par les capacités Moodle/Iomad.
+
+La dernière CI a réussi les contrôles de qualité PHP, ainsi que l'intégration Moodle 4.5 et Moodle 5.3. Les deux environnements Iomad ont échoué sur une assertion Playwright vérifiant les noms accessibles des barres de progression de Mes cours. Le journal situe l'échec juste après la connexion, avant l'audit axe-core : l'assertion vérifiait trop tôt le DOM, avant l'initialisation asynchrone du module AMD. Le test attend désormais explicitement la réparation ARIA, avec un délai maximal, sans assouplir le critère. Une nouvelle CI sera déclenchée après regroupement du lot suivant.

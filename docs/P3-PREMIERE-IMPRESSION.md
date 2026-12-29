@@ -55,12 +55,13 @@ Cette première couche de styles est une base de travail, pas une refonte termin
 - [x] Ajouter un panneau d'orientation sobre à l'accueil, avec des destinations distinctes selon l'état de connexion.
 - [x] Ajouter un repère et un retour explicite au tableau de bord sur Mes cours.
 - [x] Distinguer réellement Accueil et Tableau de bord dans la navigation globale.
-- [x] Retirer le lien redondant vers le même cours dans les cartes du tableau de bord ; le titre devient le lien principal.
+- [x] Ajouter une action explicite « Accéder au cours » dans chaque carte, avec un nom accessible contextualisé par le titre du cours.
 - [x] Ajouter les assertions PHPUnit et Playwright sur les quatre destinations et leur état courant.
 - [x] Ajouter les assertions navigateur sur les panneaux et la présentation du tableau de bord.
 - [x] Activer `enablemycourses` dans les installations CI vierges pour tester la vraie page native plutôt que sa redirection.
 - [x] Donner aux panneaux d'orientation un landmark nommé.
 - [x] Corriger les rôles des cartes, les séparateurs `br` et le nom accessible des indicateurs de progression.
+- [x] Attendre la fin du module AMD de réparation ARIA avant de vérifier les noms des indicateurs dans Playwright.
 - [x] Réparer les wrappers des onglets natifs Iomad sans exclure ces défauts des audits.
 - [x] Inclure le libellé visible dans le nom accessible des filtres Timeline natifs.
 - [ ] Revue visuelle des rendus sur les quatre plateformes et aux quatre largeurs de référence.
@@ -73,7 +74,7 @@ Les panneaux d'orientation n'ajoutent pas de titre de niveau 1 ou 2 : ils compl�
 
 ## Étapes suivantes
 
-1. Vérifier la CI complète sur la tête regroupant ces corrections, puis examiner les artefacts et captures des quatre environnements.
+1. Relancer la CI complète après le regroupement des corrections d'assertion et de présentation, puis examiner les artefacts et captures des quatre environnements.
 2. Examiner les artefacts et captures des quatre environnements, puis corriger les écarts DOM réels.
 3. Ajuster la composition visuelle à partir des captures desktop et mobile.
 4. Traiter les états vides, les cours masqués/terminés et les comptes multi-rôles sans modifier les règles métier.

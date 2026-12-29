@@ -428,3 +428,12 @@ La revue de code a aussi mis en évidence que Moodle 5.3 utilise `pagetype=my-in
 - La classe `page-mycourses` a été vérifiée dans les sources des quatre plateformes de référence : Moodle 4.5/5.3 et Iomad 4.5/5.2.
 
 - Le correctif des sélecteurs de changement de contexte couvre les deux formes DOM : `.singleselect select` et `select.singleselect`, ainsi que `.urlselect select` et `select.urlselect`. Sur Mes cours, les conteneurs de cartes vides perdent le rôle `list` ; ceux qui contiennent des éléments exposent un `listitem` sur chaque conteneur direct, sans imbrication de `listitem`.
+
+
+## Suite P3 — 29 décembre 2026
+
+- **CI observée sur le commit** `0b9cd20e02e9918b1d5aa46132003e74138c15d6` : qualité PHP réussie ; Moodle 4.5 et Moodle 5.3 réussis ; Iomad 4.5 et Iomad 5.2 en échec sur l'assertion Playwright des noms accessibles des barres de progression.
+- **Diagnostic :** l'échec se produit avant axe-core. Le test interrogeait les barres immédiatement après `DOMContentLoaded`, alors que la réparation ARIA est chargée par AMD et peut s'exécuter ensuite. Le contrôle a été rendu asynchrone et attend jusqu'à 10 secondes que les barres présentes aient un nom accessible ; si la réparation ne se produit pas, le test échoue toujours.
+- **Tableau de bord :** ajout d'un lien d'action explicite « Accéder au cours » sur chaque carte apprenant et formateur. Son nom accessible inclut le titre du cours ; les raccourcis formateur (participants, notes, paramètres) restent des actions séparées.
+- **Commits ajoutés après la CI :** `f6cbc8efbaff40dff059803edaa058bff3f9556b` (attente de la réparation ARIA) et `6de89d7b1b5bfc44351e90f4e5e4d359e59c299f` (actions d'accès aux cours).
+- **État :** corrections regroupées sur `feature/p3-first-impression-pages`, PR #17 toujours en brouillon. Ne pas déclencher une nouvelle CI avant d'avoir terminé le lot de code et sa revue préalable ; ne pas fusionner sans autorisation.
