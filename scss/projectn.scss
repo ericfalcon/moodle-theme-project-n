@@ -642,6 +642,16 @@ summary:focus-visible,
 }
 
 @media (min-width: 768px) {
+    /* Project N is the visible primary task navigation. Keep the complete native
+       Boost menu in its drawer instead of showing the same destinations twice. */
+    body:has(.projectn-global-navigation) .navbar .primary-navigation {
+        display: none !important;
+    }
+
+    body:has(.projectn-global-navigation) .navbar .navbar-toggler[data-target="theme_boost-drawers-primary"] {
+        display: block !important;
+    }
+
     .projectn-global-navigation {
         position: relative;
         inset: auto;

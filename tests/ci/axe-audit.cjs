@@ -47,29 +47,44 @@ async function assertExpectedPageClass(page, pageName) {
     }
 }
 
-async function verifyNativeCourseOverviewEmptyAnnouncement(page) {
-    const view = page.locator('.block_myoverview [data-region="courses-view"]').first();
-    // Some dashboard preferences remove the native block. Its presence is user-controlled.
-    if (await view.count() === 0) {
-        return;
-    }
-    const original = await view.innerHTML();
+async function verifyCourseOverviewEmptyAnnouncement(page) {
+    const fixtureId = 'projectn-course-overview-status-fixture';
+    // Use an isolated, off-screen fixture: never replace the live block's DOM,
+    // which would detach Moodle's event handlers and desynchronise its component.
+    await page.evaluate(async id => {
+        const landmark = document.querySelector('main, [role="main"]');
+        if (!landmark) {
+            throw new Error('The main landmark required for the course-status live region is missing.');
+        }
+        const fixture = document.createElement('div');
+        fixture.id = id;
+        fixture.className = 'block_myoverview';
+        fixture.style.cssText = 'position:fixed;left:-10000px;top:0;width:1px;height:1px;overflow:hidden;';
+        fixture.innerHTML = '<div data-region="courses-view"><div class="course-card">Course placeholder</div></div>';
+        landmark.append(fixture);
+
+        // Let the document observer discover the fixture and attach the view observer.
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const view = fixture.querySelector('[data-region="courses-view"]');
+        view.innerHTML = '<div class="text-center" data-region="empty-message">No courses\\n match the selected filters.</div>';
+    }, fixtureId);
+
     try {
-        // Reproduce the DOM transition emitted by the native block after a filter
-        // yields no courses; the visible empty state remains owned by Moodle.
-        await view.evaluate(element => {
-            element.innerHTML = '<div class="text-center">No courses match the selected filters.</div>';
-        });
         await page.waitForFunction(() => {
             const region = document.getElementById('projectn-course-filter-status');
             return region?.getAttribute('role') === 'status' &&
                 region.getAttribute('aria-live') === 'polite' &&
-                region.textContent.includes('No courses match the selected filters.');
+                region.getAttribute('aria-atomic') === 'true' &&
+                region.textContent.trim() === 'No courses match the selected filters.';
         }, null, {timeout: 5000});
     } finally {
-        await view.evaluate((element, html) => {
-            element.innerHTML = html;
-        }, original);
+        await page.evaluate(id => {
+            document.getElementById(id)?.remove();
+            const region = document.getElementById('projectn-course-filter-status');
+            if (region) {
+                region.textContent = '';
+            }
+        }, fixtureId);
     }
 }
 
@@ -111,7 +126,6 @@ async function assertFirstImpressionPage(page, pageName) {
         }
     }
     if (pageName === 'dashboard' || pageName === 'learner-dashboard') {
-        await verifyNativeCourseOverviewEmptyAnnouncement(page);
         const projectnDashboard = page.locator('.projectn-course-dashboard');
         if (await projectnDashboard.count() < 1) {
             // An account without learner or teaching courses must not receive a
@@ -125,9 +139,15 @@ async function assertFirstImpressionPage(page, pageName) {
                 );
             }
         }
-        if (pageName === 'learner-dashboard' &&
-                await page.locator('.projectn-course-dashboard--learner').count() !== 0) {
-            throw new Error('Learner courses must use the native course overview instead of a duplicate Project N list.');
+        if (pageName === 'learner-dashboard') {
+            const hasNativeOverview = await page.locator('.block_myoverview').count() > 0;
+            const learnerPanel = page.locator('.projectn-course-dashboard--learner');
+            if (hasNativeOverview && await learnerPanel.count() !== 0) {
+                throw new Error('Project N must not duplicate learner courses when the native overview is present.');
+            }
+            if (!hasNativeOverview && await learnerPanel.count() !== 1) {
+                throw new Error('Project N must provide the learner course fallback when the native overview is absent.');
+            }
         }
         const cards = page.locator('.projectn-course-card');
         for (const card of await cards.all()) {
@@ -408,6 +428,9 @@ async function main() {
                         await waitForMoodle53TimelineReady(learnerPage);
                     }
                     await verifyNavigationAndUserMenu(learnerPage, width, target.name);
+                    if (target.name === 'learner-dashboard' && width === 320) {
+                        await verifyCourseOverviewEmptyAnnouncement(learnerPage);
+                    }
                     if (['learner-site-home', 'learner-dashboard', 'learner-my-courses'].includes(target.name) &&
                             [390, 1280].includes(width)) {
                         await captureFirstImpressionReview(learnerPage, target.name, width);
@@ -724,6 +747,34 @@ async function verifyNavigationAndUserMenu(page, width, pageName) {
                 return !drawer || !drawer.classList.contains('show');
             });
         }
+    }
+
+    if (width >= 768) {
+        const boostPrimaryNavigation = page.locator('.navbar .primary-navigation');
+        if (await boostPrimaryNavigation.isVisible()) {
+            throw new Error('Boost primary links must not duplicate Project N desktop navigation on ' + pageName + '.');
+        }
+        const nativeNavigationToggle = page.locator(
+            '.navbar .navbar-toggler[data-target="theme_boost-drawers-primary"]'
+        );
+        if (await nativeNavigationToggle.count() !== 1 || !(await nativeNavigationToggle.isVisible())) {
+            throw new Error('The native Boost navigation drawer must remain available on desktop and tablet.');
+        }
+        const primaryDrawer = page.locator('#theme_boost-drawers-primary');
+        await nativeNavigationToggle.click();
+        await page.waitForFunction(() => {
+            const drawer = document.querySelector('#theme_boost-drawers-primary');
+            return drawer?.classList.contains('show');
+        }, null, {timeout: 5000});
+        const closePrimaryDrawer = primaryDrawer.locator('[data-action="closedrawer"]').first();
+        if (await closePrimaryDrawer.count() !== 1) {
+            throw new Error('The native Boost navigation drawer has no accessible close control.');
+        }
+        await closePrimaryDrawer.click();
+        await page.waitForFunction(() => {
+            const drawer = document.querySelector('#theme_boost-drawers-primary');
+            return !drawer || !drawer.classList.contains('show');
+        }, null, {timeout: 5000});
     }
 
     await userMenuToggle.click();

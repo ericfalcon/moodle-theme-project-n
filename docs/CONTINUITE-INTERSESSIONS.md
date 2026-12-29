@@ -482,3 +482,12 @@ La revue de code a aussi mis en évidence que Moodle 5.3 utilise `pagetype=my-in
 - **Liens :** le titre reste l'unique lien d'accès au cours ; le second lien « Accéder au cours » est retiré des cartes formateur.
 - **Tests modifiés :** Playwright vérifie l'absence de panneau de cours apprenant redondant et l'absence de lien dupliqué vers le cours dans les cartes formateur.
 - **Validation :** les changements sont regroupés en un seul commit avant déclenchement de la CI. Ne pas fusionner la PR #17 sans autorisation explicite.
+
+
+## 29 décembre 2026 — PR #17 : repli apprenant et navigation desktop
+
+- **Tableau de bord :** présence de block_myoverview vérifiée via block_manager après chargement des blocs visibles. Si le bloc est présent, aucune liste apprenant Project N n'est ajoutée ; s'il est absent, le panneau apprenant Project N assure le repli, avec cours ou état vide.
+- **Liens :** le titre reste l'unique lien d'accès dans les cartes apprenant et formateur.
+- **Navigation desktop :** les liens primaires Boost sont masqués à partir de 768 CSS px pour éviter la répétition ; le menu natif complet reste accessible dans son tiroir, dont le bouton d'ouverture est exposé sur tablette et desktop.
+- **Tests :** Playwright adapte l'assertion de présence des cartes à la configuration native réelle, vérifie le tiroir Boost et utilise un fixture hors écran pour tester l'annonce live sans modifier le bloc natif.
+- **Validation :** CI requise sur la nouvelle tête ; aucune fusion sans autorisation explicite.

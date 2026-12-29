@@ -142,3 +142,8 @@ Les réparations reprises sont :
 ### Correctif d'insertion desktop — 28 décembre 2026
 
 La première insertion via `before_standard_top_of_body_html_generation` plaçait la navigation avant la barre fixe Boost ; elle pouvait donc être masquée à partir du breakpoint desktop. L'insertion a été déplacée dans `core_renderer::full_header()`, après le header Boost. Le contrôle Playwright compare désormais le haut de la navigation au bas de la barre Boost fixe à 768 et 1280 CSS px.
+
+
+## Composition desktop — complément P3
+
+Lorsque la navigation Project N est rendue, elle devient la seule navigation primaire visible à partir de 768 CSS px afin d'éviter de répéter Accueil, Tableau de bord et Mes cours dans le header Boost. Le menu primaire Moodle n'est pas supprimé : il reste accessible par le tiroir natif Boost, dont le bouton d'ouverture est également affiché sur tablette et ordinateur. Les menus secondaires et actions contextuelles natifs restent inchangés. La CI vérifie l'ouverture et la fermeture du tiroir à 768 et 1280 CSS px.

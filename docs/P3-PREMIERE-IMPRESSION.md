@@ -122,7 +122,7 @@ La revue des captures Moodle 5.3 (administrateur et apprenant, mobile et desktop
 
 Décision de composition :
 - les cours suivis restent présentés par le bloc natif Moodle block_myoverview, qui conserve ses filtres, tris et préférences utilisateur ;
-- le thème ne rend plus une seconde liste de cours apprenant sur le tableau de bord ;
+- lorsqu'un bloc natif block_myoverview visible est présent, le thème ne rend pas de seconde liste apprenant ; si ce bloc est absent de la configuration utilisateur, les cartes Project N assurent le raccourci de cours ;
 - les cartes spécifiques Project N sont réservées aux cours enseignés, car elles regroupent des raccourcis de gestion natifs (participants, notes, paramètres) conditionnés par les capacités ;
 - le titre du cours reste l'unique lien d'accès au cours dans ces cartes ; le lien d'action redondant « Accéder au cours » est supprimé ;
 - les fonctions, filtres et blocs natifs ne sont ni masqués ni remplacés.
@@ -146,3 +146,12 @@ Le test Playwright reproduit la transition DOM produite par le bloc natif lorsqu
 - La réparation des noms des trois filtres de `block_myoverview` n'est plus appelée une seconde fois lors de l'événement `load` : l'initialisation et l'observateur DOM assurent déjà cette responsabilité.
 - Le script d'audit axe-core n'exclut pas la règle `label-content-name-mismatch` : elle n'apparaît ni dans une liste d'exclusion ni dans une configuration de règles désactivées. Les contrôles de nommage des filtres restent donc audités.
 - La présence des cours apprenant sur une installation neuve doit être validée sur un compte avec inscription et sans bloc `block_myoverview` sur le tableau de bord. La suppression des données et du template apprenant reste conditionnée à ce test : ils ne seront pas supprimés avant d'avoir établi qu'aucun scénario natif ne dépend d'une vue de repli.
+
+
+## 29 décembre 2026 — composition conditionnelle du tableau de bord et navigation desktop
+
+- Le renderer charge les blocs visibles du tableau de bord et vérifie la présence de block_myoverview avec l'API native block_manager. Si le bloc est présent, la liste apprenant reste entièrement native et Project N évite la duplication. S'il est absent, le panneau apprenant Project N sert de solution de repli, y compris pour l'état vide.
+- Les cartes apprenant et formateur utilisent le titre du cours comme seul lien d'accès ; aucun second lien ne répète la même destination.
+- À partir de 768 CSS px, les liens primaires Boost sont masqués pour éviter la double navigation. Le menu natif complet reste disponible dans le tiroir Boost, dont le bouton d'ouverture est rendu visible sur tablette et desktop. La navigation Project N expose les quatre destinations principales.
+- Playwright vérifie la présence du panneau apprenant en fonction du bloc natif réellement rendu et ouvre/ferme le tiroir natif à 768 et 1280 CSS px.
+- Le test de l'annonce de l'état vide utilise désormais un fixture hors écran isolé ; il ne remplace plus le DOM du bloc natif ni ne détruit ses gestionnaires d'événements.
