@@ -64,10 +64,8 @@ class core_renderer extends \theme_boost\output\core_renderer {
             $dashboard .= $this->render_from_template('theme_projectn/dashboard_teacher', $context);
         }
 
-        // When the user has no course assignment, keep the native
-        // block_myoverview empty state as the single source of feedback.
-        // Rendering a second Project N empty panel above it repeats the same
-        // information and adds no next step that the native block lacks.
+        // When the native overview is present, it owns its own empty state.
+        // The Project N learner fallback is rendered only when that block is absent.
 
         return $header . $navigation . $intro . $dashboard;
     }

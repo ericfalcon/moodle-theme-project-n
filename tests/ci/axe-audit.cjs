@@ -66,7 +66,11 @@ async function verifyCourseOverviewEmptyAnnouncement(page) {
         // Let the document observer discover the fixture and attach the view observer.
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         const view = fixture.querySelector('[data-region="courses-view"]');
-        view.innerHTML = '<div class="text-center" data-region="empty-message">No courses\\n match the selected filters.</div>';
+        const emptyMessage = document.createElement('div');
+        emptyMessage.className = 'text-center';
+        emptyMessage.setAttribute('data-region', 'empty-message');
+        emptyMessage.textContent = 'No courses' + String.fromCharCode(10) + ' match the selected filters.';
+        view.replaceChildren(emptyMessage);
     }, fixtureId);
 
     try {
