@@ -184,7 +184,8 @@ const contextChanges = (list, page) => {
     // Keep the legacy selector for Moodle/Iomad releases using the Mustache block.
     describe('.block_myoverview [data-region="filter"] .dropdown-toggle, .block_timeline .dropdown-toggle, '
         + '[data-region="timeline"] .dropdown-toggle, select.cal_courses_flt', 'projectn-note-updates');
-    describe('.singleselect select, .urlselect select', 'projectn-note-changes');
+    // Moodle 5.3 places `urlselect` on the select itself; older releases may use a wrapper.
+    describe('.singleselect select, .urlselect select, select.urlselect', 'projectn-note-changes');
 };
 
 /**

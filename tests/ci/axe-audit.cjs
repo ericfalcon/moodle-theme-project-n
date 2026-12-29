@@ -108,10 +108,27 @@ async function main() {
                 { name: 'learner-course-index', path: '/course/index.php' },
                 { name: 'learner-course-view', path: '/course/view.php?id=' + encodeURIComponent(process.env.LEARNER_COURSE_ID) },
                 { name: 'learner-weekly-course-view', path: '/course/view.php?id=' + encodeURIComponent(process.env.LEARNER_WEEKLY_COURSE_ID) },
+                { name: 'learner-assignment-view', path: '/mod/assign/view.php?id=' + encodeURIComponent(process.env.LEARNER_ASSIGN_CM_ID) },
+                { name: 'learner-forum-view', path: '/mod/forum/view.php?id=' + encodeURIComponent(process.env.LEARNER_FORUM_CM_ID) },
+                { name: 'learner-quiz-view', path: '/mod/quiz/view.php?id=' + encodeURIComponent(process.env.LEARNER_QUIZ_CM_ID) },
 
             ];
             for (const target of learnerPages) {
                 await learnerPage.goto(new URL(target.path, baseUrl).toString(), { waitUntil: 'domcontentloaded' });
+                const expectedModuleNames = {
+                    'learner-assignment-view': 'Learner assignment validation',
+                    'learner-forum-view': 'Learner forum validation',
+                    'learner-quiz-view': 'Learner quiz validation',
+                };
+                if (expectedModuleNames[target.name]) {
+                    const currentUrl = new URL(learnerPage.url());
+                    const expectedPath = target.name === 'learner-assignment-view' ? '/mod/assign/view.php' :
+                        target.name === 'learner-forum-view' ? '/mod/forum/view.php' : '/mod/quiz/view.php';
+                    if (currentUrl.pathname !== expectedPath ||
+                            !(await learnerPage.getByRole('heading', {name: expectedModuleNames[target.name]}).count())) {
+                        throw new Error('The native module page did not load for ' + target.name + '.');
+                    }
+                }
                 if (target.name === 'learner-course-view') {
                     const currentUrl = new URL(learnerPage.url());
                     const courseContent = learnerPage.locator('.course-content');
@@ -287,12 +304,22 @@ async function verifyNavigationAndUserMenu(page, width, pageName) {
             platform + ' ' + version + ': ' + JSON.stringify(moreMenuToggles));
     }
 
+    // The ARIA repair runs asynchronously with the theme AMD module. Wait for
+    // its contextual description when a native page-changing select is present.
+    // Moodle 5.3 puts urlselect on the select element; older versions may wrap it.
+    await page.waitForFunction(() => {
+        const changes = document.querySelectorAll('.singleselect select, .urlselect select, select.urlselect');
+        return changes.length === 0 || [...changes].every(control =>
+            (control.getAttribute('aria-describedby') || '').split(/\s+/).includes('projectn-note-changes')
+        );
+    }, null, { timeout: 5000 });
+
     const filterContext = await page.evaluate(() => {
         const updates = document.querySelectorAll(
             '.block_myoverview [data-region="filter"] .dropdown-toggle, ' +
             '.block_timeline .dropdown-toggle, [data-region="timeline"] .dropdown-toggle, select.cal_courses_flt'
         );
-        const changes = document.querySelectorAll('.singleselect select, .urlselect select');
+        const changes = document.querySelectorAll('.singleselect select, .urlselect select, select.urlselect');
         return [
             ...[...updates].map(control => ({
                 control: control.outerHTML,
@@ -493,8 +520,20 @@ async function auditPage(page, pageName, width, results, blockingViolations, pla
         }
     });
     await page.mouse.move(1, 1);
+    // Explicitly hide Bootstrap tooltips left open by the preceding navigation/menu
+    // assertions. Bootstrap 5 exposes instances through its namespace; Bootstrap 4
+    // exposes the jQuery plugin. Moving the pointer alone does not reliably dispose
+    // a tooltip when focus and hover changed in the same interaction.
+    await page.evaluate(() => {
+        document.querySelectorAll('[data-bs-toggle="tooltip"], [data-toggle="tooltip"]').forEach(trigger => {
+            window.bootstrap?.Tooltip?.getInstance(trigger)?.hide();
+            if (window.jQuery?.fn?.tooltip && window.jQuery(trigger).data('bs.tooltip')) {
+                window.jQuery(trigger).tooltip('hide');
+            }
+        });
+    });
     // Same settling criterion as Épure's wait_for_animations(): let jQuery and Web Animations finish
-    // before checking that Bootstrap has removed the transient tooltip.
+    // before auditing the stable, closed-tooltip state.
     await page.waitForFunction(() => {
         const jqueryIdle = !(window.jQuery && window.jQuery(':animated').length);
         const animationsIdle = !document.getAnimations().some(animation =>
@@ -503,9 +542,13 @@ async function auditPage(page, pageName, width, results, blockingViolations, pla
         );
         return jqueryIdle && animationsIdle;
     }, null, {timeout: 10000});
-    await page.waitForFunction(() => !document.querySelector('.tooltip'), null, {timeout: 5000});
-    // A Bootstrap tooltip can be re-created during the transition between pointer and focus states.
-    // The audit targets the stable, closed-menu page state; remove any orphaned transient tooltip node.
+    // Bootstrap may retain a hidden tooltip node in the DOM after hide(). Wait for
+    // visible tooltips to close, not for the implementation to destroy every node.
+    await page.waitForFunction(() => [...document.querySelectorAll('.tooltip')].every(tooltip => {
+        const style = window.getComputedStyle(tooltip);
+        return style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0;
+    }), null, {timeout: 5000});
+    // Remove only the now-hidden transient nodes from this isolated audit snapshot.
     await page.evaluate(() => document.querySelectorAll('.tooltip').forEach(tooltip => tooltip.remove()));
     await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
     const report = await page.evaluate(async selectedTags => {
@@ -708,7 +751,13 @@ function getPlatformCoreExclusion(pageName, violation) {
     // rule. Project N inherits this layout and does not replace its structure;
     // keep the finding visible as platform-core debt rather than adding a
     // theme-specific landmark repair without a cross-layout contract.
-    if (pageName === 'learner-activity-page-view' && violation.id === 'region' &&
+    const nativeActivityPages = [
+        'learner-activity-page-view',
+        'learner-assignment-view',
+        'learner-forum-view',
+        'learner-quiz-view',
+    ];
+    if (nativeActivityPages.includes(pageName) && violation.id === 'region' &&
             targets.length > 0 && targets.every(target =>
                 target === '#region-main > h2' || target === '.activity-header')) {
         return 'The native Boost columns2 layout exposes #region-main as an unlandmarked div; the activity heading/header is outside a landmark. Project N inherits this Moodle/Iomad core layout and does not override it.';

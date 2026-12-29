@@ -270,6 +270,53 @@ foreach ($restrictedsections as $sectionnum => $definition) {
 }
 rebuild_course_cache($course->id, true);
 
+// Add native assessment and collaboration modules to the standard course.
+// Reuse Moodle's test data generators, as Épure does through native Behat fixtures:
+// module-specific generators provide required defaults for each supported version.
+require_once($CFG->dirroot . '/lib/testing/generator/lib.php');
+$datagenerator = new testing_data_generator();
+$moduleFixtures = [
+    'assign' => 'Learner assignment validation',
+    'forum' => 'Learner forum validation',
+    'quiz' => 'Learner quiz validation',
+];
+$moduleCmIds = [];
+foreach ($moduleFixtures as $modname => $name) {
+    $moduleid = $DB->get_field('modules', 'id', ['name' => $modname]);
+    if (!$moduleid) {
+        throw new moodle_exception('moduledisabled', 'error', '', $modname);
+    }
+
+    // Match the exact fixture name. Moodle courses can already contain a
+    // default Announcements forum; reusing the first module of this type would
+    // silently point Playwright at that unrelated activity.
+    $instanceid = $DB->get_field($modname, 'id', [
+        'course' => $course->id,
+        'name' => $name,
+    ]);
+    if ($instanceid) {
+        $existing = $DB->get_record('course_modules', [
+            'course' => $course->id,
+            'module' => $moduleid,
+            'instance' => $instanceid,
+        ]);
+        if ($existing) {
+            $moduleCmIds[$modname] = (int)$existing->id;
+            continue;
+        }
+    }
+
+    $activity = $datagenerator->create_module($modname, [
+        'course' => $course->id,
+        'section' => 1,
+        'name' => $name,
+        'intro' => '<p>Native learner-facing validation content.</p>',
+        'introformat' => FORMAT_HTML,
+    ]);
+    $moduleCmIds[$modname] = (int)$activity->cmid;
+}
+rebuild_course_cache($course->id, true);
+
 // Prepare a separate editing teacher for the native teacher-dashboard browser checks.
 $teacherusername = 'projectnteacher';
 $teacherpassword = 'ProjectN-Teacher!2026';
@@ -318,6 +365,6 @@ if ($company) {
 
 $githubenv = getenv('GITHUB_ENV');
 if ($githubenv) {
-    file_put_contents($githubenv, "LEARNER_USERNAME={$username}\nLEARNER_PASSWORD={$password}\nLEARNER_COURSE_ID={$course->id}\nLEARNER_WEEKLY_COURSE_ID={$weeklycourse->id}\nTEACHER_USERNAME={$teacherusername}\nTEACHER_PASSWORD={$teacherpassword}\nTEACHER_COURSE_ID={$course->id}\n", FILE_APPEND);
+    file_put_contents($githubenv, "LEARNER_USERNAME={$username}\nLEARNER_PASSWORD={$password}\nLEARNER_COURSE_ID={$course->id}\nLEARNER_WEEKLY_COURSE_ID={$weeklycourse->id}\nLEARNER_ASSIGN_CM_ID={$moduleCmIds['assign']}\nLEARNER_FORUM_CM_ID={$moduleCmIds['forum']}\nLEARNER_QUIZ_CM_ID={$moduleCmIds['quiz']}\nTEACHER_USERNAME={$teacherusername}\nTEACHER_PASSWORD={$teacherpassword}\nTEACHER_COURSE_ID={$course->id}\n", FILE_APPEND);
 }
 echo "Prepared learner {$username}, enrolled in course {$course->id}.\n";

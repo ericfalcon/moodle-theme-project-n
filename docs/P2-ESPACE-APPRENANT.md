@@ -410,3 +410,54 @@ La réorientation ne doit pas se limiter à l'audit axe-core. Le contrôle Playw
 La fixture du cours activité unique, son inscription et sa ressource Page ont été retirées de `prepare-learner.php`. Le contrôle dédié et sa variable d'environnement ont été retirés de `learner-course-check.cjs`. Les contrôles apprenant portent désormais sur les cours natifs `topics` et `weeks`, les activités visibles/masquées, les restrictions de disponibilité et l'ouverture d'une ressource Page depuis le cours standard `topics`.
 
 Les mentions historiques de `singleactivity` dans les sections antérieures décrivent les travaux réalisés à cette date ; elles ne décrivent plus la suite de tests exécutée par la branche actuelle.
+
+
+## 21. Audit des modules Devoir, Forum et Test — 28 décembre 2026
+
+La première couverture de P2.2 portait sur la ressource Page. Cette tranche étend le parcours apprenant aux trois familles de modules demandées, sans modifier leur rendu ni leurs interactions natives :
+
+- **Devoir** : page native `/mod/assign/view.php`, avec les paramètres par défaut du générateur de test natif du module ;
+- **Forum** : page native `/mod/forum/view.php`, avec les paramètres par défaut du générateur de test natif du module ;
+- **Test** : page native `/mod/quiz/view.php`, avec les paramètres par défaut du générateur de test natif du module, sans question ni tentative préconfigurée.
+
+Les trois instances sont créées dans le cours apprenant standard `topics` par `testing_data_generator::create_module()`. Les générateurs spécifiques à chaque module fournissent les paramètres requis par la version Moodle/Iomad exécutée. Les identifiants de modules sont transmis au navigateur via `GITHUB_ENV`. L'audit Playwright ouvre chacune des pages natives, puis exécute axe-core et les contrôles responsive à 320, 390, 768 et 1280 CSS px, comme pour la ressource Page.
+
+Cette tranche vérifie les pages de consultation et leurs gabarits, pas encore les parcours complets de dépôt, de publication d'une discussion ou de tentative de test. Ces interactions nécessitent des scénarios dédiés, avec données et états métier contrôlés. Les règles d'accès, capacités, disponibilité, tentatives et soumissions restent celles de Moodle/Iomad.
+
+**État au moment de l'ouverture de la PR :** fixtures et parcours d'audit ajoutés ; aucune validation runtime n'est revendiquée. Les tests PHP, l'installation des modules et l'audit navigateur doivent être confirmés sur Moodle 4.5, Moodle 5.3, Iomad 4.5 et Iomad 5.2.
+
+## 21. Fixtures natives Devoir, Forum et Test — 29 décembre 2026
+
+La première CI de la PR #15 a validé PHPUnit, mais les quatre environnements ont échoué pendant la préparation des données navigateur, avant Playwright et axe-core. Le script `tests/ci/prepare-learner.php` construisait des objets `add_moduleinfo()` très détaillés, avec de nombreux paramètres propres aux modules. Cette duplication est fragile entre versions Moodle/Iomad et n'est pas la méthode retenue dans Épure.
+
+La référence Épure `tests/behat/preaudit.feature` prépare les activités avec les fixtures natives Behat, en ne fournissant que les champs nécessaires (type, cours, nom, identifiant et achèvement), puis laisse Moodle appliquer les valeurs par défaut de chaque module. Project N réduit donc les fixtures Devoir, Forum et Test aux seuls champs d'identification et conserve la création par l'API native Moodle. Les réglages propres aux modules ne sont ajoutés que lorsqu'un scénario de test en dépend réellement.
+
+La correction supprime notamment les longues listes de paramètres copiées dans le script, dont certaines différences de nommage entre formulaires et stockage peuvent provoquer des écritures invalides. La cause SQL exacte de l'échec initial n'est pas établie par le log disponible ; la correction vise le défaut de méthode identifié par comparaison avec Épure, sans prétendre avoir isolé un champ fautif unique.
+
+**Validation attendue :** relancer la préparation des fixtures sur Moodle 4.5/5.3 et Iomad 4.5/5.2, puis vérifier les trois URL natives, les titres attendus, axe-core et les largeurs 320/390/768/1280. Les tests de dépôt de devoir, de discussion et de tentative de Test restent hors périmètre de cette tranche.
+
+
+### Correction de la fixture Forum (29 décembre 2026)
+
+La première CI utilisant les générateurs natifs a confirmé la préparation des activités sur les quatre plateformes et exécuté Playwright. Elle a révélé que le repérage idempotent d'une activité réutilisait le premier module du type demandé dans le cours. Moodle peut créer automatiquement un forum d'annonces ; l'identifiant transmis au navigateur désignait donc ce forum par défaut et non l'activité « Learner forum validation ». Le repérage est désormais effectué par le nom exact de l'instance, puis par son couple module/instance dans `course_modules`. Cette correction évite de confondre une activité native préexistante avec la fixture de validation.
+
+
+### Correction de l'audit ARIA et extension du classement des landmarks — 29 décembre 2026
+
+La CI du commit `f8b3f6080cd494ef23e8899c2aaf1afb5c85efb1` a confirmé deux causes distinctes :
+
+- **Moodle 5.3 :** le contrôle natif `#jump-to-activity` porte directement la classe `urlselect` sur l'élément `select`. Le sélecteur repris d'Épure (`.urlselect select`) ne couvre que le cas où `select` est un descendant d'un conteneur `.urlselect`. Le correctif Project N couvre maintenant les deux structures (`.urlselect select` et `select.urlselect`). Le test attend aussi l'ajout effectif de `aria-describedby` lorsque ce contrôle existe, afin de ne pas confondre chargement AMD et défaut de réparation.
+- **Moodle/Iomad 4.5 et Iomad 5.2 :** la règle axe `region` apparaît sur les pages natives Devoir, Forum et Test, aux quatre largeurs, pour les seuls sélecteurs `#region-main > h2` et `.activity-header`. Le classement `platformCoreExclusions` est étendu à ces trois pages, en plus de la ressource Page. Les occurrences restent enregistrées dans le rapport et ne sont pas présentées comme corrigées.
+
+La même correction du sélecteur est appliquée à la source AMD et à son build distribué. Le défaut de landmark Boost reste une dette d'accessibilité du socle : il devra être signalé en amont dans Moodle Tracker après confirmation sur les versions et layouts concernés. L'exclusion de CI ne remplace pas ce signalement et ne masque aucun autre nœud de la règle `region`.
+
+**Validation attendue :** nouvelle CI complète sur Moodle 4.5/5.3 et Iomad 4.5/5.2. Vérifier notamment que le contrôle `#jump-to-activity` reçoit bien `projectn-note-changes` sur Moodle 5.3 et que les seules occurrences natives identifiées sont classées séparément.
+
+
+## 29 décembre 2026 — stabilisation des infobulles pendant l'audit axe-core
+
+Le run `52508949260` sur le SHA `75d2052b2ce313dfacaba4c19bbadebf1ab113fb` a terminé les contrôles de préparation, PHPUnit et les parcours Playwright. Moodle 4.5, Iomad 4.5 et Iomad 5.2 ont terminé avec succès ; Moodle 5.3 a échoué dans `auditPage()` avant l'appel à axe-core. La trace désigne l'attente de disparition de `.tooltip` (et non l'assertion ARIA du sélecteur `urlselect`).
+
+Le test ne doit pas exiger la destruction immédiate du nœud DOM Bootstrap : les versions Bootstrap 4 et 5 peuvent conserver un tooltip masqué après `hide()`. La correction ferme explicitement les instances initialisées (API Bootstrap 5 ou plugin jQuery Bootstrap 4), attend la fin des animations puis vérifie que les infobulles ne sont plus visibles. Les nœuds transitoires masqués sont ensuite retirés du seul contexte navigateur isolé de l'audit. Les contrôles ARIA et les règles axe-core restent inchangés.
+
+**Validation attendue :** nouvelle matrice sur les quatre plateformes. Vérifier que Moodle 5.3 atteint les audits axe-core Devoir, Forum et Test, puis examiner toutes les violations et exclusions enregistrées. Cette correction de test ne constitue pas encore une validation de l'accessibilité des pages.
