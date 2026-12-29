@@ -218,6 +218,20 @@ const repairTabLists = () => {
  *
  * @param {string} progresslabel Accessible fallback name for course progress.
  */
+/**
+ * Includes visible filter labels in the accessible names of Moodle Timeline buttons.
+ * Moodle 5.3 supplies generic aria-label values that omit the selected visible text.
+ */
+const repairTimelineButtonNames = () => {
+    document.querySelectorAll('[data-region="timeline"] button[aria-label]').forEach((button) => {
+        const visibleText = (button.innerText || button.textContent || '').replace(/\s+/g, ' ').trim();
+        const accessibleName = button.getAttribute('aria-label') || '';
+        if (visibleText && !accessibleName.toLocaleLowerCase().includes(visibleText.toLocaleLowerCase())) {
+            button.setAttribute('aria-label', (visibleText + ' ' + accessibleName).trim());
+        }
+    });
+};
+
 const repairMyCourses = (progresslabel) => {
     if (!document.body.classList.contains('page-mycourses')) {
         return;
@@ -279,6 +293,7 @@ const later = (texts) => {
     const run = () => {
         repairUserMenuName();
         repairTabLists();
+        repairTimelineButtonNames();
         repairMyCourses(texts.progress);
         contextChanges(texts.updates, texts.changes);
         emptySelections();
@@ -309,6 +324,7 @@ export const init = (names = {}, menus = {site: '', page: ''}, texts = {}) => {
         nameMenus(menus);
         repairUserMenuName();
         repairTabLists();
+        repairTimelineButtonNames();
         repairMyCourses(texts.progress);
     });
 };

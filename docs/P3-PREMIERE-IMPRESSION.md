@@ -62,6 +62,7 @@ Cette première couche de styles est une base de travail, pas une refonte termin
 - [x] Donner aux panneaux d'orientation un landmark nommé.
 - [x] Corriger les rôles des cartes, les séparateurs `br` et le nom accessible des indicateurs de progression.
 - [x] Réparer les wrappers des onglets natifs Iomad sans exclure ces défauts des audits.
+- [x] Inclure le libellé visible dans le nom accessible des filtres Timeline natifs.
 - [ ] Revue visuelle des rendus sur les quatre plateformes et aux quatre largeurs de référence.
 - [x] Restreindre l'injection du tableau de bord aux URL `/my/` et `/my/index.php`, malgré le `pagetype=my-index` partagé par Mes cours.
 - [x] Ajouter les réparations ARIA ciblées de la page Mes cours et aligner la source AMD avec son build.
