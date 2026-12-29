@@ -459,3 +459,16 @@ La revue de code a aussi mis en évidence que Moodle 5.3 utilise `pagetype=my-in
 - **Tests :** validation syntaxique JavaScript effectuée avant écriture ; nouvelle CI à suivre sur le dernier SHA après regroupement des mises à jour.
 - **À ne pas confondre :** le mode sombre automatisé force temporairement le mécanisme natif `data-bs-theme="dark"` pour contrôler les tokens et capturer le rendu ; il ne valide pas le parcours manuel du sélecteur de thème.
 - **État :** PR #17 reste en brouillon. Aucune fusion dans `main`.
+
+
+## 2026-12-29 — P3 : première revue visuelle et correction de l'état vide
+
+- **Branche :** `feature/p3-first-impression-pages`.
+- **CI de référence :** commit `e676aa299e4886861e6f3831c6864c8d128ede38`, qualité PHP et matrice Moodle 4.5/5.3 + Iomad 4.5/5.2 réussies. Les captures sont récupérées depuis les artefacts du run `52559437295`.
+- **Revue effectuée :** captures Moodle 5.3 des trois pages, profils administrateur/apprenant, 390 et 1280 px, clair/sombre. Les vues montrent une navigation mobile cohérente, un accueil lisible, une répétition de l'état vide sur le tableau de bord sans cours et des destinations dupliquées entre la navigation Boost desktop et la navigation Project N.
+- **Correction de capture :** le script neutralise maintenant le focus résiduel du menu utilisateur et ferme les infobulles avant capture. Les captures 390 px utilisent le viewport réel afin que la barre fixe reste au bas de l'image ; les captures 1280 px restent en pleine page.
+- **Correction de présentation :** `core_renderer::full_header()` ne produit plus le panneau vide Project N lorsqu'aucun cours apprenant ou formateur n'est présent. Le bloc natif `block_myoverview` conserve seul son message d'état vide.
+- **Tests ajustés :** Playwright accepte l'absence du panneau Project N uniquement si le bloc natif `block_myoverview` est visible et qu'aucun panneau vide personnalisé redondant n'est rendu. Les contrôles des filtres natifs restent inchangés.
+- **Commits :** `d9d4004` (captures au repos et viewport mobile), `4c5d538` (état vide unique), `73c0851` (assertion Playwright), `35c0122` (documentation P3).
+- **À vérifier :** la CI doit être suivie sur le SHA le plus récent ; les captures régénérées doivent confirmer que l'état vide administrateur n'apparaît plus en double. La navigation desktop et la complémentarité des cartes rapides avec le bloc natif restent à étudier.
+- **État :** PR #17 reste ouverte, en brouillon et non fusionnée. Aucune fusion dans `main`.
