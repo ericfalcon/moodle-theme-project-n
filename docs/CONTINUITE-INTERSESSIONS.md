@@ -398,8 +398,20 @@ Le test ne doit pas exiger la destruction immédiate du nœud DOM Bootstrap : le
 
 - **Branche / base :** `feature/p3-first-impression-pages`, créée depuis `main`.
 - **Périmètre prioritaire confirmé :** accueil du site, tableau de bord personnel et Mes cours, car ce sont les premières pages visibles du parcours.
-- **Documentation consultée :** `docs/P0-CADRAGE.md`, `docs/P2-ESPACE-APPRENANT.md`, `docs/P1-NAVIGATION-GLOBALE.md`, `ROADMAP.md).
+- **Documentation consultée :** `docs/P0-CADRAGE.md`, `docs/P2-ESPACE-APPRENANT.md`, `docs/P1-NAVIGATION-GLOBALE.md` et `ROADMAP.md`.
 - **Fichiers modifiés :** `scss/projectn.scss` (première couche visuelle ciblée) ; nouveau document `docs/P3-PREMIERE-IMPRESSION.md`.
 - **Vérification du DOM Moodle :** sur Moodle 5.3, `public/index.php` définit le layout `frontpage` et le type `site-index`. `public/my/courses.php` définit le layout `mycourses`, ajoute la classe de corps `page-mycourses`, mais utilise le type `my-index` comme le tableau de bord. Le CSS de Mes cours est donc ciblé par `body.page-mycourses`.
 - **Limite :** la première couche CSS est committée mais n'a pas encore été testée visuellement ni validée par la CI sur les quatre plateformes. Les sélecteurs de cours doivent être confrontés au DOM réel de chaque environnement.
 - **Prochaine action :** poursuivre la composition visuelle des trois pages, puis exécuter la CI complète et inspecter les rendus responsive/accessibilité. Ne pas fusionner sans autorisation.
+
+
+## Deuxième tranche P3 — 29 décembre 2026
+
+- **Branche :** `feature/p3-first-impression-pages`, PR #17 ; modifications regroupées dans un seul commit avant le déclenchement de la CI.
+- **Navigation principale :** quatre destinations explicites et distinctes — Accueil, Tableau de bord, Mes cours, Calendrier. Le profil reste dans le menu utilisateur natif. L'état `aria-current="page"` distingue désormais Accueil de Tableau de bord.
+- **Accueil :** ajout d'un panneau d'orientation sans titre redondant ; les personnes connectées disposent de raccourcis vers Mes cours et le tableau de bord, les visiteurs vers la connexion et le catalogue natif.
+- **Mes cours :** ajout d'un texte d'orientation et d'un retour au tableau de bord ; recherche, filtres, tris et liste restent natifs.
+- **Tableau de bord :** suppression du second lien redondant vers le même cours dans chaque carte ; le titre est le lien principal, les actions de gestion formateur restent séparées et conditionnées par les capacités Moodle/Iomad.
+- **Tests :** PHPUnit de la navigation renforcé (destinations, URL d'accueil `/` et `/index.php`, état courant de chaque page) ; Playwright vérifie les quatre destinations, leur ordre, l'état courant, la présence des panneaux et du tableau de bord pour les comptes administrateur et apprenant.
+- **Présentation :** styles communs des panneaux, cibles tactiles de 44 px, adaptations mobiles, couleurs sémantiques et respect des variables du thème. Pas de dépendance distante.
+- **À vérifier après CI :** captures et DOM réels Moodle 4.5/5.3 et Iomad 4.5/5.2 ; mode sombre, zoom 200 %, navigation clavier et lecteurs d'écran. Aucune refonte n'est déclarée terminée avant cette revue.

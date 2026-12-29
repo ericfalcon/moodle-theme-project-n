@@ -40,8 +40,11 @@ class core_renderer extends \theme_boost\output\core_renderer {
             );
         }
 
+        // Add concise orientation without replacing native page content or controls.
+        $intro = $this->render_first_impression_intro();
+
         if (!learner_dashboard::applies($this->page)) {
-            return $header . $navigation;
+            return $header . $navigation . $intro;
         }
 
         $context = learner_dashboard::get_template_context();
@@ -58,6 +61,56 @@ class core_renderer extends \theme_boost\output\core_renderer {
             $dashboard .= $this->render_from_template('theme_projectn/dashboard_learner', $context);
         }
 
-        return $header . $navigation . $dashboard;
+        return $header . $navigation . $intro . $dashboard;
+    }
+
+    /**
+     * Render orientation panels on the site home and native My courses page.
+     *
+     * @return string
+     */
+    private function render_first_impression_intro(): string {
+        $path = $this->page->url instanceof \moodle_url ? $this->page->url->get_path() : '';
+        $path = rtrim($path, '/');
+
+        if ($this->page->pagelayout === 'frontpage' || $path === '/index.php' || $path === '') {
+            $authenticated = isloggedin() && !isguestuser();
+            $context = [
+                'variant' => 'home',
+                'eyebrow' => get_string('sitehomeeyebrow', 'theme_projectn'),
+                'description' => get_string('sitehomedescription', 'theme_projectn'),
+                'actions' => [
+                    [
+                        'label' => get_string($authenticated ? 'sitehomecourses' : 'sitehomelogin', 'theme_projectn'),
+                        'url' => (new \moodle_url($authenticated ? '/my/courses.php' : '/login/index.php'))->out(false),
+                        'primary' => true,
+                    ],
+                    [
+                        'label' => get_string($authenticated ? 'sitehomedashboard' : 'sitehomecatalogue', 'theme_projectn'),
+                        'url' => (new \moodle_url($authenticated ? '/my/' : '/course/index.php'))->out(false),
+                        'primary' => false,
+                    ],
+                ],
+            ];
+            return $this->render_from_template('theme_projectn/page_intro', $context);
+        }
+
+        if ($path === '/my/courses.php') {
+            $context = [
+                'variant' => 'courses',
+                'eyebrow' => get_string('mycourseseyebrow', 'theme_projectn'),
+                'description' => get_string('mycoursesdescription', 'theme_projectn'),
+                'actions' => [
+                    [
+                        'label' => get_string('mycoursesdashboard', 'theme_projectn'),
+                        'url' => (new \moodle_url('/my/'))->out(false),
+                        'primary' => false,
+                    ],
+                ],
+            ];
+            return $this->render_from_template('theme_projectn/page_intro', $context);
+        }
+
+        return '';
     }
 }

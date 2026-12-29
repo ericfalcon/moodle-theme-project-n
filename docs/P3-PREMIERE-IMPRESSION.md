@@ -49,13 +49,27 @@ L'inspiration ergonomique est Chamilo 1.x : sobriété, repères visuels explici
 
 Cette première couche de styles est une base de travail, pas une refonte terminée ni une validation d'accessibilité.
 
+### Deuxième tranche — composition et navigation cohérentes
+
+- [x] Ajouter un panneau d'orientation sobre à l'accueil, avec des destinations distinctes selon l'état de connexion.
+- [x] Ajouter un repère et un retour explicite au tableau de bord sur Mes cours.
+- [x] Distinguer réellement Accueil et Tableau de bord dans la navigation globale.
+- [x] Retirer le lien redondant vers le même cours dans les cartes du tableau de bord ; le titre devient le lien principal.
+- [x] Vérifier les quatre destinations et l'état courant dans PHPUnit et Playwright.
+- [x] Vérifier la présence des panneaux et de la présentation du tableau de bord dans les audits navigateur.
+- [ ] Revue visuelle des rendus sur les quatre plateformes et aux quatre largeurs de référence.
+
+La navigation principale expose maintenant quatre destinations distinctes : Accueil, Tableau de bord, Mes cours et Calendrier. Le profil reste accessible par le menu utilisateur natif de Moodle. Le tableau de bord n'est plus présenté comme une variante de l'accueil : chaque destination possède son propre état courant et son propre lien.
+
+Les panneaux d'orientation n'ajoutent pas de titre de niveau 1 ou 2 : ils complètent les titres natifs sans les dupliquer. Ils ne remplacent ni les cours/catégories de la page d'accueil, ni les filtres de Mes cours, ni les blocs natifs du tableau de bord.
+
 ## Étapes suivantes
 
-1. Installer la branche dans les environnements de référence et inspecter les DOM réels des trois pages.
-2. Corriger les sélecteurs et les écarts Bootstrap/Moodle constatés, sans multiplier les exceptions de version.
-3. Ajuster la composition visuelle à partir de captures desktop et mobile.
+1. Laisser terminer la CI complète sur la tête regroupant cette tranche de code.
+2. Examiner les artefacts et captures des quatre environnements, puis corriger les écarts DOM réels.
+3. Ajuster la composition visuelle à partir des captures desktop et mobile.
 4. Traiter les états vides, les cours masqués/terminés et les comptes multi-rôles sans modifier les règles métier.
-5. Compléter les tests automatisés et manuels avant proposition de fusion.
+5. Compléter les contrôles clavier, zoom 200 %, mode sombre et lecteurs d'écran avant proposition de fusion.
 
 ## Garde-fous
 

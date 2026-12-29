@@ -14,6 +14,7 @@ $string['primarynavigation'] = 'Navigation principale de Moodle';
 $string['secondarynavigation'] = 'Navigation secondaire de Moodle';
 $string['navigationlandmark'] = 'Navigation Moodle : {$a}';
 $string['home'] = 'Accueil';
+$string['dashboard'] = 'Tableau de bord';
 $string['courses'] = 'Cours';
 $string['calendar'] = 'Calendrier';
 $string['menusite'] = 'Menu du site';
@@ -36,3 +37,13 @@ $string['teacheractionsettings'] = 'Paramètres du cours';
 
 $string['repairupdates'] = 'La liste se met à jour dès le choix.';
 $string['repairchanges'] = 'La page change dès le choix.';
+
+$string['sitehomeeyebrow'] = 'Bienvenue';
+$string['sitehomedescription'] = 'Retrouver les cours, les ressources et les espaces qui vous sont accessibles.';
+$string['sitehomecourses'] = 'Accéder à mes cours';
+$string['sitehomedashboard'] = 'Tableau de bord';
+$string['sitehomelogin'] = 'Se connecter';
+$string['sitehomecatalogue'] = 'Découvrir les cours';
+$string['mycourseseyebrow'] = 'Votre espace de formation';
+$string['mycoursesdescription'] = 'Retrouver les cours auxquels vous avez accès. Utiliser la recherche et les filtres pour affiner la liste.';
+$string['mycoursesdashboard'] = 'Retour au tableau de bord';

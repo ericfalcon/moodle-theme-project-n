@@ -41,6 +41,27 @@ async function assertExpectedPageClass(page, pageName) {
     }
 }
 
+async function assertFirstImpressionPage(page, pageName) {
+    if (pageName === 'site-home' || pageName === 'learner-site-home') {
+        const intro = page.locator('.projectn-page-intro--home');
+        if (await intro.count() !== 1 ||
+                await intro.locator('a[href*="/my/courses.php"], a[href*="/login/index.php"]').count() !== 1) {
+            throw new Error('The site home orientation panel or its primary destination is missing.');
+        }
+    }
+    if (pageName === 'my-courses' || pageName === 'learner-my-courses') {
+        const intro = page.locator('.projectn-page-intro--courses');
+        if (await intro.count() !== 1 || await intro.locator('a[href*="/my/"]').count() !== 1) {
+            throw new Error('The My courses orientation panel or dashboard shortcut is missing.');
+        }
+    }
+    if (pageName === 'dashboard' || pageName === 'learner-dashboard') {
+        if (await page.locator('.projectn-course-dashboard').count() < 1) {
+            throw new Error('The role-aware Project N dashboard presentation is missing.');
+        }
+    }
+}
+
 async function main() {
     const browser = await chromium.launch({ headless: true });
     const results = [];
@@ -75,6 +96,7 @@ async function main() {
         for (const target of pagesToAudit) {
             await page.goto(new URL(target.path, baseUrl).toString(), { waitUntil: 'domcontentloaded' });
             await assertExpectedPageClass(page, target.name);
+            await assertFirstImpressionPage(page, target.name);
             if (target.name === 'dashboard' && platform === 'Moodle' && version === '5.3') {
                 await waitForMoodle53TimelineReady(page);
             }
@@ -139,6 +161,7 @@ async function main() {
             for (const target of learnerPages) {
                 await learnerPage.goto(new URL(target.path, baseUrl).toString(), { waitUntil: 'domcontentloaded' });
                 await assertExpectedPageClass(learnerPage, target.name);
+                await assertFirstImpressionPage(learnerPage, target.name);
                 const expectedModuleNames = {
                     'learner-assignment-view': 'Learner assignment validation',
                     'learner-forum-view': 'Learner forum validation',
@@ -273,6 +296,32 @@ async function verifyNavigationAndUserMenu(page, width, pageName) {
     const navigationLinks = navigation.locator('.projectn-global-navigation__link');
     if (await navigationLinks.count() !== 4) {
         throw new Error('Project N mobile toolbar must expose four destinations on ' + pageName + '.');
+    }
+
+    const destinationKeys = await navigationLinks.evaluateAll(links =>
+        links.map(link => link.getAttribute('data-destination'))
+    );
+    if (JSON.stringify(destinationKeys) !== JSON.stringify(['home', 'dashboard', 'courses', 'calendar'])) {
+        throw new Error('Project N primary navigation destinations are incomplete or out of order: ' +
+            JSON.stringify(destinationKeys));
+    }
+
+    const expectedCurrent = {
+        'site-home': 'home',
+        'learner-site-home': 'home',
+        'dashboard': 'dashboard',
+        'learner-dashboard': 'dashboard',
+        'my-courses': 'courses',
+        'learner-my-courses': 'courses',
+    }[pageName];
+    if (expectedCurrent) {
+        const currentKeys = await navigationLinks.evaluateAll(links =>
+            links.filter(link => link.getAttribute('aria-current') === 'page')
+                .map(link => link.getAttribute('data-destination'))
+        );
+        if (currentKeys.length !== 1 || currentKeys[0] !== expectedCurrent) {
+            throw new Error('Incorrect current destination on ' + pageName + ': ' + JSON.stringify(currentKeys));
+        }
     }
 
     const bounds = await navigation.boundingBox();

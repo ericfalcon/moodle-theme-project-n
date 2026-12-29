@@ -349,3 +349,10 @@ La PR #6 a été fusionnée dans `main` (commit `2ed9674ffee3e4e035ae46562a2b280
 Le chantier de première impression est engagé sur `feature/p3-first-impression-pages`, depuis `main`. Il couvre l'accueil du site, le tableau de bord personnel et Mes cours. Une première couche SCSS ciblée a été ajoutée pour les pages natives, et la hiérarchie des cartes du tableau de bord est renforcée. Le document de suivi est [P3-PREMIERE-IMPRESSION.md](docs/P3-PREMIERE-IMPRESSION.md).
 
 Cette première tranche n'est pas une refonte achevée : les sélecteurs doivent être vérifiés sur les environnements Moodle/Iomad, puis le rendu doit être inspecté à plusieurs largeurs, en mode sombre et avec les contrôles d'accessibilité. La page Mes cours utilise le type de page natif `my-index` et la classe de corps `page-mycourses` dans Moodle 5.3 ; les styles utilisent cette classe dédiée pour ne pas confondre Mes cours et le tableau de bord.
+
+
+## P3 — Deuxième tranche première impression — 29 décembre 2026
+
+La branche `feature/p3-first-impression-pages` complète le premier lot visuel des trois pages prioritaires. La navigation globale sépare désormais Accueil, Tableau de bord et Mes cours ; le profil reste dans le menu utilisateur Moodle. Des panneaux d'orientation sont ajoutés à l'accueil et à Mes cours sans remplacer leurs contenus ou contrôles natifs. Les cartes du tableau de bord évitent les liens redondants vers un même cours. Les tests PHPUnit et Playwright vérifient les destinations, les états courants et la présence des présentations attendues.
+
+**Statut :** code regroupé avant lancement de la CI ; rendu réel et compatibilité restent à valider sur Moodle 4.5/5.3 et Iomad 4.5/5.2. Ce lot ne clôt pas la refonte ergonomique ni la validation manuelle.

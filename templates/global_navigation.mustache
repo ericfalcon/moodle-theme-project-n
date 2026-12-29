@@ -7,7 +7,7 @@
         <ul class="projectn-global-navigation__list">
             {{#items}}
                 <li class="projectn-global-navigation__item">
-                    <a class="projectn-global-navigation__link{{#current}} is-current{{/current}}"
+                    <a class="projectn-global-navigation__link{{#current}} is-current{{/current}}" data-destination="{{key}}"
                        href="{{url}}"{{#current}} aria-current="page"{{/current}}>
                         <span class="projectn-global-navigation__icon" aria-hidden="true">{{#pix}}{{icon}}, core{{/pix}}</span>
                         <span class="projectn-global-navigation__label">{{label}}</span>

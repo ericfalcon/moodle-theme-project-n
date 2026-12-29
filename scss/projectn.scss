@@ -942,3 +942,137 @@ body.page-mycourses #region-main .course-listitem .course-summary {
         transform: none;
     }
 }
+
+
+/* P3 — Shared orientation panels for the site home and My courses. */
+.projectn-page-intro {
+    display: flex;
+    width: calc(100% - 2rem);
+    max-width: 90rem;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    margin: 1rem auto 1.5rem;
+    padding: 1.125rem 1.25rem;
+    color: var(--projectn-color-text);
+    background: var(--projectn-color-surface-raised);
+    border: 1px solid var(--projectn-color-border);
+    border-radius: var(--projectn-radius-md);
+    box-shadow: var(--projectn-shadow-card);
+}
+
+.projectn-page-intro__content {
+    min-width: 0;
+    flex: 1 1 18rem;
+}
+
+.projectn-page-intro__eyebrow {
+    margin: 0 0 0.375rem;
+    color: var(--projectn-color-text-muted);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.025em;
+}
+
+.projectn-page-intro__description {
+    max-width: 54rem;
+    margin: 0;
+    color: var(--projectn-color-text);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.projectn-page-intro__actions {
+    display: flex;
+    min-width: 0;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.projectn-page-intro__action {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0.625rem 0.875rem;
+    color: var(--projectn-color-link);
+    background: var(--projectn-color-surface);
+    border: 1px solid var(--projectn-color-border);
+    border-radius: var(--projectn-radius-sm);
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.projectn-page-intro__action:hover {
+    color: var(--projectn-color-link);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.projectn-page-intro__action--primary {
+    color: var(--bs-white, #fff);
+    background: var(--projectn-color-action);
+    border-color: var(--projectn-color-action);
+}
+
+.projectn-page-intro__action--primary:hover {
+    color: var(--bs-white, #fff);
+    filter: brightness(0.94);
+}
+
+.projectn-course-card__title {
+    margin-bottom: 0.25rem;
+}
+
+.projectn-course-card__title a {
+    display: inline-flex;
+    max-width: 100%;
+    min-height: 2.75rem;
+    align-items: center;
+    color: var(--projectn-color-text);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 0.2em;
+    overflow-wrap: anywhere;
+}
+
+.projectn-course-card__title a:hover {
+    color: var(--projectn-color-link);
+    text-decoration-color: currentColor;
+}
+
+.projectn-teacher-course-actions {
+    margin-top: auto;
+}
+
+body.pagelayout-frontpage .coursebox .coursename a,
+body.page-mycourses #region-main .coursebox .coursename a,
+body.page-mycourses #region-main .dashboard-card .coursename a,
+body.page-mycourses #region-main .course-listitem .coursename a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 575.98px) {
+    .projectn-page-intro {
+        align-items: stretch;
+        padding: 1rem;
+    }
+
+    .projectn-page-intro__actions {
+        width: 100%;
+    }
+
+    .projectn-page-intro__action {
+        flex: 1 1 100%;
+    }
+}
