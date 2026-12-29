@@ -87,13 +87,15 @@ async function assertFirstImpressionPage(page, pageName) {
     if (pageName === 'dashboard' || pageName === 'learner-dashboard') {
         const projectnDashboard = page.locator('.projectn-course-dashboard');
         if (await projectnDashboard.count() < 1) {
-            // With no learner or teaching courses, the native overview block
-            // already provides the empty state. Do not require a second,
-            // duplicated Project N empty panel above it.
-            const nativeOverview = page.locator('.block_myoverview').first();
-            if (await nativeOverview.count() !== 1 || !(await nativeOverview.isVisible()) ||
-                    await page.locator('.projectn-learner-dashboard__empty').count() !== 0) {
-                throw new Error('A dashboard without course assignments must retain the native overview empty state only.');
+            // An account without learner or teaching courses must not receive a
+            // second, theme-generated empty panel. The presence and visibility
+            // of block_myoverview remain controlled by the user's native
+            // dashboard configuration, so do not make them a theme assertion.
+            const customEmptyPanels = page.locator('.projectn-learner-dashboard__empty');
+            if (await customEmptyPanels.count() !== 0) {
+                throw new Error(
+                    'A dashboard without course assignments must not render a duplicate Project N empty panel.'
+                );
             }
         }
         const cards = page.locator('.projectn-course-card');
