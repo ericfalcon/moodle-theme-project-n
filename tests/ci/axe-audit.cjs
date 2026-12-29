@@ -88,6 +88,15 @@ async function assertFirstImpressionPage(page, pageName) {
         if (await page.locator('.projectn-course-dashboard').count() < 1) {
             throw new Error('The role-aware Project N dashboard presentation is missing.');
         }
+        const cards = page.locator('.projectn-course-card');
+        for (const card of await cards.all()) {
+            const title = card.locator('.projectn-course-card__title a');
+            const action = card.locator('.projectn-course-card__action');
+            if (await title.count() !== 1 || await action.count() !== 1 ||
+                    !(await action.getAttribute('aria-label') || '').includes((await title.textContent() || '').trim())) {
+                throw new Error('Each dashboard course card must expose a distinct, contextual course-access action.');
+            }
+        }
     }
 }
 
