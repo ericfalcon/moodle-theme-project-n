@@ -446,3 +446,16 @@ La revue de code a aussi mis en évidence que Moodle 5.3 utilise `pagetype=my-in
 - Ajout d'une réparation ARIA ciblée dans `amd/src/aria_repair.js` et son build AMD : le texte visible est inclus dans `aria-label`, sans modifier le comportement du bloc.
 - Ajout d'une assertion Playwright sur les tableaux de bord administrateur et apprenant.
 - Les rapports CI précédents ne montrent aucune violation bloquante sur Accueil, Tableau de bord ou Mes cours. Les exclusions restantes concernent des anomalies de templates Moodle/Iomad hors du périmètre de ces trois pages.
+
+
+## 2026-12-29 — P3 : revue des rapports et préparation des captures visuelles
+
+- **Branche / SHA de départ :** `feature/p3-first-impression-pages` / `0f17f55d6002dcca3d320c115b9ba018ed9b959c`.
+- **CI vérifiée :** qualité PHP 8.1/8.2/8.3 réussie ; Moodle 4.5, Moodle 5.3, Iomad 4.5 et Iomad 5.2 réussis. Runs : [qualité](https://github.com/ericfalcon/moodle-theme-project-n/actions/runs/52548138776) et [plateformes/accessibilité](https://github.com/ericfalcon/moodle-theme-project-n/actions/runs/52548138754).
+- **Rapports axe-core :** aucune violation bloquante sur Accueil, Tableau de bord et Mes cours. Sur les tableaux de bord Iomad 4.5/5.2, une violation mineure `aria-allowed-role` touche le champ d'autocomplétion de l'administration des entreprises ; le rapport la classe en dette native Iomad, hors thème.
+- **Limite de preuve :** les rapports JSON actuels ne permettent pas de juger la composition visuelle. Les captures n'étaient produites qu'en cas de violation.
+- **Code ajouté dans cette reprise :** génération de captures de revue sur les trois pages, vues administrateur et apprenant, aux largeurs 390 et 1280 CSS px ; captures supplémentaires en mode sombre sur Moodle 5.3 avec vérification du token de surface.
+- **Fichiers concernés :** `tests/ci/axe-audit.cjs`, `docs/P3-PREMIERE-IMPRESSION.md`, `ROADMAP.md`.
+- **Tests :** validation syntaxique JavaScript effectuée avant écriture ; nouvelle CI à suivre sur le dernier SHA après regroupement des mises à jour.
+- **À ne pas confondre :** le mode sombre automatisé force temporairement le mécanisme natif `data-bs-theme="dark"` pour contrôler les tokens et capturer le rendu ; il ne valide pas le parcours manuel du sélecteur de thème.
+- **État :** PR #17 reste en brouillon. Aucune fusion dans `main`.
