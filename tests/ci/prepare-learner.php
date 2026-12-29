@@ -287,17 +287,23 @@ foreach ($moduleFixtures as $modname => $name) {
         throw new moodle_exception('moduledisabled', 'error', '', $modname);
     }
 
-    $existing = $DB->get_record_sql(
-        'SELECT cm.id
-           FROM {course_modules} cm
-           JOIN {modules} m ON m.id = cm.module
-          WHERE cm.course = :courseid AND m.name = :modname',
-        ['courseid' => $course->id, 'modname' => $modname]
-    );
-
-    if ($existing) {
-        $moduleCmIds[$modname] = (int)$existing->id;
-        continue;
+    // Match the exact fixture name. Moodle courses can already contain a
+    // default Announcements forum; reusing the first module of this type would
+    // silently point Playwright at that unrelated activity.
+    $instanceid = $DB->get_field($modname, 'id', [
+        'course' => $course->id,
+        'name' => $name,
+    ]);
+    if ($instanceid) {
+        $existing = $DB->get_record('course_modules', [
+            'course' => $course->id,
+            'module' => $moduleid,
+            'instance' => $instanceid,
+        ]);
+        if ($existing) {
+            $moduleCmIds[$modname] = (int)$existing->id;
+            continue;
+        }
     }
 
     $activity = $datagenerator->create_module($modname, [
