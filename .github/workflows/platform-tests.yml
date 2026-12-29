@@ -38,6 +38,24 @@ jobs:
       branch: ${{ matrix.branch }}
       run_axe: true
 
+  behat-reference-platforms:
+    name: Behat ${{ matrix.platform }} ${{ matrix.version }}
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: Moodle, version: '4.5', repository: ericfalcon/moodle, branch: MOODLE_405_STABLE }
+          - { platform: Iomad, version: '4.5', repository: ericfalcon/iomad, branch: IOMAD_405_STABLE }
+          - { platform: Moodle, version: '5.3', repository: ericfalcon/moodle, branch: MOODLE_503_STABLE }
+          - { platform: Iomad, version: '5.2', repository: ericfalcon/iomad, branch: IOMAD_502_STABLE }
+    uses: ./.github/workflows/behat-test-reusable.yml
+    with:
+      platform: ${{ matrix.platform }}
+      version: ${{ matrix.version }}
+      repository: ${{ matrix.repository }}
+      branch: ${{ matrix.branch }}
+
   full-version-matrix:
     name: Full matrix ${{ matrix.platform }} ${{ matrix.version }}
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
