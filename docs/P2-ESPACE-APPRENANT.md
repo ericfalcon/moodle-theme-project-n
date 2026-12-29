@@ -416,11 +416,11 @@ Les mentions historiques de `singleactivity` dans les sections antérieures déc
 
 La première couverture de P2.2 portait sur la ressource Page. Cette tranche étend le parcours apprenant aux trois familles de modules demandées, sans modifier leur rendu ni leurs interactions natives :
 
-- **Devoir** : page native `/mod/assign/view.php`, avec une instance proposant le dépôt de texte en ligne ;
-- **Forum** : page native `/mod/forum/view.php`, avec une instance de forum standard ;
-- **Test** : page native `/mod/quiz/view.php`, avec une instance de test sans tentative ni question préconfigurée.
+- **Devoir** : page native `/mod/assign/view.php`, avec les paramètres par défaut du générateur de test natif du module ;
+- **Forum** : page native `/mod/forum/view.php`, avec les paramètres par défaut du générateur de test natif du module ;
+- **Test** : page native `/mod/quiz/view.php`, avec les paramètres par défaut du générateur de test natif du module, sans question ni tentative préconfigurée.
 
-Les trois instances sont créées dans le cours apprenant standard `topics` par la préparation CI. Leurs identifiants de modules sont transmis au navigateur via `GITHUB_ENV`. L'audit Playwright ouvre chacune des pages natives, puis exécute axe-core et les contrôles responsive à 320, 390, 768 et 1280 CSS px, comme pour la ressource Page.
+Les trois instances sont créées dans le cours apprenant standard `topics` par `testing_data_generator::create_module()`. Les générateurs spécifiques à chaque module fournissent les paramètres requis par la version Moodle/Iomad exécutée. Les identifiants de modules sont transmis au navigateur via `GITHUB_ENV`. L'audit Playwright ouvre chacune des pages natives, puis exécute axe-core et les contrôles responsive à 320, 390, 768 et 1280 CSS px, comme pour la ressource Page.
 
 Cette tranche vérifie les pages de consultation et leurs gabarits, pas encore les parcours complets de dépôt, de publication d'une discussion ou de tentative de test. Ces interactions nécessitent des scénarios dédiés, avec données et états métier contrôlés. Les règles d'accès, capacités, disponibilité, tentatives et soumissions restent celles de Moodle/Iomad.
 
