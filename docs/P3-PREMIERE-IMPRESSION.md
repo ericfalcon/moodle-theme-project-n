@@ -122,7 +122,7 @@ La revue des captures Moodle 5.3 (administrateur et apprenant, mobile et desktop
 
 Décision de composition :
 - les cours suivis restent présentés par le bloc natif Moodle block_myoverview, qui conserve ses filtres, tris et préférences utilisateur ;
-- lorsqu'un bloc natif block_myoverview visible est présent, le thème ne rend pas de seconde liste apprenant ; si ce bloc est absent de la configuration utilisateur, les cartes Project N assurent le raccourci de cours ;
+- lorsqu'un bloc natif block_myoverview est présent dans la configuration active, le thème ne rend pas de seconde liste apprenant ; si ce bloc est absent de la configuration utilisateur, les cartes Project N assurent le raccourci de cours ;
 - les cartes spécifiques Project N sont réservées aux cours enseignés, car elles regroupent des raccourcis de gestion natifs (participants, notes, paramètres) conditionnés par les capacités ;
 - le titre du cours reste l'unique lien d'accès au cours dans ces cartes ; le lien d'action redondant « Accéder au cours » est supprimé ;
 - les fonctions, filtres et blocs natifs ne sont ni masqués ni remplacés.
@@ -155,3 +155,6 @@ Le test Playwright reproduit la transition DOM produite par le bloc natif lorsqu
 - À partir de 768 CSS px, les liens primaires Boost sont masqués pour éviter la double navigation. Le menu natif complet reste disponible dans le tiroir Boost, dont le bouton d'ouverture est rendu visible sur tablette et desktop. La navigation Project N expose les quatre destinations principales.
 - Playwright vérifie la présence du panneau apprenant en fonction du bloc natif réellement rendu et ouvre/ferme le tiroir natif à 768 et 1280 CSS px.
 - Le test de l'annonce de l'état vide utilise désormais un fixture hors écran isolé ; il ne remplace plus le DOM du bloc natif ni ne détruit ses gestionnaires d'événements.
+
+
+Le chargement des blocs utilise la valeur par défaut de block_manager : les blocs masqués restent inclus lorsque la personne est en mode édition, afin de préserver les commandes natives de restauration et de gestion du tableau de bord.

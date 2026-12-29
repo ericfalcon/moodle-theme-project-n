@@ -381,7 +381,7 @@ Le script de capture a également été corrigé : focus résiduel et infobulles
 
 ## P3 — Revue de composition du tableau de bord — 29 décembre 2026
 
-La revue des captures de la PR #17 a révélé une liste de cours apprenant dupliquée : les cartes Project N répétaient le contenu du bloc natif block_myoverview. La composition est ajustée : Moodle conserve la liste des cours suivis et ses filtres lorsqu'un bloc block_myoverview visible est présent ; si l'utilisateur n'a pas ce bloc, les cartes apprenant Project N assurent le raccourci de cours. Les cartes formateur ajoutent leurs actions de gestion autorisées. Le titre du cours est l'unique lien d'accès dans ces cartes. Validation CI requise sur la nouvelle tête de branche ; la revue visuelle reste en cours.
+La revue des captures de la PR #17 a révélé une liste de cours apprenant dupliquée : les cartes Project N répétaient le contenu du bloc natif block_myoverview. La composition est ajustée : Moodle conserve la liste des cours suivis et ses filtres lorsqu'un bloc block_myoverview est présent dans la configuration active ; si l'utilisateur n'a pas ce bloc, les cartes apprenant Project N assurent le raccourci de cours. Les cartes formateur ajoutent leurs actions de gestion autorisées. Le titre du cours est l'unique lien d'accès dans ces cartes. Validation CI requise sur la nouvelle tête de branche ; la revue visuelle reste en cours.
 
 
 ## P3 — Navigation principale desktop — 29 décembre 2026
