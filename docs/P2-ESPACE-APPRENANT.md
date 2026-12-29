@@ -452,3 +452,12 @@ La CI du commit `f8b3f6080cd494ef23e8899c2aaf1afb5c85efb1` a confirmé deux caus
 La même correction du sélecteur est appliquée à la source AMD et à son build distribué. Le défaut de landmark Boost reste une dette d'accessibilité du socle : il devra être signalé en amont dans Moodle Tracker après confirmation sur les versions et layouts concernés. L'exclusion de CI ne remplace pas ce signalement et ne masque aucun autre nœud de la règle `region`.
 
 **Validation attendue :** nouvelle CI complète sur Moodle 4.5/5.3 et Iomad 4.5/5.2. Vérifier notamment que le contrôle `#jump-to-activity` reçoit bien `projectn-note-changes` sur Moodle 5.3 et que les seules occurrences natives identifiées sont classées séparément.
+
+
+## 29 décembre 2026 — stabilisation des infobulles pendant l'audit axe-core
+
+Le run `52508949260` sur le SHA `75d2052b2ce313dfacaba4c19bbadebf1ab113fb` a terminé les contrôles de préparation, PHPUnit et les parcours Playwright. Moodle 4.5, Iomad 4.5 et Iomad 5.2 ont terminé avec succès ; Moodle 5.3 a échoué dans `auditPage()` avant l'appel à axe-core. La trace désigne l'attente de disparition de `.tooltip` (et non l'assertion ARIA du sélecteur `urlselect`).
+
+Le test ne doit pas exiger la destruction immédiate du nœud DOM Bootstrap : les versions Bootstrap 4 et 5 peuvent conserver un tooltip masqué après `hide()`. La correction ferme explicitement les instances initialisées (API Bootstrap 5 ou plugin jQuery Bootstrap 4), attend la fin des animations puis vérifie que les infobulles ne sont plus visibles. Les nœuds transitoires masqués sont ensuite retirés du seul contexte navigateur isolé de l'audit. Les contrôles ARIA et les règles axe-core restent inchangés.
+
+**Validation attendue :** nouvelle matrice sur les quatre plateformes. Vérifier que Moodle 5.3 atteint les audits axe-core Devoir, Forum et Test, puis examiner toutes les violations et exclusions enregistrées. Cette correction de test ne constitue pas encore une validation de l'accessibilité des pages.
