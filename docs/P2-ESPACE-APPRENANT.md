@@ -425,3 +425,13 @@ Les trois instances sont créées dans le cours apprenant standard `topics` par 
 Cette tranche vérifie les pages de consultation et leurs gabarits, pas encore les parcours complets de dépôt, de publication d'une discussion ou de tentative de test. Ces interactions nécessitent des scénarios dédiés, avec données et états métier contrôlés. Les règles d'accès, capacités, disponibilité, tentatives et soumissions restent celles de Moodle/Iomad.
 
 **État au moment de l'ouverture de la PR :** fixtures et parcours d'audit ajoutés ; aucune validation runtime n'est revendiquée. Les tests PHP, l'installation des modules et l'audit navigateur doivent être confirmés sur Moodle 4.5, Moodle 5.3, Iomad 4.5 et Iomad 5.2.
+
+## 21. Fixtures natives Devoir, Forum et Test — 29 décembre 2026
+
+La première CI de la PR #15 a validé PHPUnit, mais les quatre environnements ont échoué pendant la préparation des données navigateur, avant Playwright et axe-core. Le script `tests/ci/prepare-learner.php` construisait des objets `add_moduleinfo()` très détaillés, avec de nombreux paramètres propres aux modules. Cette duplication est fragile entre versions Moodle/Iomad et n'est pas la méthode retenue dans Épure.
+
+La référence Épure `tests/behat/preaudit.feature` prépare les activités avec les fixtures natives Behat, en ne fournissant que les champs nécessaires (type, cours, nom, identifiant et achèvement), puis laisse Moodle appliquer les valeurs par défaut de chaque module. Project N réduit donc les fixtures Devoir, Forum et Test aux seuls champs d'identification et conserve la création par l'API native Moodle. Les réglages propres aux modules ne sont ajoutés que lorsqu'un scénario de test en dépend réellement.
+
+La correction supprime notamment les longues listes de paramètres copiées dans le script, dont certaines différences de nommage entre formulaires et stockage peuvent provoquer des écritures invalides. La cause SQL exacte de l'échec initial n'est pas établie par le log disponible ; la correction vise le défaut de méthode identifié par comparaison avec Épure, sans prétendre avoir isolé un champ fautif unique.
+
+**Validation attendue :** relancer la préparation des fixtures sur Moodle 4.5/5.3 et Iomad 4.5/5.2, puis vérifier les trois URL natives, les titres attendus, axe-core et les largeurs 320/390/768/1280. Les tests de dépôt de devoir, de discussion et de tentative de Test restent hors périmètre de cette tranche.
