@@ -304,12 +304,22 @@ async function verifyNavigationAndUserMenu(page, width, pageName) {
             platform + ' ' + version + ': ' + JSON.stringify(moreMenuToggles));
     }
 
+    // The ARIA repair runs asynchronously with the theme AMD module. Wait for
+    // its contextual description when a native page-changing select is present.
+    // Moodle 5.3 puts urlselect on the select element; older versions may wrap it.
+    await page.waitForFunction(() => {
+        const changes = document.querySelectorAll('.singleselect select, .urlselect select, select.urlselect');
+        return changes.length === 0 || [...changes].every(control =>
+            (control.getAttribute('aria-describedby') || '').split(/\\s+/).includes('projectn-note-changes')
+        );
+    }, null, { timeout: 5000 });
+
     const filterContext = await page.evaluate(() => {
         const updates = document.querySelectorAll(
             '.block_myoverview [data-region="filter"] .dropdown-toggle, ' +
             '.block_timeline .dropdown-toggle, [data-region="timeline"] .dropdown-toggle, select.cal_courses_flt'
         );
-        const changes = document.querySelectorAll('.singleselect select, .urlselect select');
+        const changes = document.querySelectorAll('.singleselect select, .urlselect select, select.urlselect');
         return [
             ...[...updates].map(control => ({
                 control: control.outerHTML,
@@ -725,7 +735,13 @@ function getPlatformCoreExclusion(pageName, violation) {
     // rule. Project N inherits this layout and does not replace its structure;
     // keep the finding visible as platform-core debt rather than adding a
     // theme-specific landmark repair without a cross-layout contract.
-    if (pageName === 'learner-activity-page-view' && violation.id === 'region' &&
+    const nativeActivityPages = [
+        'learner-activity-page-view',
+        'learner-assignment-view',
+        'learner-forum-view',
+        'learner-quiz-view',
+    ];
+    if (nativeActivityPages.includes(pageName) && violation.id === 'region' &&
             targets.length > 0 && targets.every(target =>
                 target === '#region-main > h2' || target === '.activity-header')) {
         return 'The native Boost columns2 layout exposes #region-main as an unlandmarked div; the activity heading/header is outside a landmark. Project N inherits this Moodle/Iomad core layout and does not override it.';
