@@ -35,7 +35,7 @@ async function assertExpectedPageClass(page, pageName) {
     if (!expected) {
         return;
     }
-    const classes = (await page.locator('body').getAttribute('class') || '').split(/\\s+/);
+    const classes = (await page.locator('body').getAttribute('class') || '').split(/\s+/);
     if (!classes.includes(expected)) {
         throw new Error('Expected body class "' + expected + '" on ' + pageName + ', got: ' + classes.join(' '));
     }
