@@ -58,6 +58,10 @@ Cette première couche de styles est une base de travail, pas une refonte termin
 - [x] Retirer le lien redondant vers le même cours dans les cartes du tableau de bord ; le titre devient le lien principal.
 - [x] Ajouter les assertions PHPUnit et Playwright sur les quatre destinations et leur état courant.
 - [x] Ajouter les assertions navigateur sur les panneaux et la présentation du tableau de bord.
+- [x] Activer `enablemycourses` dans les installations CI vierges pour tester la vraie page native plutôt que sa redirection.
+- [x] Donner aux panneaux d'orientation un landmark nommé.
+- [x] Corriger les rôles des cartes, les séparateurs `br` et le nom accessible des indicateurs de progression.
+- [x] Réparer les wrappers des onglets natifs Iomad sans exclure ces défauts des audits.
 - [ ] Revue visuelle des rendus sur les quatre plateformes et aux quatre largeurs de référence.
 - [x] Restreindre l'injection du tableau de bord aux URL `/my/` et `/my/index.php`, malgré le `pagetype=my-index` partagé par Mes cours.
 - [x] Ajouter les réparations ARIA ciblées de la page Mes cours et aligner la source AMD avec son build.
@@ -68,7 +72,7 @@ Les panneaux d'orientation n'ajoutent pas de titre de niveau 1 ou 2 : ils compl�
 
 ## Étapes suivantes
 
-1. Laisser terminer la CI complète sur la tête regroupant cette tranche de code.
+1. Vérifier la CI complète sur la tête regroupant ces corrections, puis examiner les artefacts et captures des quatre environnements.
 2. Examiner les artefacts et captures des quatre environnements, puis corriger les écarts DOM réels.
 3. Ajuster la composition visuelle à partir des captures desktop et mobile.
 4. Traiter les états vides, les cours masqués/terminés et les comptes multi-rôles sans modifier les règles métier.

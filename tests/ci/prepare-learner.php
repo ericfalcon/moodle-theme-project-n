@@ -20,6 +20,8 @@ $admin = get_admin();
 // Make the site front page available to authenticated test accounts on Moodle 5.3+.
 // The platform redirects /index.php to the personal dashboard when My home is disabled.
 set_config('enablemyhome', 1);
+// Enable the native My courses page for browser audits on fresh installations.
+set_config('enablemycourses', 1);
 set_config('defaulthomepage', HOMEPAGE_SITE);
 set_user_preference('user_home_page_preference', HOMEPAGE_SITE, $admin->id);
 

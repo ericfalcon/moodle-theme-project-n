@@ -31,6 +31,12 @@ const expectedPageClasses = {
 };
 
 async function assertExpectedPageClass(page, pageName) {
+    if (pageName === 'my-courses' || pageName === 'learner-my-courses') {
+        const actualPath = new URL(page.url()).pathname;
+        if (actualPath !== '/my/courses.php') {
+            throw new Error('My courses was redirected instead of rendering its native page: ' + page.url());
+        }
+    }
     const expected = expectedPageClasses[pageName];
     if (!expected) {
         return;
@@ -56,6 +62,13 @@ async function assertFirstImpressionPage(page, pageName) {
         }
         if (await page.locator('.projectn-course-dashboard').count() !== 0) {
             throw new Error('The personal dashboard presentation must not be injected into the separate My courses page.');
+        }
+        if (await page.locator('br[role="listitem"]').count() !== 0) {
+            throw new Error('A BR separator must not be assigned the ARIA listitem role.');
+        }
+        const unnamedProgress = page.locator('.dashboard-card .progress-bar[role="progressbar"]:not([aria-label]):not([aria-labelledby])');
+        if (await unnamedProgress.count() !== 0) {
+            throw new Error('Every native course progress indicator must have an accessible name.');
         }
     }
     if (pageName === 'dashboard' || pageName === 'learner-dashboard') {
@@ -766,28 +779,6 @@ function getPlatformCoreExclusion(pageName, violation) {
             violation.id === 'heading-order' &&
             targets.includes('div[data-categoryid="2"] > .info > .categoryname.aabtn')) {
         return 'Iomad core course-index category heading skips a heading level; Project N does not render this native category listing.';
-    }
-
-    if (platform === 'Iomad' && pageName === 'dashboard' &&
-            violation.id === 'aria-required-children' &&
-            violation.nodes.every(node => node.target.includes('.nav-tabs') &&
-                node.html.includes('<ul class="nav nav-tabs" role="tablist">'))) {
-        return 'Iomad core company-administration dashboard tab list uses an incomplete ARIA tab pattern; this is not the Project N learner dashboard.';
-    }
-
-    if (platform === 'Iomad' && pageName === 'dashboard' &&
-            violation.id === 'aria-required-parent' &&
-            violation.nodes.every(node => (node.html.includes('data-bs-toggle="tab"') || node.html.includes('data-toggle="tab"')) &&
-                node.html.includes('role="tab"') &&
-                node.target.some(target => /^a\[href\$="#(?:CompanyAdmin|UserAdmin|CourseAdmin|LicenseAdmin|CompetencyAdmin|ECommerceAdmin|MicrolearningAdmin|Reports)"\]$/.test(target)))) {
-        return 'Iomad core company-administration dashboard tab links are not wrapped in the required tablist structure; this is not the Project N learner dashboard.';
-    }
-
-    if (platform === 'Iomad' && pageName === 'dashboard' &&
-            violation.id === 'listitem' &&
-            violation.nodes.every(node => node.html.includes('<li class="nav-item">') &&
-                node.target.some(target => target.includes('nav-item')))) {
-        return 'Iomad core company-administration dashboard tab list has list-item semantics inconsistent with its ARIA tab role.';
     }
 
     if (platform === 'Iomad' && pageName === 'dashboard' &&

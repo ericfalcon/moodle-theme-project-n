@@ -198,16 +198,30 @@ const contextChanges = (list, page) => {
  * The page remains core-rendered; these narrowly scoped changes repair its
  * tab list, card list, progress names, decorative-image role and filter names.
  */
-const repairMyCourses = () => {
-    if (!document.body.classList.contains('page-mycourses')) {
-        return;
-    }
-
+/**
+ * Gives native Bootstrap tab lists their required presentation wrappers.
+ * This also covers Iomad company-administration tabs on the dashboard.
+ */
+const repairTabLists = () => {
     document.querySelectorAll('.nav-tabs[role="tablist"] > li.nav-item').forEach((item) => {
         if (item.querySelector('[role="tab"]')) {
             item.setAttribute('role', 'presentation');
         }
     });
+};
+
+/**
+ * Repairs known ARIA defects in Moodle's native My courses overview.
+ *
+ * The page remains core-rendered; these narrowly scoped changes repair its
+ * card list, progress names, decorative-image role and filter names.
+ *
+ * @param {string} progresslabel Accessible fallback name for course progress.
+ */
+const repairMyCourses = (progresslabel) => {
+    if (!document.body.classList.contains('page-mycourses')) {
+        return;
+    }
 
     document.querySelectorAll('[data-region="card-deck"][role="list"]').forEach((deck) => {
         const wrappers = [...deck.children];
@@ -216,23 +230,34 @@ const repairMyCourses = () => {
             return;
         }
         wrappers.forEach((wrapper) => {
+            // Moodle/Iomad may insert BR separators between cards. They are not
+            // list items and must never receive an ARIA listitem role.
+            if (wrapper.tagName === 'BR') {
+                wrapper.removeAttribute('role');
+                return;
+            }
             wrapper.setAttribute('role', 'listitem');
-            wrapper.querySelectorAll('.dashboard-card[role="listitem"]').forEach((card) => {
-                card.removeAttribute('role');
-            });
+            // The column wrapper is the list item; the nested card is not.
+            wrapper.querySelectorAll('.dashboard-card[role="listitem"], .course-card[role="listitem"]')
+                .forEach((card) => card.removeAttribute('role'));
         });
     });
 
     document.querySelectorAll('.dashboard-card .progress-bar[role="progressbar"]').forEach((bar) => {
-        const title = bar.closest('.dashboard-card')?.querySelector('.coursename a, .coursename');
-        if (!title) {
-            return;
+        const card = bar.closest('.dashboard-card');
+        const title = card && [...card.querySelectorAll(
+            '.coursename a, .coursename, a[href*="/course/view.php"]'
+        )].find((element) => (element.textContent || '').trim());
+        if (title) {
+            if (!title.id) {
+                const nextId = document.querySelectorAll('[id^="projectn-course-progress-label-"]').length + 1;
+                title.id = 'projectn-course-progress-label-' + nextId;
+            }
+            bar.setAttribute('aria-labelledby', title.id);
+        } else if (progresslabel) {
+            // Iomad 4.5 uses a different course-card title structure.
+            bar.setAttribute('aria-label', progresslabel);
         }
-        if (!title.id) {
-            const nextId = document.querySelectorAll('[id^="projectn-course-progress-label-"]').length + 1;
-            title.id = 'projectn-course-progress-label-' + nextId;
-        }
-        bar.setAttribute('aria-labelledby', title.id);
     });
 
     document.querySelectorAll('img[role="presentation"][alt]:not([alt=""])').forEach((image) => {
@@ -253,7 +278,8 @@ const repairMyCourses = () => {
 const later = (texts) => {
     const run = () => {
         repairUserMenuName();
-        repairMyCourses();
+        repairTabLists();
+        repairMyCourses(texts.progress);
         contextChanges(texts.updates, texts.changes);
         emptySelections();
         resizeHandles();
@@ -282,6 +308,7 @@ export const init = (names = {}, menus = {site: '', page: ''}, texts = {}) => {
         repair(document, names);
         nameMenus(menus);
         repairUserMenuName();
-        repairMyCourses();
+        repairTabLists();
+        repairMyCourses(texts.progress);
     });
 };

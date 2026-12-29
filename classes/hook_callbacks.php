@@ -47,6 +47,7 @@ class hook_callbacks {
                 [
                     'updates' => get_string('repairupdates', 'theme_projectn'),
                     'changes' => get_string('repairchanges', 'theme_projectn'),
+                    'progress' => get_string('courseprogress', 'theme_projectn'),
                 ],
             ]);
         }

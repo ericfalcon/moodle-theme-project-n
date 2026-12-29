@@ -47,3 +47,4 @@ $string['sitehomecatalogue'] = 'Explore courses';
 $string['mycourseseyebrow'] = 'Your learning space';
 $string['mycoursesdescription'] = 'Find the courses available to you. Use the search and filters to narrow the list.';
 $string['mycoursesdashboard'] = 'Back to dashboard';
+$string['courseprogress'] = 'Course progress';
