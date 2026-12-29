@@ -66,7 +66,20 @@ async function assertFirstImpressionPage(page, pageName) {
         if (await page.locator('br[role="listitem"]').count() !== 0) {
             throw new Error('A BR separator must not be assigned the ARIA listitem role.');
         }
-        const unnamedProgress = page.locator('.dashboard-card .progress-bar[role="progressbar"]:not([aria-label]):not([aria-labelledby])');
+        // The ARIA repair is loaded as an AMD module. Moodle and Iomad may finish
+        // rendering their native course cards after DOMContentLoaded, so wait for
+        // the repair rather than racing the module initialisation in this assertion.
+        await page.waitForFunction(() => {
+            const unnamed = document.querySelectorAll(
+                '.dashboard-card .progress-bar[role="progressbar"]:not([aria-label]):not([aria-labelledby])'
+            );
+            return unnamed.length === 0;
+        }, null, {timeout: 10000}).catch(() => {
+            throw new Error('The native course progress indicators did not receive accessible names after ARIA repair.');
+        });
+        const unnamedProgress = page.locator(
+            '.dashboard-card .progress-bar[role="progressbar"]:not([aria-label]):not([aria-labelledby])'
+        );
         if (await unnamedProgress.count() !== 0) {
             throw new Error('Every native course progress indicator must have an accessible name.');
         }
