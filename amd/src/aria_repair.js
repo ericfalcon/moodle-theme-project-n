@@ -342,16 +342,7 @@ const repairMyCourses = (progresslabel) => {
         image.removeAttribute('role');
     });
 
-    ['#groupingdropdown', '#sortingdropdown', '#displaydropdown'].forEach((selector) => {
-        document.querySelectorAll(selector).forEach((control) => {
-            const visibleText = (control.innerText || control.textContent || '').replace(/\s+/g, ' ').trim();
-            const accessibleName = control.getAttribute('aria-label') || '';
-            if (visibleText && accessibleName &&
-                    !accessibleName.toLocaleLowerCase().includes(visibleText.toLocaleLowerCase())) {
-                control.setAttribute('aria-label', (visibleText + ' ' + accessibleName).trim());
-            }
-        });
-    });
+
 };
 const later = (texts) => {
     const watchCourseStatus = statusMessages();
