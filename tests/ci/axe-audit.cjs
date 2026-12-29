@@ -310,7 +310,7 @@ async function verifyNavigationAndUserMenu(page, width, pageName) {
     await page.waitForFunction(() => {
         const changes = document.querySelectorAll('.singleselect select, .urlselect select, select.urlselect');
         return changes.length === 0 || [...changes].every(control =>
-            (control.getAttribute('aria-describedby') || '').split(/\\s+/).includes('projectn-note-changes')
+            (control.getAttribute('aria-describedby') || '').split(/\s+/).includes('projectn-note-changes')
         );
     }, null, { timeout: 5000 });
 
