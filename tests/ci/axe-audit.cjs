@@ -656,16 +656,27 @@ async function verifyNavigationAndUserMenu(page, width, pageName) {
         }
     }
 
-    const ariaRepairs = await page.evaluate(() => ({
-        unnamedMoremenus: [...document.querySelectorAll('nav.moremenu')]
-            .filter(menu => !menu.getAttribute('aria-label')?.trim() && !menu.getAttribute('aria-labelledby'))
-            .length,
-        invalidAriaHidden: document.querySelectorAll('[aria-hidden="1"]').length,
-        brokenAriaControls: [...document.querySelectorAll('[aria-controls]')].filter(element =>
-            element.getAttribute('aria-controls').split(/\s+/).some(id => !document.getElementById(id))
-        ).length,
-    }));
-    if (ariaRepairs.unnamedMoremenus || ariaRepairs.invalidAriaHidden || ariaRepairs.brokenAriaControls) {
+    const ariaRepairs = await page.evaluate(() => {
+        const brokenAriaControls = [...document.querySelectorAll('[aria-controls]')].flatMap(element => {
+            const controls = element.getAttribute('aria-controls') || '';
+            return controls.split(/\s+/).filter(id => id && !document.getElementById(id)).map(missingId => ({
+                tagName: element.tagName.toLowerCase(),
+                id: element.id || '',
+                className: String(element.className || ''),
+                ariaControls: controls,
+                missingId,
+                html: element.outerHTML.slice(0, 500),
+            }));
+        });
+        return {
+            unnamedMoremenus: [...document.querySelectorAll('nav.moremenu')]
+                .filter(menu => !menu.getAttribute('aria-label')?.trim() && !menu.getAttribute('aria-labelledby'))
+                .length,
+            invalidAriaHidden: document.querySelectorAll('[aria-hidden="1"]').length,
+            brokenAriaControls,
+        };
+    });
+    if (ariaRepairs.unnamedMoremenus || ariaRepairs.invalidAriaHidden || ariaRepairs.brokenAriaControls.length) {
         throw new Error('Project N ARIA repairs are incomplete on ' + pageName + ': ' + JSON.stringify(ariaRepairs));
     }
 
@@ -768,15 +779,31 @@ async function verifyNavigationAndUserMenu(page, width, pageName) {
         await nativeNavigationToggle.click();
         await page.waitForFunction(() => {
             const drawer = document.querySelector('#theme_boost-drawers-primary');
-            return drawer?.classList.contains('show');
-        }, null, {timeout: 5000});
-        // Toggle from the header control itself. Boost's internal close control differs
-        // between Moodle generations, while the native header toggle is shared.
+            const toggle = document.querySelector(
+                '.navbar .navbar-toggler[data-target="theme_boost-drawers-primary"]'
+            );
+            const closeButton = drawer?.querySelector('.drawerheader .drawertoggle');
+            return drawer?.classList.contains('show') &&
+                toggle?.getAttribute('aria-expanded') === 'true' &&
+                closeButton && !closeButton.classList.contains('hidden');
+        }, null, {timeout: 5000}).catch(() => {
+            throw new Error('The native Boost primary drawer did not finish opening on ' + pageName +
+                ' at ' + width + ' px.');
+        });
+        // Wait for the opening transition before toggling again. Boost 4.5 reveals
+        // its internal close control only after the drawer transition completes.
         await nativeNavigationToggle.click();
         await page.waitForFunction(() => {
             const drawer = document.querySelector('#theme_boost-drawers-primary');
-            return !drawer || !drawer.classList.contains('show');
-        }, null, {timeout: 5000});
+            const toggle = document.querySelector(
+                '.navbar .navbar-toggler[data-target="theme_boost-drawers-primary"]'
+            );
+            return (!drawer || !drawer.classList.contains('show')) &&
+                toggle?.getAttribute('aria-expanded') === 'false';
+        }, null, {timeout: 5000}).catch(() => {
+            throw new Error('The native Boost primary drawer did not close from its header toggle on ' +
+                pageName + ' at ' + width + ' px.');
+        });
     }
 
     await userMenuToggle.click();
