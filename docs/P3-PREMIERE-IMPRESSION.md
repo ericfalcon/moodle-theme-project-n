@@ -83,15 +83,29 @@ Les workflows qualité et intégration/accessibilité ont terminé avec succès 
 - Iomad 4.5 et 5.2 signalent néanmoins une violation mineure `aria-allowed-role` sur l'autocomplétion d'administration des entreprises. Elle est identifiée comme dette du code natif Iomad et reste visible dans `platformCoreExclusions` ; elle n'est pas attribuée au thème.
 - Les exclusions restantes concernent principalement les templates natifs de l'index des cours et les landmarks des pages d'activités, hors de la refonte des trois pages d'entrée.
 
-Les rapports ne contiennent pas de captures systématiques des pages réussies. Le script CI est donc complété pour produire des captures de revue sur les trois pages, pour les comptes administrateur et apprenant, à 390 et 1280 CSS px. Moodle 5.3 produit également des captures sombres en activant temporairement le mécanisme natif `data-bs-theme="dark"` et en vérifiant le token de surface sombre. Cette simulation vérifie le rendu du thème ; elle ne remplace pas un test manuel du sélecteur de mode natif.
+Les rapports ne contiennent pas de captures systématiques des pages réussies. Le script CI produit des captures de revue sur les trois pages, pour les comptes administrateur et apprenant, à 390 et 1280 CSS px. Les captures 390 px montrent désormais le viewport réel (et non une capture pleine page où la barre fixe apparaissait artificiellement au milieu du document) ; les captures 1280 px restent en pleine page. Avant chaque capture, le script retire le focus résiduel du menu utilisateur et ferme les infobulles transitoires. Moodle 5.3 produit également des captures sombres en activant temporairement le mécanisme natif `data-bs-theme="dark"` et en vérifiant le token de surface sombre. Cette simulation vérifie le rendu du thème ; elle ne remplace pas un test manuel du sélecteur de mode natif.
+
+
+### Revue visuelle initiale — 29 décembre 2026
+
+La revue des captures Moodle 5.3 (administrateur et apprenant, 390/1280 px, clair/sombre) fait ressortir les points suivants :
+
+- **Accueil :** le panneau d'orientation est lisible et les cours restent immédiatement repérables. Les actions d'administration visibles sur le compte administrateur sont natives et liées à son mode d'édition.
+- **Tableau de bord :** les cartes rapides Project N et le bloc natif block_myoverview présentent les mêmes cours. Les deux surfaces ont des usages potentiellement distincts (accès direct d'un côté, filtres et progression de l'autre), mais leur hiérarchie et leur complémentarité doivent être clarifiées avant de modifier la présentation apprenant ou formateur.
+- **État vide :** sur un compte sans cours, le panneau vide Project N répétait le message déjà fourni par block_myoverview. Le renderer ne produit désormais plus ce panneau dans cet état ; le bloc natif reste l'unique source du message vide.
+- **Navigation desktop :** la navigation primaire Boost et la barre Project N affichent plusieurs destinations communes. Il faut examiner les nœuds natifs et les possibilités d'extension avant toute suppression CSS, afin de ne pas masquer les liens d'administration ou les entrées ajoutées par les sites.
+- **Mode sombre :** les surfaces et cartes restent cohérentes. Les liens de cours sont davantage soulignés dans les rendus sombres ; vérifier qu'il s'agit bien d'un état de lien voulu et homogène, sans affaiblir les repères de lien.
+
+Cette revue visuelle reste partielle : elle porte sur Moodle 5.3 et les captures disponibles, pas sur les quatre plateformes ni sur le zoom 200 %, les lecteurs d'écran ou le sélecteur de mode natif. La nouvelle capture mobile est volontairement limitée au viewport de 390 px pour représenter correctement la navigation fixe.
 
 ## Étapes suivantes
 
-1. Relancer la CI complète après ajout des captures de revue et vérifier le SHA exact.
-2. Examiner les captures des quatre environnements, en distinguant les vues apprenant et administrateur.
-3. Ajuster la composition visuelle à partir des rendus mobile et desktop ; vérifier notamment le bas de page avec la navigation mobile fixe.
-4. Traiter les états vides, les cours masqués/terminés et les comptes multi-rôles sans modifier les règles métier.
-5. Compléter les contrôles clavier, zoom 200 %, mode sombre natif et lecteurs d'écran avant proposition de fusion.
+1. Vérifier la CI du dernier SHA après neutralisation du focus dans les captures et suppression du panneau vide redondant.
+2. Examiner les nouvelles captures du viewport mobile et les captures desktop sur les quatre plateformes.
+3. Clarifier la complémentarité entre les cartes rapides Project N et le bloc natif block_myoverview.
+4. Étudier la duplication visuelle entre la navigation Boost desktop et la navigation globale Project N sans masquer les entrées natives.
+5. Traiter les états vides, les cours masqués/terminés et les comptes multi-rôles sans modifier les règles métier.
+6. Compléter les contrôles clavier, zoom 200 %, mode sombre natif et lecteurs d'écran avant proposition de fusion.
 
 ## Garde-fous
 
