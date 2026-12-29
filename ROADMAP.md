@@ -368,3 +368,12 @@ La dernière CI a réussi les contrôles de qualité PHP, ainsi que l'intégrati
 ## P3 — Préparation de la revue visuelle — 29 décembre 2026
 
 Les rapports axe-core des trois premières pages sont sans violation bloquante sur Moodle 4.5/5.3 et Iomad 4.5/5.2. Une anomalie mineure propre à l'autocomplétion d'administration Iomad reste identifiée comme dette de la plateforme. Le script CI produit désormais des captures de revue des pages Accueil, Tableau de bord et Mes cours, pour les vues administrateur et apprenant, en mobile (390 px) et desktop (1280 px), avec captures sombres supplémentaires sur Moodle 5.3. La revue visuelle humaine reste à effectuer ; la PR #17 n'est pas fusionnée.
+
+
+## P3 — Revue visuelle initiale et état vide — 29 décembre 2026
+
+La première revue des captures Moodle 5.3 confirme que l'accueil est lisible sur mobile et desktop. Elle met en évidence un état vide redondant sur le tableau de bord lorsque le compte ne possède aucun cours : le panneau Project N répétait le message du bloc natif `block_myoverview`. Le renderer laisse désormais le bloc natif porter seul cet état ; Playwright vérifie cette règle.
+
+Le script de capture a également été corrigé : focus résiduel et infobulles neutralisés, captures mobiles prises sur le viewport réel pour représenter correctement la navigation fixe, captures desktop conservées en pleine page.
+
+**À poursuivre :** vérifier la CI sur le dernier SHA et examiner les nouvelles captures ; clarifier la complémentarité entre cartes rapides Project N et bloc natif de cours ; analyser la double navigation desktop Boost/Project N sans supprimer les entrées natives. PR #17 reste en brouillon et non fusionnée.
