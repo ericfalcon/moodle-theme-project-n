@@ -357,3 +357,14 @@ Ces éléments ont été retirés. Les tests apprenant courants vérifient maint
 - **Tests lancés :** aucun test runtime local disponible dans cette opération. La CI de la PR doit établir la validité des fixtures, la syntaxe PHP et le comportement des quatre plateformes.
 - **Anomalies / limites :** les parcours de dépôt Devoir, création/réponse Forum et tentative Test ne sont pas encore simulés ; cette tranche couvre leurs pages natives de consultation. Les modules doivent être présents et activés dans les quatre plateformes de référence.
 - **Prochaine action :** ouvrir la PR, suivre tous les jobs sur le SHA exact, corriger les défauts de fixture ou d'audit, puis seulement annoncer la validation. Ne pas fusionner sans autorisation explicite.
+
+
+## 29 décembre 2026 — PR #15 : alignement des fixtures sur Épure
+
+- **PR :** [#15 — Auditer les pages natives Devoir, Forum et Test](https://github.com/ericfalcon/moodle-theme-project-n/pull/15), branche `test/p2.2-assignment-forum-quiz`.
+- **Diagnostic CI initial :** PHPUnit réussissait sur les quatre plateformes, mais l'étape `prepare-learner.php` échouait sur les quatre avec une erreur d'écriture en base. Playwright et axe-core n'étaient donc pas exécutés.
+- **Référence Épure :** `tests/behat/preaudit.feature` crée Devoir, Forum et Test avec les fixtures natives Behat et des tables minimales. Épure audite ensuite les pages natives apprenant et enseignant ; les interactions (tentative de quiz, discussion, édition du dépôt et correction) sont préparées séparément.
+- **Correction appliquée :** suppression des longues configurations manuelles des trois modules dans `prepare-learner.php`. Les fixtures ne transmettent plus que le nom et laissent les formulaires natifs Moodle compléter les paramètres par défaut. Les contrôles d'existence des modules, la récupération des cmid et l'export vers Playwright sont conservés.
+- **Limite du diagnostic :** le log initial ne fournit pas la requête SQL ni le nom du champ fautif. Ne pas attribuer l'échec à un paramètre précis sans nouveau résultat probant.
+- **Commit de correction :** `0c544aa5ca996b1bfb1b771cac74db114cf1688c`.
+- **Suite immédiate :** attendre la nouvelle matrice CI sur Moodle 4.5/5.3 et Iomad 4.5/5.2. Vérifier que la préparation termine avant d'interpréter les résultats Playwright/axe-core. PR non fusionnée ; aucune autorisation de fusion donnée.
