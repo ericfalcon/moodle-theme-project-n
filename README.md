@@ -9,7 +9,7 @@
 
 ## Vision
 
-Project N vise à proposer une expérience Moodle plus claire, moderne et cohérente, inspirée de certains principes ergonomiques de Chamilo : cours lisibles, navigation peu profonde et interfaces orientées vers les actions. Il ne s'agit ni de reproduire son apparence ni de reprendre son modèle pédagogique.
+Project N vise à proposer une expérience Moodle plus claire, moderne et cohérente. **Chamilo 1.x constitue la référence ergonomique explicite du projet** : simplicité de lecture, organisation immédiatement compréhensible, navigation directe, repérage visuel des espaces et accès évident aux actions. Cette inspiration concerne les trois profils — apprenant, formateur et administrateur — et doit être visible dans l'architecture de l'information comme dans l'interface, pas seulement dans quelques détails graphiques. Il ne s'agit ni de copier l'identité visuelle de Chamilo ni de reprendre son architecture technique ou son modèle pédagogique. Chamilo 2.x n'est pas la référence retenue.
 
 Moodle reste le moteur pédagogique : cours, sections, activités, ressources, rôles, capacités, formulaires et mécanismes natifs sont conservés. Project N repense prioritairement la navigation, la présentation et les parcours des trois profils : apprenant, formateur et administrateur.
 
@@ -29,6 +29,8 @@ Le thème cible Moodle en priorité et prend en compte Iomad dès l'architecture
 8. **Progressivité et maintenabilité** : privilégier les API et composants stables, limiter les surcharges de templates et documenter celles qui sont nécessaires.
 9. **Autonomie** : le thème fonctionne sans plugin compagnon obligatoire.
 10. **Mesure par l'usage** : les choix ergonomiques sont confrontés à des tests utilisateurs.
+11. **Référence ergonomique Chamilo 1.x** : reprendre clairement sa simplicité d'organisation et de navigation pour les trois profils, sans copier son apparence ni son fonctionnement métier.
+12. **Repérage par les icônes** : utiliser les icônes Font Awesome (`fa-...`) fournies par la version Moodle/Iomad cible lorsqu'elles facilitent l'identification des espaces et des actions ; conserver un libellé visible pour les actions importantes et un nom accessible pour les icônes seules.
 
 ## Les trois espaces
 
