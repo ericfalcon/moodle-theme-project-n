@@ -27,9 +27,16 @@ final class learner_dashboard_test extends \advanced_testcase {
         $this->setUser($user);
 
         global $PAGE;
+        $PAGE->set_url('/my/');
         $PAGE->set_pagetype('my-index');
         $this->assertTrue(learner_dashboard::applies($PAGE));
 
+        // The native My courses page has the same Moodle page type but a distinct URL.
+        $PAGE->set_url('/my/courses.php');
+        $PAGE->set_pagetype('my-index');
+        $this->assertFalse(learner_dashboard::applies($PAGE));
+
+        $PAGE->set_url('/course/view.php', ['id' => 42]);
         $PAGE->set_pagetype('course-view');
         $this->assertFalse(learner_dashboard::applies($PAGE));
     }
