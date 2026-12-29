@@ -657,17 +657,27 @@ async function verifyNavigationAndUserMenu(page, width, pageName) {
     }
 
     const ariaRepairs = await page.evaluate(() => {
-        const brokenAriaControls = [...document.querySelectorAll('[aria-controls]')].flatMap(element => {
-            const controls = element.getAttribute('aria-controls') || '';
-            return controls.split(/\s+/).filter(id => id && !document.getElementById(id)).map(missingId => ({
-                tagName: element.tagName.toLowerCase(),
-                id: element.id || '',
-                className: String(element.className || ''),
-                ariaControls: controls,
-                missingId,
-                html: element.outerHTML.slice(0, 500),
-            }));
-        });
+        const brokenAriaControls = [...document.querySelectorAll('[aria-controls]')]
+            // TinyMCE creates split-menu panels lazily, only when the parent toolbar
+            // control is activated. Its chevron buttons are permanently removed from
+            // the tab order (tabindex="-1") and may temporarily reference a menu
+            // that does not exist yet. Do not treat these transient editor internals
+            // as broken Project N repairs; all other IDREFs must resolve.
+            .filter(element => !(
+                element.matches('.tox-tbtn.tox-split-button__chevron[tabindex="-1"]') &&
+                element.closest('.tox-tinymce')
+            ))
+            .flatMap(element => {
+                const controls = element.getAttribute('aria-controls') || '';
+                return controls.split(/\s+/).filter(id => id && !document.getElementById(id)).map(missingId => ({
+                    tagName: element.tagName.toLowerCase(),
+                    id: element.id || '',
+                    className: String(element.className || ''),
+                    ariaControls: controls,
+                    missingId,
+                    html: element.outerHTML.slice(0, 500),
+                }));
+            });
         return {
             unnamedMoremenus: [...document.querySelectorAll('nav.moremenu')]
                 .filter(menu => !menu.getAttribute('aria-label')?.trim() && !menu.getAttribute('aria-labelledby'))
