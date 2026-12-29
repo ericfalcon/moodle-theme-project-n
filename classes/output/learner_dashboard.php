@@ -215,10 +215,16 @@ class learner_dashboard {
         }
         unset($upcomingaction);
 
-        // Read the unread notification count from Moodle's native message API.
-        // Notification delivery, preferences and the notification drawer remain
-        // entirely under Moodle's control.
-        $unreadnotificationcount = \core_message\external\get_unread_notification_count::execute((int) $USER->id);
+        // Count unread notifications from Moodle's native notifications table.
+        // Do not call the external API's execute() method from a renderer: its
+        // validate_context() resets the page output and can add body classes
+        // after the HTTP response header has already started.
+        // This is the same recipient/read-state filter used by Moodle's API.
+        $unreadnotificationcount = $DB->count_records_select(
+            'notifications',
+            'useridto = :useridto AND timeread IS NULL',
+            ['useridto' => (int) $USER->id]
+        );
 
         return [
             'hasnotifications' => true,
