@@ -85,8 +85,16 @@ async function assertFirstImpressionPage(page, pageName) {
         }
     }
     if (pageName === 'dashboard' || pageName === 'learner-dashboard') {
-        if (await page.locator('.projectn-course-dashboard').count() < 1) {
-            throw new Error('The role-aware Project N dashboard presentation is missing.');
+        const projectnDashboard = page.locator('.projectn-course-dashboard');
+        if (await projectnDashboard.count() < 1) {
+            // With no learner or teaching courses, the native overview block
+            // already provides the empty state. Do not require a second,
+            // duplicated Project N empty panel above it.
+            const nativeOverview = page.locator('.block_myoverview').first();
+            if (await nativeOverview.count() !== 1 || !(await nativeOverview.isVisible()) ||
+                    await page.locator('.projectn-learner-dashboard__empty').count() !== 0) {
+                throw new Error('A dashboard without course assignments must retain the native overview empty state only.');
+            }
         }
         const cards = page.locator('.projectn-course-card');
         for (const card of await cards.all()) {
