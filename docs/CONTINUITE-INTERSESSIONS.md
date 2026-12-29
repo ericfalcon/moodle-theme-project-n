@@ -393,3 +393,112 @@ Le run `52508949260` sur le SHA `75d2052b2ce313dfacaba4c19bbadebf1ab113fb` a ter
 Le test ne doit pas exiger la destruction immédiate du nœud DOM Bootstrap : les versions Bootstrap 4 et 5 peuvent conserver un tooltip masqué après `hide()`. La correction ferme explicitement les instances initialisées (API Bootstrap 5 ou plugin jQuery Bootstrap 4), attend la fin des animations puis vérifie que les infobulles ne sont plus visibles. Les nœuds transitoires masqués sont ensuite retirés du seul contexte navigateur isolé de l'audit. Les contrôles ARIA et les règles axe-core restent inchangés.
 
 **Validation attendue :** nouvelle matrice sur les quatre plateformes. Vérifier que Moodle 5.3 atteint les audits axe-core Devoir, Forum et Test, puis examiner toutes les violations et exclusions enregistrées. Cette correction de test ne constitue pas encore une validation de l'accessibilité des pages.
+
+## Reprise du 29 décembre 2026 — chantier première impression
+
+- **Branche / base :** `feature/p3-first-impression-pages`, créée depuis `main`.
+- **Périmètre prioritaire confirmé :** accueil du site, tableau de bord personnel et Mes cours, car ce sont les premières pages visibles du parcours.
+- **Documentation consultée :** `docs/P0-CADRAGE.md`, `docs/P2-ESPACE-APPRENANT.md`, `docs/P1-NAVIGATION-GLOBALE.md` et `ROADMAP.md`.
+- **Fichiers modifiés :** `scss/projectn.scss` (première couche visuelle ciblée) ; nouveau document `docs/P3-PREMIERE-IMPRESSION.md`.
+- **Vérification du DOM Moodle :** sur Moodle 5.3, `public/index.php` définit le layout `frontpage` et le type `site-index`. `public/my/courses.php` définit le layout `mycourses`, ajoute la classe de corps `page-mycourses`, mais utilise le type `my-index` comme le tableau de bord. Le CSS de Mes cours est donc ciblé par `body.page-mycourses`.
+- **Limite :** la première couche CSS est committée mais n'a pas encore été testée visuellement ni validée par la CI sur les quatre plateformes. Les sélecteurs de cours doivent être confrontés au DOM réel de chaque environnement.
+- **Prochaine action :** poursuivre la composition visuelle des trois pages, puis exécuter la CI complète et inspecter les rendus responsive/accessibilité. Ne pas fusionner sans autorisation.
+
+
+## Deuxième tranche P3 — 29 décembre 2026
+
+- **Branche :** `feature/p3-first-impression-pages`, PR #17 ; modifications regroupées dans un seul commit avant le déclenchement de la CI.
+- **Navigation principale :** quatre destinations explicites et distinctes — Accueil, Tableau de bord, Mes cours, Calendrier. Le profil reste dans le menu utilisateur natif. L'état `aria-current="page"` distingue désormais Accueil de Tableau de bord.
+- **Accueil :** ajout d'un panneau d'orientation sans titre redondant ; les personnes connectées disposent de raccourcis vers Mes cours et le tableau de bord, les visiteurs vers la connexion et le catalogue natif.
+- **Mes cours :** ajout d'un texte d'orientation et d'un retour au tableau de bord ; recherche, filtres, tris et liste restent natifs.
+- **Tableau de bord :** suppression du second lien redondant vers le même cours dans chaque carte ; le titre est le lien principal, les actions de gestion formateur restent séparées et conditionnées par les capacités Moodle/Iomad.
+- **Tests :** PHPUnit de la navigation renforcé (destinations, URL d'accueil `/` et `/index.php`, état courant de chaque page) ; Playwright vérifie les quatre destinations, leur ordre, l'état courant, la présence des panneaux et du tableau de bord pour les comptes administrateur et apprenant.
+- **Présentation :** styles communs des panneaux, cibles tactiles de 44 px, adaptations mobiles, couleurs sémantiques et respect des variables du thème. Pas de dépendance distante.
+- **À vérifier après CI :** captures et DOM réels Moodle 4.5/5.3 et Iomad 4.5/5.2 ; mode sombre, zoom 200 %, navigation clavier et lecteurs d'écran. Aucune refonte n'est déclarée terminée avant cette revue.
+
+
+La revue de code a aussi mis en évidence que Moodle 5.3 utilise `pagetype=my-index` à la fois pour `/my/` et `/my/courses.php`. `learner_dashboard::applies()` est donc maintenant restreint aux URL natives du tableau de bord (`/my/` et `/my/index.php`). Un test PHPUnit vérifie explicitement que la page Mes cours ne reçoit pas la présentation du tableau de bord ; Playwright vérifie également cette séparation. La correction est portée par le commit `ec542aba63209fe1c734b795a0e5a780336fa058`.
+
+
+## Compléments de robustesse P3 — 29 décembre 2026
+
+- La page `my/courses.php` partage le `pagetype=my-index` du tableau de bord. `learner_dashboard::applies()` est restreint aux URL `/my/` et `/my/index.php` ; un test PHPUnit et un contrôle Playwright empêchent l'injection du tableau de bord dans Mes cours.
+- Le module `theme_projectn/aria_repair` répare, uniquement sur `body.page-mycourses`, les défauts ARIA observés dans les gabarits natifs : rôle des onglets, sémantique de la liste de cartes, nom des barres de progression, rôle des images avec texte alternatif et correspondance entre nom accessible et libellé visible des filtres. Source AMD et build sont alignés.
+- `tests/ci/prepare-learner.php` active l'accueil natif du site et fixe la préférence d'accueil des comptes de test sur `HOMEPAGE_SITE`, afin que Moodle 5.3+ ne redirige pas artificiellement les audits vers `/my/` lorsque My home est désactivé.
+- La classe `page-mycourses` a été vérifiée dans les sources des quatre plateformes de référence : Moodle 4.5/5.3 et Iomad 4.5/5.2.
+
+- Le correctif des sélecteurs de changement de contexte couvre les deux formes DOM : `.singleselect select` et `select.singleselect`, ainsi que `.urlselect select` et `select.urlselect`. Sur Mes cours, les conteneurs de cartes vides perdent le rôle `list` ; ceux qui contiennent des éléments exposent un `listitem` sur chaque conteneur direct, sans imbrication de `listitem`.
+
+
+## Suite P3 — 29 décembre 2026
+
+- **CI observée sur le commit** `0b9cd20e02e9918b1d5aa46132003e74138c15d6` : qualité PHP réussie ; Moodle 4.5 et Moodle 5.3 réussis ; Iomad 4.5 et Iomad 5.2 en échec sur l'assertion Playwright des noms accessibles des barres de progression.
+- **Diagnostic :** l'échec se produit avant axe-core. Le test interrogeait les barres immédiatement après `DOMContentLoaded`, alors que la réparation ARIA est chargée par AMD et peut s'exécuter ensuite. Le contrôle a été rendu asynchrone et attend jusqu'à 10 secondes que les barres présentes aient un nom accessible ; si la réparation ne se produit pas, le test échoue toujours.
+- **Tableau de bord :** ajout d'un lien d'action explicite « Accéder au cours » sur chaque carte apprenant et formateur. Son nom accessible inclut le titre du cours ; les raccourcis formateur (participants, notes, paramètres) restent des actions séparées.
+- **Commits ajoutés après la CI :** `f6cbc8efbaff40dff059803edaa058bff3f9556b` (attente de la réparation ARIA) et `6de89d7b1b5bfc44351e90f4e5e4d359e59c299f` (actions d'accès aux cours).
+- **État :** corrections regroupées sur `feature/p3-first-impression-pages`, PR #17 toujours en brouillon. Ne pas déclencher une nouvelle CI avant d'avoir terminé le lot de code et sa revue préalable ; ne pas fusionner sans autorisation.
+
+
+## 2026-12-29 — P3 : correction des filtres du tableau de bord
+
+- Exploitation des rapports axe-core Moodle 5.3 : les trois filtres natifs de `block_myoverview` (Regroupement, Tri, Affichage) présentaient un nom accessible générique qui n'incluait pas le texte visible.
+- Suppression de l'exclusion de dette Moodle 5.3 pour `label-content-name-mismatch` sur ces contrôles.
+- Ajout d'une réparation ARIA ciblée dans `amd/src/aria_repair.js` et son build AMD : le texte visible est inclus dans `aria-label`, sans modifier le comportement du bloc.
+- Ajout d'une assertion Playwright sur les tableaux de bord administrateur et apprenant.
+- Les rapports CI précédents ne montrent aucune violation bloquante sur Accueil, Tableau de bord ou Mes cours. Les exclusions restantes concernent des anomalies de templates Moodle/Iomad hors du périmètre de ces trois pages.
+
+
+## 2026-12-29 — P3 : revue des rapports et préparation des captures visuelles
+
+- **Branche / SHA de départ :** `feature/p3-first-impression-pages` / `0f17f55d6002dcca3d320c115b9ba018ed9b959c`.
+- **CI vérifiée :** qualité PHP 8.1/8.2/8.3 réussie ; Moodle 4.5, Moodle 5.3, Iomad 4.5 et Iomad 5.2 réussis. Runs : [qualité](https://github.com/ericfalcon/moodle-theme-project-n/actions/runs/52548138776) et [plateformes/accessibilité](https://github.com/ericfalcon/moodle-theme-project-n/actions/runs/52548138754).
+- **Rapports axe-core :** aucune violation bloquante sur Accueil, Tableau de bord et Mes cours. Sur les tableaux de bord Iomad 4.5/5.2, une violation mineure `aria-allowed-role` touche le champ d'autocomplétion de l'administration des entreprises ; le rapport la classe en dette native Iomad, hors thème.
+- **Limite de preuve :** les rapports JSON actuels ne permettent pas de juger la composition visuelle. Les captures n'étaient produites qu'en cas de violation.
+- **Code ajouté dans cette reprise :** génération de captures de revue sur les trois pages, vues administrateur et apprenant, aux largeurs 390 et 1280 CSS px ; captures supplémentaires en mode sombre sur Moodle 5.3 avec vérification du token de surface.
+- **Fichiers concernés :** `tests/ci/axe-audit.cjs`, `docs/P3-PREMIERE-IMPRESSION.md`, `ROADMAP.md`.
+- **Tests :** validation syntaxique JavaScript effectuée avant écriture ; nouvelle CI à suivre sur le dernier SHA après regroupement des mises à jour.
+- **À ne pas confondre :** le mode sombre automatisé force temporairement le mécanisme natif `data-bs-theme="dark"` pour contrôler les tokens et capturer le rendu ; il ne valide pas le parcours manuel du sélecteur de thème.
+- **État :** PR #17 reste en brouillon. Aucune fusion dans `main`.
+
+
+## 2026-12-29 — P3 : première revue visuelle et correction de l'état vide
+
+- **Branche :** `feature/p3-first-impression-pages`.
+- **CI de référence :** commit `e676aa299e4886861e6f3831c6864c8d128ede38`, qualité PHP et matrice Moodle 4.5/5.3 + Iomad 4.5/5.2 réussies. Les captures sont récupérées depuis les artefacts du run `52559437295`.
+- **Revue effectuée :** captures Moodle 5.3 des trois pages, profils administrateur/apprenant, 390 et 1280 px, clair/sombre. Les vues montrent une navigation mobile cohérente, un accueil lisible, une répétition de l'état vide sur le tableau de bord sans cours et des destinations dupliquées entre la navigation Boost desktop et la navigation Project N.
+- **Correction de capture :** le script neutralise maintenant le focus résiduel du menu utilisateur et ferme les infobulles avant capture. Les captures 390 px utilisent le viewport réel afin que la barre fixe reste au bas de l'image ; les captures 1280 px restent en pleine page.
+- **Correction de présentation :** `core_renderer::full_header()` ne produit plus le panneau vide Project N lorsqu'aucun cours apprenant ou formateur n'est présent. Le bloc natif `block_myoverview` conserve seul son message d'état vide.
+- **Tests ajustés :** Playwright accepte l'absence du panneau Project N uniquement si le bloc natif `block_myoverview` est visible et qu'aucun panneau vide personnalisé redondant n'est rendu. Les contrôles des filtres natifs restent inchangés.
+- **Commits :** `d9d4004` (captures au repos et viewport mobile), `4c5d538` (état vide unique), `73c0851` (assertion Playwright), `35c0122` (documentation P3).
+- **À vérifier :** la CI doit être suivie sur le SHA le plus récent ; les captures régénérées doivent confirmer que l'état vide administrateur n'apparaît plus en double. La navigation desktop et la complémentarité des cartes rapides avec le bloc natif restent à étudier.
+- **État :** PR #17 reste ouverte, en brouillon et non fusionnée. Aucune fusion dans `main`.
+
+
+## 29 décembre 2026 — PR #17 : correction de la redondance du tableau de bord
+
+- **Constat visuel :** les captures review-learner-dashboard-390-light.png et review-learner-dashboard-1280-light.png du run 52585714541 montrent les mêmes cours dans les cartes Project N et dans le bloc natif block_myoverview.
+- **Décision :** conserver la liste apprenant dans le bloc natif Moodle, avec ses filtres, tris et préférences ; ne plus injecter de seconde liste Project N pour les cours suivis.
+- **Cours enseignés :** conserver les cartes Project N lorsqu'elles apportent des raccourcis de gestion (participants, notes, paramètres) contrôlés par les capacités Moodle/Iomad.
+- **Liens :** le titre reste l'unique lien d'accès au cours ; le second lien « Accéder au cours » est retiré des cartes formateur.
+- **Tests modifiés :** Playwright vérifie l'absence de panneau de cours apprenant redondant et l'absence de lien dupliqué vers le cours dans les cartes formateur.
+- **Validation :** les changements sont regroupés en un seul commit avant déclenchement de la CI. Ne pas fusionner la PR #17 sans autorisation explicite.
+
+
+## 29 décembre 2026 — PR #17 : repli apprenant et navigation desktop
+
+- **Tableau de bord :** présence de block_myoverview vérifiée via block_manager après chargement des blocs visibles. Si le bloc est présent, aucune liste apprenant Project N n'est ajoutée ; s'il est absent, le panneau apprenant Project N assure le repli uniquement lorsqu'il existe des inscriptions apprenant. Sans cours apprenant, aucun panneau de repli ni état vide Project N n'est rendu.
+- **Liens :** le titre reste l'unique lien d'accès dans les cartes apprenant et formateur.
+- **Navigation desktop :** les liens primaires Boost sont masqués à partir de 768 CSS px pour éviter la répétition ; le menu natif complet reste accessible dans son tiroir, dont le bouton d'ouverture est exposé sur tablette et desktop.
+- **Tests :** Playwright adapte l'assertion de présence des cartes à la configuration native réelle, vérifie le tiroir Boost et utilise un fixture hors écran pour tester l'annonce live sans modifier le bloc natif.
+- **Validation :** CI requise sur la nouvelle tête ; aucune fusion sans autorisation explicite.
+
+
+Le fallback apprenant est conditionné à la présence d'inscriptions apprenant ; un compte administrateur ou formateur sans inscription apprenant ne reçoit pas de panneau vide artificiel.
+
+
+## Revue complémentaire PR #17 — 29 décembre 2026
+
+- **Navigation desktop/tablette :** retrait du masquage CSS de `.navbar .primary-navigation` à partir de 768 px. La navigation native Boost doit rester visible : elle peut exposer « Administration du site » et des liens personnalisés propres au client, absents de la navigation de tâches Project N. Le tiroir natif reste disponible selon le comportement normal de Boost, sans forcer son ouverture comme substitut au menu principal.
+- **Réparations des filtres :** suppression de la seconde boucle de réparation des filtres Regroupement, Tri et Affichage dans `repairMyCourses()`. `repairOverviewDropdownNames()` devient l'unique implémentation et est appelée dans les cycles d'initialisation et de chargement ; source AMD et build sont alignés.
+- **Documentation du repli :** correction de la formulation « avec cours ou état vide ». Le panneau apprenant de repli n'existe que si des inscriptions apprenant sont présentes ; sans cours, aucun panneau Project N n'est rendu.
+- **Tests :** suppression de l'assertion qui imposait l'invisibilité de la navigation Boost et l'ouverture de son tiroir à partir de 768 px. Les contrôles natifs du menu utilisateur restent couverts. CI à relancer sur la tête finale ; PR #17 reste non fusionnée.

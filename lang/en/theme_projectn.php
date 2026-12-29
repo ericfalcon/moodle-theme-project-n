@@ -14,6 +14,7 @@ $string['primarynavigation'] = 'Moodle primary navigation';
 $string['secondarynavigation'] = 'Moodle secondary navigation';
 $string['navigationlandmark'] = 'Moodle navigation: {$a}';
 $string['home'] = 'Home';
+$string['dashboard'] = 'Dashboard';
 $string['courses'] = 'Courses';
 $string['calendar'] = 'Calendar';
 $string['menusite'] = 'Site menu';
@@ -36,3 +37,14 @@ $string['teacheractionsettings'] = 'Course settings';
 
 $string['repairupdates'] = 'The list is updated as soon as a choice is made.';
 $string['repairchanges'] = 'The page changes as soon as a choice is made.';
+
+$string['sitehomeeyebrow'] = 'Welcome';
+$string['sitehomedescription'] = 'Find the courses, resources and learning spaces available to you.';
+$string['sitehomecourses'] = 'Go to my courses';
+$string['sitehomedashboard'] = 'Dashboard';
+$string['sitehomelogin'] = 'Log in';
+$string['sitehomecatalogue'] = 'Explore courses';
+$string['mycourseseyebrow'] = 'Your learning space';
+$string['mycoursesdescription'] = 'Find the courses available to you. Use the search and filters to narrow the list.';
+$string['mycoursesdashboard'] = 'Back to dashboard';
+$string['courseprogress'] = 'Course progress';

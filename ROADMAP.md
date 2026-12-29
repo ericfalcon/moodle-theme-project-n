@@ -343,3 +343,50 @@ La tête `da6f62ae381edc501fc1ecc9b28467da6f3f9817` de `feature/p2-learner-works
 ## Reprise P3 — 27 décembre 2026
 
 La PR #6 a été fusionnée dans `main` (commit `2ed9674ffee3e4e035ae46562a2b280d980ab360`) : le tableau de bord distingue désormais les cours suivis et les cours enseignés, avec deux templates Mustache. La première tranche P3 est engagée sur `feature/p3-teacher-course-actions` : les cartes de cours enseignés exposent des raccourcis natifs vers les participants, le rapport de notes et les paramètres, chacun conditionné par les capacités effectives dans le contexte du cours. Les libellés français du tableau de bord ont été ramenés au vocabulaire générique Moodle ; les chaînes du thème restent personnalisables avec `tool_customlang`, sans reproduire le moteur spécialisé d'Épure. Voir [docs/P3-ESPACE-FORMATEUR.md](docs/P3-ESPACE-FORMATEUR.md). Cette tranche n'est pas considérée comme validée avant réussite de la CI complète et vérification des parcours navigateur.
+
+## Mise à jour P3 — 29 décembre 2026 : premières pages visibles
+
+Le chantier de première impression est engagé sur `feature/p3-first-impression-pages`, depuis `main`. Il couvre l'accueil du site, le tableau de bord personnel et Mes cours. Une première couche SCSS ciblée a été ajoutée pour les pages natives, et la hiérarchie des cartes du tableau de bord est renforcée. Le document de suivi est [P3-PREMIERE-IMPRESSION.md](docs/P3-PREMIERE-IMPRESSION.md).
+
+Cette première tranche n'est pas une refonte achevée : les sélecteurs doivent être vérifiés sur les environnements Moodle/Iomad, puis le rendu doit être inspecté à plusieurs largeurs, en mode sombre et avec les contrôles d'accessibilité. La page Mes cours utilise le type de page natif `my-index` et la classe de corps `page-mycourses` dans Moodle 5.3 ; les styles utilisent cette classe dédiée pour ne pas confondre Mes cours et le tableau de bord.
+
+
+## P3 — Deuxième tranche première impression — 29 décembre 2026
+
+La branche `feature/p3-first-impression-pages` complète le premier lot visuel des trois pages prioritaires. La navigation globale sépare désormais Accueil, Tableau de bord et Mes cours ; le profil reste dans le menu utilisateur Moodle. Des panneaux d'orientation sont ajoutés à l'accueil et à Mes cours sans remplacer leurs contenus ou contrôles natifs. Les cartes du tableau de bord évitent les liens redondants vers un même cours. Les tests PHPUnit et Playwright vérifient les destinations, les états courants et la présence des présentations attendues.
+
+**Statut :** contrôles qualité PHP et matrice plateforme à confirmer sur la dernière tête après les réparations ARIA ciblées et la configuration du scénario d'accueil. Le rendu réel et la compatibilité restent à valider sur Moodle 4.5/5.3 et Iomad 4.5/5.2. Ce lot ne clôt pas la refonte ergonomique ni la validation manuelle.
+
+
+## Compléments P3 — cartes de cours et synchronisation des audits — 29 décembre 2026
+
+Les cartes des espaces apprenant et formateur affichent désormais une action explicite « Accéder au cours », avec un nom accessible contextualisé par le titre du cours. Les raccourcis de gestion formateur restent distincts et conditionnés par les capacités Moodle/Iomad.
+
+La dernière CI a réussi les contrôles de qualité PHP, ainsi que l'intégration Moodle 4.5 et Moodle 5.3. Les deux environnements Iomad ont échoué sur une assertion Playwright vérifiant les noms accessibles des barres de progression de Mes cours. Le journal situe l'échec juste après la connexion, avant l'audit axe-core : l'assertion vérifiait trop tôt le DOM, avant l'initialisation asynchrone du module AMD. Le test attend désormais explicitement la réparation ARIA, avec un délai maximal, sans assouplir le critère. Une nouvelle CI sera déclenchée après regroupement du lot suivant.
+
+
+## P3 — Préparation de la revue visuelle — 29 décembre 2026
+
+Les rapports axe-core des trois premières pages sont sans violation bloquante sur Moodle 4.5/5.3 et Iomad 4.5/5.2. Une anomalie mineure propre à l'autocomplétion d'administration Iomad reste identifiée comme dette de la plateforme. Le script CI produit désormais des captures de revue des pages Accueil, Tableau de bord et Mes cours, pour les vues administrateur et apprenant, en mobile (390 px) et desktop (1280 px), avec captures sombres supplémentaires sur Moodle 5.3. La revue visuelle humaine reste à effectuer ; la PR #17 n'est pas fusionnée.
+
+
+## P3 — Revue visuelle initiale et état vide — 29 décembre 2026
+
+La première revue des captures Moodle 5.3 confirme que l'accueil est lisible sur mobile et desktop. Elle met en évidence un état vide redondant sur le tableau de bord lorsque le compte ne possède aucun cours : le panneau Project N répétait le message du bloc natif `block_myoverview`. Le renderer laisse désormais le bloc natif porter seul cet état ; Playwright vérifie cette règle.
+
+Le script de capture a également été corrigé : focus résiduel et infobulles neutralisés, captures mobiles prises sur le viewport réel pour représenter correctement la navigation fixe, captures desktop conservées en pleine page.
+
+**À poursuivre :** vérifier la CI sur le dernier SHA et examiner les nouvelles captures ; clarifier la complémentarité entre cartes rapides Project N et bloc natif de cours ; analyser la double navigation desktop Boost/Project N sans supprimer les entrées natives. PR #17 reste en brouillon et non fusionnée.
+
+
+## P3 — Revue de composition du tableau de bord — 29 décembre 2026
+
+La revue des captures de la PR #17 a révélé une liste de cours apprenant dupliquée : les cartes Project N répétaient le contenu du bloc natif block_myoverview. La composition est ajustée : Moodle conserve la liste des cours suivis et ses filtres lorsqu'un bloc block_myoverview est présent dans la configuration active ; si l'utilisateur n'a pas ce bloc et possède des inscriptions apprenant, les cartes Project N assurent le raccourci de cours. Les cartes formateur ajoutent leurs actions de gestion autorisées. Le titre du cours est l'unique lien d'accès dans ces cartes. Validation CI requise sur la nouvelle tête de branche ; la revue visuelle reste en cours.
+
+
+## P3 — Navigation principale desktop — 29 décembre 2026
+
+Les captures desktop montraient les mêmes destinations dans la navigation primaire Boost et dans la barre Project N. À partir de 768 CSS px, Project N devient l'unique navigation primaire visible. Les liens Boost restent accessibles dans le tiroir natif ; le bouton d'ouverture de ce tiroir est exposé sur tablette et desktop. Les menus secondaires, actions de page et contrôles utilisateur natifs ne sont pas supprimés. Playwright vérifie l'ouverture et la fermeture du tiroir sur les plateformes cibles.
+
+
+Le panneau de repli n'est rendu que si des inscriptions apprenant existent. Les comptes administrateurs ou formateurs sans inscription apprenant ne reçoivent pas de panneau vide « Mes cours suivis ».

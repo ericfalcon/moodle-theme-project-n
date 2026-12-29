@@ -40,24 +40,84 @@ class core_renderer extends \theme_boost\output\core_renderer {
             );
         }
 
+        // Add concise orientation without replacing native page content or controls.
+        $intro = $this->render_first_impression_intro();
+
         if (!learner_dashboard::applies($this->page)) {
-            return $header . $navigation;
+            return $header . $navigation . $intro;
         }
 
         $context = learner_dashboard::get_template_context();
         $dashboard = '';
-        if (!empty($context['haslearnercourses'])) {
+        // Respect the user's native dashboard configuration. Keep block_manager's
+        // default visibility rules so hidden blocks remain manageable while editing.
+        // If myoverview is present, it remains the learner course list. Without it,
+        // render learner cards only when learner course assignments actually exist.
+        $this->page->blocks->load_blocks();
+        $hasnativeoverview = $this->page->blocks->is_block_present('myoverview');
+
+        if (!$hasnativeoverview && !empty($context['haslearnercourses'])) {
             $dashboard .= $this->render_from_template('theme_projectn/dashboard_learner', $context);
         }
 
+        // Teaching assignments add a distinct management view with capability-based actions.
         if (!empty($context['hasteachercourses'])) {
             $dashboard .= $this->render_from_template('theme_projectn/dashboard_teacher', $context);
         }
 
-        if (empty($context['hasanycourses'])) {
-            $dashboard .= $this->render_from_template('theme_projectn/dashboard_learner', $context);
+        // When the native overview is present, it owns its own empty state.
+        // The Project N learner fallback is rendered only when that block is absent.
+
+        return $header . $navigation . $intro . $dashboard;
+    }
+
+    /**
+     * Render orientation panels on the site home and native My courses page.
+     *
+     * @return string
+     */
+    private function render_first_impression_intro(): string {
+        $path = $this->page->url instanceof \moodle_url ? $this->page->url->get_path() : '';
+        $path = rtrim($path, '/');
+
+        if ($this->page->pagelayout === 'frontpage' || $path === '/index.php' || $path === '') {
+            $authenticated = isloggedin() && !isguestuser();
+            $context = [
+                'variant' => 'home',
+                'eyebrow' => get_string('sitehomeeyebrow', 'theme_projectn'),
+                'description' => get_string('sitehomedescription', 'theme_projectn'),
+                'actions' => [
+                    [
+                        'label' => get_string($authenticated ? 'sitehomecourses' : 'sitehomelogin', 'theme_projectn'),
+                        'url' => (new \moodle_url($authenticated ? '/my/courses.php' : '/login/index.php'))->out(false),
+                        'primary' => true,
+                    ],
+                    [
+                        'label' => get_string($authenticated ? 'sitehomedashboard' : 'sitehomecatalogue', 'theme_projectn'),
+                        'url' => (new \moodle_url($authenticated ? '/my/' : '/course/index.php'))->out(false),
+                        'primary' => false,
+                    ],
+                ],
+            ];
+            return $this->render_from_template('theme_projectn/page_intro', $context);
         }
 
-        return $header . $navigation . $dashboard;
+        if ($path === '/my/courses.php' || str_ends_with($path, '/my/courses.php')) {
+            $context = [
+                'variant' => 'courses',
+                'eyebrow' => get_string('mycourseseyebrow', 'theme_projectn'),
+                'description' => get_string('mycoursesdescription', 'theme_projectn'),
+                'actions' => [
+                    [
+                        'label' => get_string('mycoursesdashboard', 'theme_projectn'),
+                        'url' => (new \moodle_url('/my/'))->out(false),
+                        'primary' => false,
+                    ],
+                ],
+            ];
+            return $this->render_from_template('theme_projectn/page_intro', $context);
+        }
+
+        return '';
     }
 }

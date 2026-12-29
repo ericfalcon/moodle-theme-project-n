@@ -14,7 +14,16 @@ require_once($CFG->dirroot . '/course/modlib.php');
 require_once($CFG->dirroot . '/lib/resourcelib.php');
 
 global $DB, $CFG;
-\core\session\manager::set_user(get_admin());
+$admin = get_admin();
+\core\session\manager::set_user($admin);
+
+// Make the site front page available to authenticated test accounts on Moodle 5.3+.
+// The platform redirects /index.php to the personal dashboard when My home is disabled.
+set_config('enablemyhome', 1);
+// Enable the native My courses page for browser audits on fresh installations.
+set_config('enablemycourses', 1);
+set_config('defaulthomepage', HOMEPAGE_SITE);
+set_user_preference('user_home_page_preference', HOMEPAGE_SITE, $admin->id);
 
 $categoryid = $DB->get_field('course_categories', 'id', ['id' => 1], MUST_EXIST);
 $shortname = 'projectn-learner-ci';
@@ -53,6 +62,7 @@ if ($DB->record_exists('user', ['username' => $username, 'mnethostid' => $CFG->m
     ];
     $learner->id = user_create_user($learner);
 }
+set_user_preference('user_home_page_preference', HOMEPAGE_SITE, $learner->id);
 
 // Iomad requires an explicit tenant membership and company-course assignment
 // in addition to Moodle's normal manual enrolment.

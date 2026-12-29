@@ -185,15 +185,174 @@ const contextChanges = (list, page) => {
     describe('.block_myoverview [data-region="filter"] .dropdown-toggle, .block_timeline .dropdown-toggle, '
         + '[data-region="timeline"] .dropdown-toggle, select.cal_courses_flt', 'projectn-note-updates');
     // Moodle 5.3 places `urlselect` on the select itself; older releases may use a wrapper.
-    describe('.singleselect select, .urlselect select, select.urlselect', 'projectn-note-changes');
+    describe('.singleselect select, select.singleselect, .urlselect select, select.urlselect', 'projectn-note-changes');
 };
 
 /**
- * The repairs of what Moodle draws after the page: now, and each time something is added to the page.
+ * Announces the native empty state when Moodle's course overview is filtered to no results.
+ *
+ * This is deliberately separate from Boost's global toast region: it reports a change
+ * inside block_myoverview and never creates or replaces the block's visible empty state.
+ *
+ * @return {Function} Watch for course-view regions mounted after initialisation.
  */
+const statusMessages = () => {
+    const watched = new WeakSet();
+    const announce = (text) => {
+        const message = (text || '').replace(/\s+/g, ' ').trim();
+        const landmark = document.querySelector('main, [role="main"]');
+        if (!message || !landmark) {
+            return;
+        }
+        let region = document.getElementById('projectn-course-filter-status');
+        if (!region) {
+            region = document.createElement('div');
+            region.id = 'projectn-course-filter-status';
+            region.className = 'sr-only visually-hidden';
+            region.setAttribute('role', 'status');
+            region.setAttribute('aria-live', 'polite');
+            region.setAttribute('aria-atomic', 'true');
+            landmark.append(region);
+        }
+        region.textContent = '';
+        window.setTimeout(() => {
+            if (region.isConnected) {
+                region.textContent = message;
+            }
+        }, 150);
+    };
+    const watch = (view) => {
+        if (watched.has(view)) {
+            return;
+        }
+        watched.add(view);
+        new MutationObserver(() => {
+            const empty = view.querySelector(
+                '.text-center, [data-region="empty-message"], .empty-placeholder'
+            );
+            const courses = view.querySelector(
+                '[data-region="course-content"], .course-listitem, .course-card'
+            );
+            if (empty && !courses) {
+                announce(empty.textContent);
+            }
+        }).observe(view, {childList: true, characterData: true, subtree: true});
+    };
+    const run = () => document.querySelectorAll(
+        '.block_myoverview [data-region="courses-view"]'
+    ).forEach(watch);
+    run();
+    return run;
+};
+
+/**
+ * Gives native Bootstrap tab lists their required presentation wrappers.
+ * This also covers Iomad company-administration tabs on the dashboard.
+ */
+const repairTabLists = () => {
+    document.querySelectorAll('.nav-tabs[role="tablist"] > li.nav-item').forEach((item) => {
+        if (item.querySelector('[role="tab"]')) {
+            item.setAttribute('role', 'presentation');
+        }
+    });
+};
+
+/**
+ * Includes visible filter labels in the accessible names of Moodle Timeline buttons.
+ * Moodle 5.3 supplies generic aria-label values that omit the selected visible text.
+ */
+const repairTimelineButtonNames = () => {
+    document.querySelectorAll('[data-region="timeline"] button[aria-label]').forEach((button) => {
+        const visibleText = (button.innerText || button.textContent || '').replace(/\s+/g, ' ').trim();
+        const accessibleName = button.getAttribute('aria-label') || '';
+        if (visibleText && !accessibleName.toLocaleLowerCase().includes(visibleText.toLocaleLowerCase())) {
+            button.setAttribute('aria-label', (visibleText + ' ' + accessibleName).trim());
+        }
+    });
+};
+
+/**
+ * Includes visible labels in the accessible names of Moodle's native course-overview filters.
+ * Moodle 5.3's block_myoverview template supplies generic aria-label values that omit
+ * the visible text of the grouping, sorting and display dropdowns (WCAG 2.5.3).
+ */
+const repairOverviewDropdownNames = () => {
+    ['#groupingdropdown', '#sortingdropdown', '#displaydropdown'].forEach((selector) => {
+        document.querySelectorAll(selector).forEach((control) => {
+            const visibleText = (control.innerText || control.textContent || '').replace(/\s+/g, ' ').trim();
+            const accessibleName = control.getAttribute('aria-label') || '';
+            if (visibleText && !accessibleName.toLocaleLowerCase().includes(visibleText.toLocaleLowerCase())) {
+                control.setAttribute('aria-label', (visibleText + ' ' + accessibleName).trim());
+            }
+        });
+    });
+};
+
+/**
+ * Repairs known ARIA defects in Moodle's native My courses overview.
+ *
+ * The page remains core-rendered; these narrowly scoped changes repair its
+ * card list, progress names, decorative-image role and filter names.
+ *
+ * @param {string} progresslabel Accessible fallback name for course progress.
+ */
+const repairMyCourses = (progresslabel) => {
+    if (!document.body.classList.contains('page-mycourses')) {
+        return;
+    }
+
+    document.querySelectorAll('[data-region="card-deck"][role="list"]').forEach((deck) => {
+        const wrappers = [...deck.children];
+        if (!wrappers.length) {
+            deck.removeAttribute('role');
+            return;
+        }
+        wrappers.forEach((wrapper) => {
+            // Moodle/Iomad may insert BR separators between cards. They are not
+            // list items and must never receive an ARIA listitem role.
+            if (wrapper.tagName === 'BR') {
+                wrapper.removeAttribute('role');
+                return;
+            }
+            wrapper.setAttribute('role', 'listitem');
+            // The column wrapper is the list item; the nested card is not.
+            wrapper.querySelectorAll('.dashboard-card[role="listitem"], .course-card[role="listitem"]')
+                .forEach((card) => card.removeAttribute('role'));
+        });
+    });
+
+    document.querySelectorAll('.dashboard-card .progress-bar[role="progressbar"]').forEach((bar) => {
+        const card = bar.closest('.dashboard-card');
+        const title = card && [...card.querySelectorAll(
+            '.coursename a, .coursename, a[href*="/course/view.php"]'
+        )].find((element) => (element.textContent || '').trim());
+        if (title) {
+            if (!title.id) {
+                const nextId = document.querySelectorAll('[id^="projectn-course-progress-label-"]').length + 1;
+                title.id = 'projectn-course-progress-label-' + nextId;
+            }
+            bar.setAttribute('aria-labelledby', title.id);
+        } else if (progresslabel) {
+            // Iomad 4.5 uses a different course-card title structure.
+            bar.setAttribute('aria-label', progresslabel);
+        }
+    });
+
+    document.querySelectorAll('img[role="presentation"][alt]:not([alt=""])').forEach((image) => {
+        image.removeAttribute('role');
+    });
+
+
+};
 const later = (texts) => {
+    const watchCourseStatus = statusMessages();
     const run = () => {
+        watchCourseStatus();
         repairUserMenuName();
+        repairTabLists();
+        repairTimelineButtonNames();
+        repairOverviewDropdownNames();
+        repairMyCourses(texts.progress);
         contextChanges(texts.updates, texts.changes);
         emptySelections();
         resizeHandles();
@@ -222,5 +381,9 @@ export const init = (names = {}, menus = {site: '', page: ''}, texts = {}) => {
         repair(document, names);
         nameMenus(menus);
         repairUserMenuName();
+        repairTabLists();
+        repairTimelineButtonNames();
+        repairOverviewDropdownNames();
+        repairMyCourses(texts.progress);
     });
 };

@@ -25,13 +25,13 @@ class global_navigation {
      * @return array
      */
     public static function get_template_context(): array {
-        global $PAGE, $USER;
+        global $PAGE;
 
         $currentpath = $PAGE->url instanceof \moodle_url ? $PAGE->url->get_path() : '';
         $homeurl = new \moodle_url('/');
+        $dashboardurl = new \moodle_url('/my/');
         $coursesurl = new \moodle_url('/my/courses.php');
         $calendarurl = new \moodle_url('/calendar/view.php');
-        $profileurl = new \moodle_url('/user/profile.php', ['id' => $USER->id]);
 
         // moodle_url stores the site-root path as an empty string and may retain
         // a trailing slash for directory URLs. Normalise before comparing paths.
@@ -40,14 +40,16 @@ class global_navigation {
             return $path === '' ? '/' : $path;
         };
         $currentpath = $normalisepath($currentpath);
-        $homepath = $normalisepath($homeurl->get_path());
+        $homepaths = [
+            $normalisepath($homeurl->get_path()),
+            $normalisepath((new \moodle_url('/index.php'))->get_path()),
+        ];
         $dashboardpaths = [
-            $normalisepath((new \moodle_url('/my/'))->get_path()),
+            $normalisepath($dashboardurl->get_path()),
             $normalisepath((new \moodle_url('/my/index.php'))->get_path()),
         ];
-
-        // Treat the personal dashboard as the user's home workspace as well.
-        $ishome = $currentpath === $homepath || in_array($currentpath, $dashboardpaths, true);
+        $ishome = in_array($currentpath, $homepaths, true);
+        $isdashboard = in_array($currentpath, $dashboardpaths, true);
 
         $items = [
             [
@@ -56,6 +58,13 @@ class global_navigation {
                 'url' => $homeurl->out(false),
                 'icon' => 'i/home',
                 'current' => $ishome,
+            ],
+            [
+                'key' => 'dashboard',
+                'label' => get_string('dashboard', 'theme_projectn'),
+                'url' => $dashboardurl->out(false),
+                'icon' => 'i/dashboard',
+                'current' => $isdashboard,
             ],
             [
                 'key' => 'courses',
@@ -70,13 +79,6 @@ class global_navigation {
                 'url' => $calendarurl->out(false),
                 'icon' => 'i/calendar',
                 'current' => $currentpath === $normalisepath($calendarurl->get_path()),
-            ],
-            [
-                'key' => 'profile',
-                'label' => get_string('profile'),
-                'url' => $profileurl->out(false),
-                'icon' => 'i/user',
-                'current' => $currentpath === $normalisepath($profileurl->get_path()),
             ],
         ];
 

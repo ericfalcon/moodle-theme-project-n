@@ -27,7 +27,16 @@ class learner_dashboard {
      * @return bool
      */
     public static function applies(\moodle_page $page): bool {
-        return $page->pagetype === 'my-index' && isloggedin() && !isguestuser();
+        if ($page->pagetype !== 'my-index' || !isloggedin() || isguestuser()) {
+            return false;
+        }
+
+        // Moodle also uses "my-index" for /my/courses.php. Restrict the custom
+        // dashboard to its own native URLs so My courses stays a separate page.
+        $path = $page->url instanceof \moodle_url ? rtrim($page->url->get_path(), '/') : '';
+        // The dashboard and My courses share the same page type. Exclude the
+        // latter by its native URL; tolerate platform-specific dashboard URLs.
+        return !str_ends_with($path, '/my/courses.php');
     }
 
     /**

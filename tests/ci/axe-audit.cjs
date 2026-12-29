@@ -17,9 +17,255 @@ fs.mkdirSync(outputDirectory, { recursive: true });
 
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 const pagesToAudit = [
+    { name: 'site-home', path: '/index.php?redirect=0' },
     { name: 'dashboard', path: '/my/' },
+    { name: 'my-courses', path: '/my/courses.php' },
     { name: 'course-index', path: '/course/index.php' },
 ];
+
+const expectedPageClasses = {
+    'site-home': 'pagelayout-frontpage',
+    'my-courses': 'page-mycourses',
+    'learner-site-home': 'pagelayout-frontpage',
+    'learner-my-courses': 'page-mycourses',
+};
+
+async function assertExpectedPageClass(page, pageName) {
+    if (pageName === 'my-courses' || pageName === 'learner-my-courses') {
+        const actualPath = new URL(page.url()).pathname;
+        if (actualPath !== '/my/courses.php') {
+            throw new Error('My courses was redirected instead of rendering its native page: ' + page.url());
+        }
+    }
+    const expected = expectedPageClasses[pageName];
+    if (!expected) {
+        return;
+    }
+    const classes = (await page.locator('body').getAttribute('class') || '').split(/\s+/);
+    if (!classes.includes(expected)) {
+        throw new Error('Expected body class "' + expected + '" on ' + pageName + ', got: ' + classes.join(' '));
+    }
+}
+
+async function verifyCourseOverviewEmptyAnnouncement(page) {
+    const fixtureId = 'projectn-course-overview-status-fixture';
+    // Use an isolated, off-screen fixture: never replace the live block's DOM,
+    // which would detach Moodle's event handlers and desynchronise its component.
+    await page.evaluate(async id => {
+        const landmark = document.querySelector('main, [role="main"]');
+        if (!landmark) {
+            throw new Error('The main landmark required for the course-status live region is missing.');
+        }
+        const fixture = document.createElement('div');
+        fixture.id = id;
+        fixture.className = 'block_myoverview';
+        fixture.style.cssText = 'position:fixed;left:-10000px;top:0;width:1px;height:1px;overflow:hidden;';
+        fixture.innerHTML = '<div data-region="courses-view"><div class="course-card">Course placeholder</div></div>';
+        landmark.append(fixture);
+
+        // Let the document observer discover the fixture and attach the view observer.
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const view = fixture.querySelector('[data-region="courses-view"]');
+        const emptyMessage = document.createElement('div');
+        emptyMessage.className = 'text-center';
+        emptyMessage.setAttribute('data-region', 'empty-message');
+        emptyMessage.textContent = 'No courses' + String.fromCharCode(10) + ' match the selected filters.';
+        view.replaceChildren(emptyMessage);
+    }, fixtureId);
+
+    try {
+        await page.waitForFunction(() => {
+            const region = document.getElementById('projectn-course-filter-status');
+            return region?.getAttribute('role') === 'status' &&
+                region.getAttribute('aria-live') === 'polite' &&
+                region.getAttribute('aria-atomic') === 'true' &&
+                region.textContent.trim() === 'No courses match the selected filters.';
+        }, null, {timeout: 5000});
+    } finally {
+        await page.evaluate(id => {
+            document.getElementById(id)?.remove();
+            const region = document.getElementById('projectn-course-filter-status');
+            if (region) {
+                region.textContent = '';
+            }
+        }, fixtureId);
+    }
+}
+
+async function assertFirstImpressionPage(page, pageName) {
+    if (pageName === 'site-home' || pageName === 'learner-site-home') {
+        const intro = page.locator('.projectn-page-intro--home');
+        if (await intro.count() !== 1 ||
+                await intro.locator('a[href*="/my/courses.php"], a[href*="/login/index.php"]').count() !== 1) {
+            throw new Error('The site home orientation panel or its primary destination is missing.');
+        }
+    }
+    if (pageName === 'my-courses' || pageName === 'learner-my-courses') {
+        const intro = page.locator('.projectn-page-intro--courses');
+        if (await intro.count() !== 1 || await intro.locator('a[href*="/my/"]').count() !== 1) {
+            throw new Error('The My courses orientation panel or dashboard shortcut is missing.');
+        }
+        if (await page.locator('.projectn-course-dashboard').count() !== 0) {
+            throw new Error('The personal dashboard presentation must not be injected into the separate My courses page.');
+        }
+        if (await page.locator('br[role="listitem"]').count() !== 0) {
+            throw new Error('A BR separator must not be assigned the ARIA listitem role.');
+        }
+        // The ARIA repair is loaded as an AMD module. Moodle and Iomad may finish
+        // rendering their native course cards after DOMContentLoaded, so wait for
+        // the repair rather than racing the module initialisation in this assertion.
+        await page.waitForFunction(() => {
+            const unnamed = document.querySelectorAll(
+                '.dashboard-card .progress-bar[role="progressbar"]:not([aria-label]):not([aria-labelledby])'
+            );
+            return unnamed.length === 0;
+        }, null, {timeout: 10000}).catch(() => {
+            throw new Error('The native course progress indicators did not receive accessible names after ARIA repair.');
+        });
+        const unnamedProgress = page.locator(
+            '.dashboard-card .progress-bar[role="progressbar"]:not([aria-label]):not([aria-labelledby])'
+        );
+        if (await unnamedProgress.count() !== 0) {
+            throw new Error('Every native course progress indicator must have an accessible name.');
+        }
+    }
+    if (pageName === 'dashboard' || pageName === 'learner-dashboard') {
+        const projectnDashboard = page.locator('.projectn-course-dashboard');
+        if (await projectnDashboard.count() < 1) {
+            // An account without learner or teaching courses must not receive a
+            // second, theme-generated empty panel. The presence and visibility
+            // of block_myoverview remain controlled by the user's native
+            // dashboard configuration, so do not make them a theme assertion.
+            const customEmptyPanels = page.locator('.projectn-learner-dashboard__empty');
+            if (await customEmptyPanels.count() !== 0) {
+                throw new Error(
+                    'A dashboard without course assignments must not render a duplicate Project N empty panel.'
+                );
+            }
+        }
+        if (pageName === 'learner-dashboard') {
+            const hasNativeOverview = await page.locator('.block_myoverview').count() > 0;
+            const learnerPanel = page.locator('.projectn-course-dashboard--learner');
+            if (hasNativeOverview && await learnerPanel.count() !== 0) {
+                throw new Error('Project N must not duplicate learner courses when the native overview is present.');
+            }
+            if (!hasNativeOverview && await learnerPanel.count() !== 1) {
+                throw new Error('Project N must provide the learner course fallback when the native overview is absent.');
+            }
+        }
+        const cards = page.locator('.projectn-course-card');
+        for (const card of await cards.all()) {
+            const title = card.locator('.projectn-course-card__title a');
+            const duplicateCourseLink = card.locator('.projectn-course-card__action');
+            if (await title.count() !== 1 || await duplicateCourseLink.count() !== 0) {
+                throw new Error('A teacher course card must use its title as the only course-access link.');
+            }
+            const courseUrl = await title.getAttribute('href');
+            const managementUrls = await card.locator('.projectn-teacher-course-actions a').evaluateAll(
+                links => links.map(link => link.getAttribute('href'))
+            );
+            if (managementUrls.includes(courseUrl)) {
+                throw new Error('A teacher management action must not duplicate the course-access destination.');
+            }
+        }
+        const dropdowns = page.locator('#groupingdropdown, #sortingdropdown, #displaydropdown');
+        await page.waitForFunction(() => [...document.querySelectorAll(
+            '#groupingdropdown, #sortingdropdown, #displaydropdown'
+        )].every(control => {
+            const visibleText = (control.innerText || control.textContent || '').replace(/\s+/g, ' ').trim();
+            const accessibleName = control.getAttribute('aria-label') || '';
+            return !visibleText || accessibleName.toLocaleLowerCase().includes(visibleText.toLocaleLowerCase());
+        }), null, {timeout: 5000}).catch(() => {
+            throw new Error('Native course-overview filters must include their visible labels in their accessible names.');
+        });
+        const mismatchedDropdowns = await dropdowns.evaluateAll(controls => controls.filter(control => {
+            const visibleText = (control.innerText || control.textContent || '').replace(/\s+/g, ' ').trim();
+            const accessibleName = control.getAttribute('aria-label') || '';
+            return visibleText && !accessibleName.toLocaleLowerCase().includes(visibleText.toLocaleLowerCase());
+        }).map(control => control.outerHTML));
+        if (mismatchedDropdowns.length) {
+            throw new Error('Course-overview filter accessible names omit visible text: ' + JSON.stringify(mismatchedDropdowns));
+        }
+    }
+}
+
+/**
+ * Save deterministic review captures for the three first-impression pages.
+ * Captures are stored beside the axe report so reviewers can compare the
+ * administrator and learner views across supported platform versions.
+ */
+async function captureFirstImpressionReview(page, pageName, width, mode = 'light') {
+    const safeName = pageName.replace(/[^a-z0-9-]/gi, '-');
+    const filename = 'review-' + safeName + '-' + width + '-' + mode + '.png';
+
+    const previousTheme = mode === 'dark' ? await page.evaluate(() => {
+        const root = document.documentElement;
+        const previous = root.getAttribute('data-bs-theme');
+        root.setAttribute('data-bs-theme', 'dark');
+        return previous;
+    }) : null;
+
+    try {
+        // The preceding navigation check opens and closes the native user menu.
+        // Blur its toggle and move the pointer away so the capture represents the
+        // resting interface, not a keyboard-focus or hover state.
+        await page.evaluate(async () => {
+            if (document.activeElement instanceof HTMLElement) {
+                document.activeElement.blur();
+            }
+            window.scrollTo(0, 0);
+            if (document.fonts?.ready) {
+                await document.fonts.ready;
+            }
+        });
+        await page.mouse.move(1, 1);
+
+        // Close transient Bootstrap tooltips left by menu and navigation checks.
+        await page.evaluate(() => {
+            document.querySelectorAll('[data-bs-toggle="tooltip"], [data-toggle="tooltip"]').forEach(trigger => {
+                window.bootstrap?.Tooltip?.getInstance(trigger)?.hide();
+                if (window.jQuery?.fn?.tooltip && window.jQuery(trigger).data('bs.tooltip')) {
+                    window.jQuery(trigger).tooltip('hide');
+                }
+            });
+        });
+        await page.waitForFunction(() => [...document.querySelectorAll('.tooltip')].every(tooltip => {
+            const style = window.getComputedStyle(tooltip);
+            return style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0;
+        }), null, {timeout: 5000});
+
+        if (mode === 'dark') {
+            const canvas = await page.evaluate(() =>
+                getComputedStyle(document.documentElement)
+                    .getPropertyValue('--projectn-color-canvas').trim()
+            );
+            if (canvas !== '#171a1f') {
+                throw new Error('Moodle 5.3 dark-mode token was not applied on ' + pageName +
+                    ': expected #171a1f, got ' + canvas);
+            }
+        }
+
+        // At mobile widths capture the actual viewport so the fixed bottom
+        // navigation stays at the bottom of the image. Full-page captures made
+        // that fixed element appear halfway down the document and were misleading.
+        await page.screenshot({
+            path: path.join(outputDirectory, filename),
+            fullPage: width > 575,
+            animations: 'disabled',
+        });
+    } finally {
+        if (mode === 'dark') {
+            await page.evaluate(previous => {
+                const root = document.documentElement;
+                if (previous === null) {
+                    root.removeAttribute('data-bs-theme');
+                } else {
+                    root.setAttribute('data-bs-theme', previous);
+                }
+            }, previousTheme);
+        }
+    }
+}
 
 async function main() {
     const browser = await chromium.launch({ headless: true });
@@ -54,6 +300,8 @@ async function main() {
 
         for (const target of pagesToAudit) {
             await page.goto(new URL(target.path, baseUrl).toString(), { waitUntil: 'domcontentloaded' });
+            await assertExpectedPageClass(page, target.name);
+            await assertFirstImpressionPage(page, target.name);
             if (target.name === 'dashboard' && platform === 'Moodle' && version === '5.3') {
                 await waitForMoodle53TimelineReady(page);
             }
@@ -62,6 +310,13 @@ async function main() {
                 await verifyNavigationAndUserMenu(page, width, target.name);
                 if (target.name === 'dashboard' && platform === 'Moodle' && version === '5.3') {
                     await waitForMoodle53TimelineReady(page);
+                }
+                if (['site-home', 'dashboard', 'my-courses'].includes(target.name) &&
+                        [390, 1280].includes(width)) {
+                    await captureFirstImpressionReview(page, target.name, width);
+                    if (platform === 'Moodle' && version === '5.3') {
+                        await captureFirstImpressionReview(page, target.name, width, 'dark');
+                    }
                 }
                 await auditPage(page, target.name, width, results, blockingViolations, platformCoreExclusions);
             }
@@ -104,7 +359,9 @@ async function main() {
             }
 
             const learnerPages = [
+                { name: 'learner-site-home', path: '/index.php?redirect=0' },
                 { name: 'learner-dashboard', path: '/my/' },
+                { name: 'learner-my-courses', path: '/my/courses.php' },
                 { name: 'learner-course-index', path: '/course/index.php' },
                 { name: 'learner-course-view', path: '/course/view.php?id=' + encodeURIComponent(process.env.LEARNER_COURSE_ID) },
                 { name: 'learner-weekly-course-view', path: '/course/view.php?id=' + encodeURIComponent(process.env.LEARNER_WEEKLY_COURSE_ID) },
@@ -115,6 +372,8 @@ async function main() {
             ];
             for (const target of learnerPages) {
                 await learnerPage.goto(new URL(target.path, baseUrl).toString(), { waitUntil: 'domcontentloaded' });
+                await assertExpectedPageClass(learnerPage, target.name);
+                await assertFirstImpressionPage(learnerPage, target.name);
                 const expectedModuleNames = {
                     'learner-assignment-view': 'Learner assignment validation',
                     'learner-forum-view': 'Learner forum validation',
@@ -173,6 +432,16 @@ async function main() {
                         await waitForMoodle53TimelineReady(learnerPage);
                     }
                     await verifyNavigationAndUserMenu(learnerPage, width, target.name);
+                    if (target.name === 'learner-dashboard' && width === 320) {
+                        await verifyCourseOverviewEmptyAnnouncement(learnerPage);
+                    }
+                    if (['learner-site-home', 'learner-dashboard', 'learner-my-courses'].includes(target.name) &&
+                            [390, 1280].includes(width)) {
+                        await captureFirstImpressionReview(learnerPage, target.name, width);
+                        if (platform === 'Moodle' && version === '5.3') {
+                            await captureFirstImpressionReview(learnerPage, target.name, width, 'dark');
+                        }
+                    }
                     await auditPage(learnerPage, target.name, width, results, blockingViolations, platformCoreExclusions);
                 }
             }
@@ -249,6 +518,32 @@ async function verifyNavigationAndUserMenu(page, width, pageName) {
     const navigationLinks = navigation.locator('.projectn-global-navigation__link');
     if (await navigationLinks.count() !== 4) {
         throw new Error('Project N mobile toolbar must expose four destinations on ' + pageName + '.');
+    }
+
+    const destinationKeys = await navigationLinks.evaluateAll(links =>
+        links.map(link => link.getAttribute('data-destination'))
+    );
+    if (JSON.stringify(destinationKeys) !== JSON.stringify(['home', 'dashboard', 'courses', 'calendar'])) {
+        throw new Error('Project N primary navigation destinations are incomplete or out of order: ' +
+            JSON.stringify(destinationKeys));
+    }
+
+    const expectedCurrent = {
+        'site-home': 'home',
+        'learner-site-home': 'home',
+        'dashboard': 'dashboard',
+        'learner-dashboard': 'dashboard',
+        'my-courses': 'courses',
+        'learner-my-courses': 'courses',
+    }[pageName];
+    if (expectedCurrent) {
+        const currentKeys = await navigationLinks.evaluateAll(links =>
+            links.filter(link => link.getAttribute('aria-current') === 'page')
+                .map(link => link.getAttribute('data-destination'))
+        );
+        if (currentKeys.length !== 1 || currentKeys[0] !== expectedCurrent) {
+            throw new Error('Incorrect current destination on ' + pageName + ': ' + JSON.stringify(currentKeys));
+        }
     }
 
     const bounds = await navigation.boundingBox();
@@ -361,16 +656,37 @@ async function verifyNavigationAndUserMenu(page, width, pageName) {
         }
     }
 
-    const ariaRepairs = await page.evaluate(() => ({
-        unnamedMoremenus: [...document.querySelectorAll('nav.moremenu')]
-            .filter(menu => !menu.getAttribute('aria-label')?.trim() && !menu.getAttribute('aria-labelledby'))
-            .length,
-        invalidAriaHidden: document.querySelectorAll('[aria-hidden="1"]').length,
-        brokenAriaControls: [...document.querySelectorAll('[aria-controls]')].filter(element =>
-            element.getAttribute('aria-controls').split(/\s+/).some(id => !document.getElementById(id))
-        ).length,
-    }));
-    if (ariaRepairs.unnamedMoremenus || ariaRepairs.invalidAriaHidden || ariaRepairs.brokenAriaControls) {
+    const ariaRepairs = await page.evaluate(() => {
+        const brokenAriaControls = [...document.querySelectorAll('[aria-controls]')]
+            // TinyMCE creates split-menu panels lazily, only when the parent toolbar
+            // control is activated. Its chevron buttons are permanently removed from
+            // the tab order (tabindex="-1") and may temporarily reference a menu
+            // that does not exist yet. Do not treat these transient editor internals
+            // as broken Project N repairs; all other IDREFs must resolve.
+            .filter(element => !(
+                element.matches('.tox-tbtn.tox-split-button__chevron[tabindex="-1"]') &&
+                element.closest('.tox-tinymce')
+            ))
+            .flatMap(element => {
+                const controls = element.getAttribute('aria-controls') || '';
+                return controls.split(/\s+/).filter(id => id && !document.getElementById(id)).map(missingId => ({
+                    tagName: element.tagName.toLowerCase(),
+                    id: element.id || '',
+                    className: String(element.className || ''),
+                    ariaControls: controls,
+                    missingId,
+                    html: element.outerHTML.slice(0, 500),
+                }));
+            });
+        return {
+            unnamedMoremenus: [...document.querySelectorAll('nav.moremenu')]
+                .filter(menu => !menu.getAttribute('aria-label')?.trim() && !menu.getAttribute('aria-labelledby'))
+                .length,
+            invalidAriaHidden: document.querySelectorAll('[aria-hidden="1"]').length,
+            brokenAriaControls,
+        };
+    });
+    if (ariaRepairs.unnamedMoremenus || ariaRepairs.invalidAriaHidden || ariaRepairs.brokenAriaControls.length) {
         throw new Error('Project N ARIA repairs are incomplete on ' + pageName + ': ' + JSON.stringify(ariaRepairs));
     }
 
@@ -457,6 +773,7 @@ async function verifyNavigationAndUserMenu(page, width, pageName) {
             });
         }
     }
+
 
     await userMenuToggle.click();
     await page.waitForFunction(() => {
@@ -693,28 +1010,6 @@ function getPlatformCoreExclusion(pageName, violation) {
     }
 
     if (platform === 'Iomad' && pageName === 'dashboard' &&
-            violation.id === 'aria-required-children' &&
-            violation.nodes.every(node => node.target.includes('.nav-tabs') &&
-                node.html.includes('<ul class="nav nav-tabs" role="tablist">'))) {
-        return 'Iomad core company-administration dashboard tab list uses an incomplete ARIA tab pattern; this is not the Project N learner dashboard.';
-    }
-
-    if (platform === 'Iomad' && pageName === 'dashboard' &&
-            violation.id === 'aria-required-parent' &&
-            violation.nodes.every(node => (node.html.includes('data-bs-toggle="tab"') || node.html.includes('data-toggle="tab"')) &&
-                node.html.includes('role="tab"') &&
-                node.target.some(target => /^a\[href\$="#(?:CompanyAdmin|UserAdmin|CourseAdmin|LicenseAdmin|CompetencyAdmin|ECommerceAdmin|MicrolearningAdmin|Reports)"\]$/.test(target)))) {
-        return 'Iomad core company-administration dashboard tab links are not wrapped in the required tablist structure; this is not the Project N learner dashboard.';
-    }
-
-    if (platform === 'Iomad' && pageName === 'dashboard' &&
-            violation.id === 'listitem' &&
-            violation.nodes.every(node => node.html.includes('<li class="nav-item">') &&
-                node.target.some(target => target.includes('nav-item')))) {
-        return 'Iomad core company-administration dashboard tab list has list-item semantics inconsistent with its ARIA tab role.';
-    }
-
-    if (platform === 'Iomad' && pageName === 'dashboard' &&
             violation.id === 'aria-allowed-role' &&
             violation.nodes.every(node => node.html.includes('role="combobox"') &&
                 node.target.some(target => target.startsWith('#form_autocomplete_input-')))) {
@@ -726,23 +1021,6 @@ function getPlatformCoreExclusion(pageName, violation) {
             violation.nodes.every(node => node.target.includes('a[href$="#CompanyAdmin"]') &&
                 node.html.includes('data-bs-toggle="tab"'))) {
         return 'Iomad core company-administration tab colour contrast is outside the Project N learner interface.';
-    }
-
-    // Moodle/Iomad 4.5 core Timeline buttons expose a generic aria-label that
-    // does not contain their visible selected label. The block is native and its
-    // templates are not overridden by Project N; report it as platform-core debt.
-    if (version === '4.5' && (platform === 'Moodle' || platform === 'Iomad') &&
-            (pageName === 'dashboard' || pageName === 'learner-dashboard') &&
-            violation.id === 'label-content-name-mismatch' &&
-            violation.nodes.every(node => node.target.some(target =>
-                /button\[aria-label="(?:Filter timeline by date|Sort timeline items)"\]/.test(target)))) {
-        return 'Moodle/Iomad 4.5 native block_timeline buttons have an accessible name that omits their visible selected label; Project N does not override this core block or its filter templates.';
-    }
-
-    if (platform === 'Moodle' && version === '5.3' && pageName === 'learner-dashboard' &&
-            violation.id === 'label-content-name-mismatch' &&
-            ['#groupingdropdown', '#sortingdropdown', '#displaydropdown'].some(target => targets.includes(target))) {
-        return 'Moodle 5.3 block_myoverview core templates set aria-label text that does not include the visible dropdown label; Project N does not override this native block.';
     }
 
     // The native Boost columns2 layout renders #region-main as a plain div,
