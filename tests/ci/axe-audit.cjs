@@ -98,13 +98,23 @@ async function assertFirstImpressionPage(page, pageName) {
                 );
             }
         }
+        if (pageName === 'learner-dashboard' &&
+                await page.locator('.projectn-course-dashboard--learner').count() !== 0) {
+            throw new Error('Learner courses must use the native course overview instead of a duplicate Project N list.');
+        }
         const cards = page.locator('.projectn-course-card');
         for (const card of await cards.all()) {
             const title = card.locator('.projectn-course-card__title a');
-            const action = card.locator('.projectn-course-card__action');
-            if (await title.count() !== 1 || await action.count() !== 1 ||
-                    !(await action.getAttribute('aria-label') || '').includes((await title.textContent() || '').trim())) {
-                throw new Error('Each dashboard course card must expose a distinct, contextual course-access action.');
+            const duplicateCourseLink = card.locator('.projectn-course-card__action');
+            if (await title.count() !== 1 || await duplicateCourseLink.count() !== 0) {
+                throw new Error('A teacher course card must use its title as the only course-access link.');
+            }
+            const courseUrl = await title.getAttribute('href');
+            const managementUrls = await card.locator('.projectn-teacher-course-actions a').evaluateAll(
+                links => links.map(link => link.getAttribute('href'))
+            );
+            if (managementUrls.includes(courseUrl)) {
+                throw new Error('A teacher management action must not duplicate the course-access destination.');
             }
         }
         const dropdowns = page.locator('#groupingdropdown, #sortingdropdown, #displaydropdown');

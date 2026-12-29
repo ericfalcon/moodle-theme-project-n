@@ -472,3 +472,13 @@ La revue de code a aussi mis en évidence que Moodle 5.3 utilise `pagetype=my-in
 - **Commits :** `d9d4004` (captures au repos et viewport mobile), `4c5d538` (état vide unique), `73c0851` (assertion Playwright), `35c0122` (documentation P3).
 - **À vérifier :** la CI doit être suivie sur le SHA le plus récent ; les captures régénérées doivent confirmer que l'état vide administrateur n'apparaît plus en double. La navigation desktop et la complémentarité des cartes rapides avec le bloc natif restent à étudier.
 - **État :** PR #17 reste ouverte, en brouillon et non fusionnée. Aucune fusion dans `main`.
+
+
+## 29 décembre 2026 — PR #17 : correction de la redondance du tableau de bord
+
+- **Constat visuel :** les captures review-learner-dashboard-390-light.png et review-learner-dashboard-1280-light.png du run 52585714541 montrent les mêmes cours dans les cartes Project N et dans le bloc natif block_myoverview.
+- **Décision :** conserver la liste apprenant dans le bloc natif Moodle, avec ses filtres, tris et préférences ; ne plus injecter de seconde liste Project N pour les cours suivis.
+- **Cours enseignés :** conserver les cartes Project N lorsqu'elles apportent des raccourcis de gestion (participants, notes, paramètres) contrôlés par les capacités Moodle/Iomad.
+- **Liens :** le titre reste l'unique lien d'accès au cours ; le second lien « Accéder au cours » est retiré des cartes formateur.
+- **Tests modifiés :** Playwright vérifie l'absence de panneau de cours apprenant redondant et l'absence de lien dupliqué vers le cours dans les cartes formateur.
+- **Validation :** les changements sont regroupés en un seul commit avant déclenchement de la CI. Ne pas fusionner la PR #17 sans autorisation explicite.

@@ -377,3 +377,8 @@ La première revue des captures Moodle 5.3 confirme que l'accueil est lisible su
 Le script de capture a également été corrigé : focus résiduel et infobulles neutralisés, captures mobiles prises sur le viewport réel pour représenter correctement la navigation fixe, captures desktop conservées en pleine page.
 
 **À poursuivre :** vérifier la CI sur le dernier SHA et examiner les nouvelles captures ; clarifier la complémentarité entre cartes rapides Project N et bloc natif de cours ; analyser la double navigation desktop Boost/Project N sans supprimer les entrées natives. PR #17 reste en brouillon et non fusionnée.
+
+
+## P3 — Revue de composition du tableau de bord — 29 décembre 2026
+
+La revue des captures de la PR #17 a révélé une liste de cours apprenant dupliquée : les cartes Project N répétaient le contenu du bloc natif block_myoverview. La composition est ajustée : Moodle conserve la liste des cours suivis et ses filtres ; Project N réserve ses cartes aux cours enseignés et à leurs actions de gestion autorisées. Le titre du cours est l'unique lien d'accès dans ces cartes. Validation CI requise sur la nouvelle tête de branche ; la revue visuelle reste en cours.

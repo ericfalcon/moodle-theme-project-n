@@ -114,3 +114,17 @@ Cette revue visuelle reste partielle : elle porte sur Moodle 5.3 et les captures
 - Aucune modification des capacités, inscriptions ou contrôles d'accès.
 - Aucun changement des chaînes Moodle existantes pour une simple préférence stylistique.
 - Ne pas fusionner dans `main` sans autorisation explicite.
+
+
+## 29 décembre 2026 — revue des captures : suppression des listes de cours redondantes
+
+La revue des captures Moodle 5.3 (administrateur et apprenant, mobile et desktop, clair et sombre) a mis en évidence une répétition sur le tableau de bord apprenant : les mêmes cours étaient présentés dans les cartes Project N puis dans le bloc natif « Course overview ». Les deux listes conduisaient aux mêmes pages et n'offraient pas deux usages distincts.
+
+Décision de composition :
+- les cours suivis restent présentés par le bloc natif Moodle block_myoverview, qui conserve ses filtres, tris et préférences utilisateur ;
+- le thème ne rend plus une seconde liste de cours apprenant sur le tableau de bord ;
+- les cartes spécifiques Project N sont réservées aux cours enseignés, car elles regroupent des raccourcis de gestion natifs (participants, notes, paramètres) conditionnés par les capacités ;
+- le titre du cours reste l'unique lien d'accès au cours dans ces cartes ; le lien d'action redondant « Accéder au cours » est supprimé ;
+- les fonctions, filtres et blocs natifs ne sont ni masqués ni remplacés.
+
+Le test Playwright vérifie maintenant l'absence de liste apprenant dupliquée et l'absence de lien répété vers la même destination dans les cartes formateur. Cette évolution corrige aussi une incohérence entre la description de la PR (titre comme lien principal) et le template qui ajoutait encore un second lien vers le cours.

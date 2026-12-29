@@ -49,10 +49,10 @@ class core_renderer extends \theme_boost\output\core_renderer {
 
         $context = learner_dashboard::get_template_context();
         $dashboard = '';
-        if (!empty($context['haslearnercourses'])) {
-            $dashboard .= $this->render_from_template('theme_projectn/dashboard_learner', $context);
-        }
-
+        // Learner course lists remain in Moodle's native block_myoverview. Rendering
+        // a second list of the same enrolments here duplicates both the course cards
+        // and their destinations without adding a distinct learner task.
+        // Project N adds a separate management view only for teaching assignments.
         if (!empty($context['hasteachercourses'])) {
             $dashboard .= $this->render_from_template('theme_projectn/dashboard_teacher', $context);
         }
