@@ -332,7 +332,7 @@ Le contrôle axe-core signale zéro violation imputable à Project N sur les ét
 
 ## 15. Première tranche P2.3 — résumé des notifications natives — 26 décembre 2026
 
-Le tableau de bord affiche désormais un résumé du nombre de notifications non lues, obtenu par l'API native `core_message\\external\\get_unread_notification_count::execute($USER->id)`. Le thème ne lit pas directement les tables de messages/notifications et ne crée aucun stockage, fournisseur ou mécanisme de distribution parallèle.
+Le tableau de bord affiche le nombre de notifications non lues à partir de la table native `notifications`, en filtrant le destinataire courant et les notifications dont `timeread` est nul. Ce comptage reprend le même critère que l'API externe Moodle `core_message\\external\\get_unread_notification_count`, sans appeler sa méthode `execute()` depuis le renderer : celle-ci valide le contexte et réinitialise l'objet page, ce qui est interdit après le début du rendu. Le thème ne crée aucun stockage, fournisseur ou mécanisme de distribution parallèle.
 
 Le lien « Préférences de notification » ouvre la page native `/message/notificationpreferences.php`. La lecture des notifications reste assurée par le menu de notifications natif de Moodle (cloche et tiroir/menus fournis par Boost et core_message) : Project N ne remplace ni son interface, ni les préférences de livraison, ni les actions de marquage comme lu. Les chaînes sont disponibles en anglais et en français.
 
