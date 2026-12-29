@@ -46,7 +46,8 @@ L'inspiration ergonomique est Chamilo 1.x : sobriété, repères visuels explici
 - [ ] Vérification visuelle réelle à 320, 390, 768 et 1280 CSS px.
 - [ ] Vérification du mode sombre, du zoom 200 %, du clavier et des lecteurs d'écran.
 - [x] Tests axe-core et inspection des résultats : aucune violation bloquante sur les trois pages d'entrée ; les défauts de nommage des filtres `block_myoverview` sont maintenant corrigés plutôt qu'exclus.
-- [ ] Captures comparatives des trois pages avant/après.
+- [x] Captures automatisées des trois pages dans l'état courant, en vues apprenant et administrateur, à 390 et 1280 CSS px ; captures sombres supplémentaires sur Moodle 5.3.
+- [ ] Revue visuelle manuelle des captures et ajustements éventuels.
 
 Cette première couche de styles est une base de travail, pas une refonte terminée ni une validation d'accessibilité. Les assertions automatisées ajoutées à la deuxième tranche ne sont pas considérées comme réussies avant la fin de la CI.
 
@@ -73,13 +74,24 @@ La navigation principale expose maintenant quatre destinations distinctes : Accu
 
 Les panneaux d'orientation n'ajoutent pas de titre de niveau 1 ou 2 : ils complètent les titres natifs sans les dupliquer. Ils ne remplacent ni les cours/catégories de la page d'accueil, ni les filtres de Mes cours, ni les blocs natifs du tableau de bord.
 
+
+### Résultats détaillés de la CI du 29 décembre 2026
+
+Les workflows qualité et intégration/accessibilité ont terminé avec succès sur le commit `0f17f55d6002dcca3d320c115b9ba018ed9b959c` :
+- Moodle 4.5, Moodle 5.3, Iomad 4.5 et Iomad 5.2 : PHPUnit, parcours navigateur et axe-core réussis.
+- Les rapports des trois pages d'entrée ne contiennent aucune violation bloquante sur les quatre plateformes.
+- Iomad 4.5 et 5.2 signalent néanmoins une violation mineure `aria-allowed-role` sur l'autocomplétion d'administration des entreprises. Elle est identifiée comme dette du code natif Iomad et reste visible dans `platformCoreExclusions` ; elle n'est pas attribuée au thème.
+- Les exclusions restantes concernent principalement les templates natifs de l'index des cours et les landmarks des pages d'activités, hors de la refonte des trois pages d'entrée.
+
+Les rapports ne contiennent pas de captures systématiques des pages réussies. Le script CI est donc complété pour produire des captures de revue sur les trois pages, pour les comptes administrateur et apprenant, à 390 et 1280 CSS px. Moodle 5.3 produit également des captures sombres en activant temporairement le mécanisme natif `data-bs-theme="dark"` et en vérifiant le token de surface sombre. Cette simulation vérifie le rendu du thème ; elle ne remplace pas un test manuel du sélecteur de mode natif.
+
 ## Étapes suivantes
 
-1. Relancer la CI complète après le regroupement des corrections d'assertion et de présentation, puis examiner les artefacts et captures des quatre environnements.
-2. Examiner les artefacts et captures des quatre environnements, puis corriger les écarts DOM réels.
-3. Ajuster la composition visuelle à partir des captures desktop et mobile.
+1. Relancer la CI complète après ajout des captures de revue et vérifier le SHA exact.
+2. Examiner les captures des quatre environnements, en distinguant les vues apprenant et administrateur.
+3. Ajuster la composition visuelle à partir des rendus mobile et desktop ; vérifier notamment le bas de page avec la navigation mobile fixe.
 4. Traiter les états vides, les cours masqués/terminés et les comptes multi-rôles sans modifier les règles métier.
-5. Compléter les contrôles clavier, zoom 200 %, mode sombre et lecteurs d'écran avant proposition de fusion.
+5. Compléter les contrôles clavier, zoom 200 %, mode sombre natif et lecteurs d'écran avant proposition de fusion.
 
 ## Garde-fous
 
