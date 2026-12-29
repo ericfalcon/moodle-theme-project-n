@@ -185,7 +185,7 @@ const contextChanges = (list, page) => {
     describe('.block_myoverview [data-region="filter"] .dropdown-toggle, .block_timeline .dropdown-toggle, '
         + '[data-region="timeline"] .dropdown-toggle, select.cal_courses_flt', 'projectn-note-updates');
     // Moodle 5.3 places `urlselect` on the select itself; older releases may use a wrapper.
-    describe('.singleselect select, .urlselect select, select.urlselect', 'projectn-note-changes');
+    describe('.singleselect select, select.singleselect, .urlselect select, select.urlselect', 'projectn-note-changes');
 };
 
 /**
@@ -210,12 +210,16 @@ const repairMyCourses = () => {
     });
 
     document.querySelectorAll('[data-region="card-deck"][role="list"]').forEach((deck) => {
-        [...deck.children].forEach((wrapper) => {
-            const card = wrapper.querySelector('.dashboard-card[role="listitem"]');
-            if (card) {
-                wrapper.setAttribute('role', 'listitem');
+        const wrappers = [...deck.children];
+        if (!wrappers.length) {
+            deck.removeAttribute('role');
+            return;
+        }
+        wrappers.forEach((wrapper) => {
+            wrapper.setAttribute('role', 'listitem');
+            wrapper.querySelectorAll('.dashboard-card[role="listitem"]').forEach((card) => {
                 card.removeAttribute('role');
-            }
+            });
         });
     });
 

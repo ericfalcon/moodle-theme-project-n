@@ -22,6 +22,8 @@ final class global_navigation_test extends \advanced_testcase {
      */
     public function test_primary_destinations_are_available_in_expected_order(): void {
         $this->resetAfterTest();
+        global $PAGE;
+        $PAGE->set_url('/');
         $context = global_navigation::get_template_context();
 
         $this->assertSame(['home', 'dashboard', 'courses', 'calendar'], array_column($context['items'], 'key'));
