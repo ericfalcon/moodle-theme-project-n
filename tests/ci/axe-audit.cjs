@@ -54,6 +54,9 @@ async function assertFirstImpressionPage(page, pageName) {
         if (await intro.count() !== 1 || await intro.locator('a[href*="/my/"]').count() !== 1) {
             throw new Error('The My courses orientation panel or dashboard shortcut is missing.');
         }
+        if (await page.locator('.projectn-course-dashboard').count() !== 0) {
+            throw new Error('The personal dashboard presentation must not be injected into the separate My courses page.');
+        }
     }
     if (pageName === 'dashboard' || pageName === 'learner-dashboard') {
         if (await page.locator('.projectn-course-dashboard').count() < 1) {

@@ -42,12 +42,13 @@ L'inspiration ergonomique est Chamilo 1.x : sobriété, repères visuels explici
 - [x] Première couche SCSS ciblée pour Mes cours, avec sélecteur de page vérifié.
 - [x] Renforcement de la hiérarchie visuelle des cartes du tableau de bord.
 - [ ] Revue des sélecteurs sur Moodle 4.5, 5.3 et Iomad 4.5/5.2.
-- [x] Ajout des trois pages aux audits navigateur axe-core, pour les comptes administrateur et apprenant.\n- [ ] Vérification visuelle réelle à 320, 390, 768 et 1280 CSS px.
+- [x] Ajout des trois pages aux audits navigateur axe-core, pour les comptes administrateur et apprenant.
+- [ ] Vérification visuelle réelle à 320, 390, 768 et 1280 CSS px.
 - [ ] Vérification du mode sombre, du zoom 200 %, du clavier et des lecteurs d'écran.
 - [ ] Tests axe-core et inspection des résultats.
 - [ ] Captures comparatives des trois pages avant/après.
 
-Cette première couche de styles est une base de travail, pas une refonte terminée ni une validation d'accessibilité.
+Cette première couche de styles est une base de travail, pas une refonte terminée ni une validation d'accessibilité. Les assertions automatisées ajoutées à la deuxième tranche ne sont pas considérées comme réussies avant la fin de la CI.
 
 ### Deuxième tranche — composition et navigation cohérentes
 
@@ -55,8 +56,8 @@ Cette première couche de styles est une base de travail, pas une refonte termin
 - [x] Ajouter un repère et un retour explicite au tableau de bord sur Mes cours.
 - [x] Distinguer réellement Accueil et Tableau de bord dans la navigation globale.
 - [x] Retirer le lien redondant vers le même cours dans les cartes du tableau de bord ; le titre devient le lien principal.
-- [x] Vérifier les quatre destinations et l'état courant dans PHPUnit et Playwright.
-- [x] Vérifier la présence des panneaux et de la présentation du tableau de bord dans les audits navigateur.
+- [x] Ajouter les assertions PHPUnit et Playwright sur les quatre destinations et leur état courant.
+- [x] Ajouter les assertions navigateur sur les panneaux et la présentation du tableau de bord.
 - [ ] Revue visuelle des rendus sur les quatre plateformes et aux quatre largeurs de référence.
 
 La navigation principale expose maintenant quatre destinations distinctes : Accueil, Tableau de bord, Mes cours et Calendrier. Le profil reste accessible par le menu utilisateur natif de Moodle. Le tableau de bord n'est plus présenté comme une variante de l'accueil : chaque destination possède son propre état courant et son propre lien.

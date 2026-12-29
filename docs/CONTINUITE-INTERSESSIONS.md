@@ -415,3 +415,6 @@ Le test ne doit pas exiger la destruction immédiate du nœud DOM Bootstrap : le
 - **Tests :** PHPUnit de la navigation renforcé (destinations, URL d'accueil `/` et `/index.php`, état courant de chaque page) ; Playwright vérifie les quatre destinations, leur ordre, l'état courant, la présence des panneaux et du tableau de bord pour les comptes administrateur et apprenant.
 - **Présentation :** styles communs des panneaux, cibles tactiles de 44 px, adaptations mobiles, couleurs sémantiques et respect des variables du thème. Pas de dépendance distante.
 - **À vérifier après CI :** captures et DOM réels Moodle 4.5/5.3 et Iomad 4.5/5.2 ; mode sombre, zoom 200 %, navigation clavier et lecteurs d'écran. Aucune refonte n'est déclarée terminée avant cette revue.
+
+
+La revue de code a aussi mis en évidence que Moodle 5.3 utilise `pagetype=my-index` à la fois pour `/my/` et `/my/courses.php`. `learner_dashboard::applies()` est donc maintenant restreint aux URL natives du tableau de bord (`/my/` et `/my/index.php`). Un test PHPUnit vérifie explicitement que la page Mes cours ne reçoit pas la présentation du tableau de bord ; Playwright vérifie également cette séparation. La correction est portée par le commit `ec542aba63209fe1c734b795a0e5a780336fa058`.
