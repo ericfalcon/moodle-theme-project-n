@@ -383,6 +383,7 @@ export const init = (names = {}, menus = {site: '', page: ''}, texts = {}) => {
         repairUserMenuName();
         repairTabLists();
         repairTimelineButtonNames();
+        repairOverviewDropdownNames();
         repairMyCourses(texts.progress);
     });
 };
