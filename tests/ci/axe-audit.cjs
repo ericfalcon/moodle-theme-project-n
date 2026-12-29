@@ -135,12 +135,33 @@ async function captureFirstImpressionReview(page, pageName, width, mode = 'light
     }) : null;
 
     try {
+        // The preceding navigation check opens and closes the native user menu.
+        // Blur its toggle and move the pointer away so the capture represents the
+        // resting interface, not a keyboard-focus or hover state.
         await page.evaluate(async () => {
+            if (document.activeElement instanceof HTMLElement) {
+                document.activeElement.blur();
+            }
             window.scrollTo(0, 0);
             if (document.fonts?.ready) {
                 await document.fonts.ready;
             }
         });
+        await page.mouse.move(1, 1);
+
+        // Close transient Bootstrap tooltips left by menu and navigation checks.
+        await page.evaluate(() => {
+            document.querySelectorAll('[data-bs-toggle="tooltip"], [data-toggle="tooltip"]').forEach(trigger => {
+                window.bootstrap?.Tooltip?.getInstance(trigger)?.hide();
+                if (window.jQuery?.fn?.tooltip && window.jQuery(trigger).data('bs.tooltip')) {
+                    window.jQuery(trigger).tooltip('hide');
+                }
+            });
+        });
+        await page.waitForFunction(() => [...document.querySelectorAll('.tooltip')].every(tooltip => {
+            const style = window.getComputedStyle(tooltip);
+            return style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0;
+        }), null, {timeout: 5000});
 
         if (mode === 'dark') {
             const canvas = await page.evaluate(() =>
@@ -153,9 +174,12 @@ async function captureFirstImpressionReview(page, pageName, width, mode = 'light
             }
         }
 
+        // At mobile widths capture the actual viewport so the fixed bottom
+        // navigation stays at the bottom of the image. Full-page captures made
+        // that fixed element appear halfway down the document and were misleading.
         await page.screenshot({
             path: path.join(outputDirectory, filename),
-            fullPage: true,
+            fullPage: width > 575,
             animations: 'disabled',
         });
     } finally {
