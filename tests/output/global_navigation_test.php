@@ -38,31 +38,20 @@ final class global_navigation_test extends \advanced_testcase {
 
     /**
      * The site home is current on both supported native home URLs.
-     *
-     * @param string $url Native URL.
      */
-    #[\PHPUnit\Framework\Attributes\DataProvider('site_home_urls')]
-    public function test_home_destination_is_current(string $url): void {
+    public function test_home_destination_is_current(): void {
         global $PAGE;
 
         $this->resetAfterTest();
-        $PAGE->set_url(new \moodle_url($url));
-        $context = global_navigation::get_template_context();
+        foreach (['/', '/index.php'] as $url) {
+            $PAGE->set_url(new \moodle_url($url));
+            $context = global_navigation::get_template_context();
 
-        $this->assertTrue($context['items'][0]['current']);
-        $this->assertFalse($context['items'][1]['current']);
-        $this->assertFalse($context['items'][2]['current']);
-        $this->assertFalse($context['items'][3]['current']);
-    }
-
-    /**
-     * @return array
-     */
-    public static function site_home_urls(): array {
-        return [
-            'root' => ['/'],
-            'index' => ['/index.php'],
-        ];
+            $this->assertTrue($context['items'][0]['current'], 'The site home URL must be current: ' . $url);
+            $this->assertFalse($context['items'][1]['current']);
+            $this->assertFalse($context['items'][2]['current']);
+            $this->assertFalse($context['items'][3]['current']);
+        }
     }
 
     /**

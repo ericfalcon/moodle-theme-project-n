@@ -34,7 +34,9 @@ class learner_dashboard {
         // Moodle also uses "my-index" for /my/courses.php. Restrict the custom
         // dashboard to its own native URLs so My courses stays a separate page.
         $path = $page->url instanceof \moodle_url ? rtrim($page->url->get_path(), '/') : '';
-        return in_array($path, ['/my', '/my/index.php'], true);
+        // The dashboard and My courses share the same page type. Exclude the
+        // latter by its native URL; tolerate platform-specific dashboard URLs.
+        return !str_ends_with($path, '/my/courses.php');
     }
 
     /**
