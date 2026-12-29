@@ -771,10 +771,12 @@ async function verifyNavigationAndUserMenu(page, width, pageName) {
             return drawer?.classList.contains('show');
         }, null, {timeout: 5000});
         const closePrimaryDrawer = primaryDrawer.locator('[data-action="closedrawer"]').first();
-        if (await closePrimaryDrawer.count() !== 1) {
-            throw new Error('The native Boost navigation drawer has no accessible close control.');
+        if (await closePrimaryDrawer.count() !== 1 || !(await closePrimaryDrawer.isVisible())) {
+            throw new Error('The native Boost navigation drawer has no visible close control.');
         }
-        await closePrimaryDrawer.click();
+        // Verify the native keyboard dismissal path without relying on pointer hit-testing
+        // around Moodle's floating side-panel toggles.
+        await page.keyboard.press('Escape');
         await page.waitForFunction(() => {
             const drawer = document.querySelector('#theme_boost-drawers-primary');
             return !drawer || !drawer.classList.contains('show');

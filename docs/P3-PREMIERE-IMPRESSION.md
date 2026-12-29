@@ -122,7 +122,7 @@ La revue des captures Moodle 5.3 (administrateur et apprenant, mobile et desktop
 
 Décision de composition :
 - les cours suivis restent présentés par le bloc natif Moodle block_myoverview, qui conserve ses filtres, tris et préférences utilisateur ;
-- lorsqu'un bloc natif block_myoverview est présent dans la configuration active, le thème ne rend pas de seconde liste apprenant ; si ce bloc est absent de la configuration utilisateur, les cartes Project N assurent le raccourci de cours ;
+- lorsqu'un bloc natif block_myoverview est présent dans la configuration active, le thème ne rend pas de seconde liste apprenant ; si ce bloc est absent et que des inscriptions apprenant existent, les cartes Project N assurent le raccourci de cours ;
 - les cartes spécifiques Project N sont réservées aux cours enseignés, car elles regroupent des raccourcis de gestion natifs (participants, notes, paramètres) conditionnés par les capacités ;
 - le titre du cours reste l'unique lien d'accès au cours dans ces cartes ; le lien d'action redondant « Accéder au cours » est supprimé ;
 - les fonctions, filtres et blocs natifs ne sont ni masqués ni remplacés.
@@ -158,3 +158,6 @@ Le test Playwright reproduit la transition DOM produite par le bloc natif lorsqu
 
 
 Le chargement des blocs utilise la valeur par défaut de block_manager : les blocs masqués restent inclus lorsque la personne est en mode édition, afin de préserver les commandes natives de restauration et de gestion du tableau de bord.
+
+
+Le panneau apprenant de repli n'est rendu que si des inscriptions apprenant existent. Un compte administrateur ou formateur sans inscription apprenant ne reçoit donc pas d'état vide « Mes cours suivis » artificiel ; les cours enseignés restent présentés dans le panneau de gestion dédié.

@@ -51,12 +51,12 @@ class core_renderer extends \theme_boost\output\core_renderer {
         $dashboard = '';
         // Respect the user's native dashboard configuration. Keep block_manager's
         // default visibility rules so hidden blocks remain manageable while editing.
-        // If myoverview is present in the active configuration, it remains the learner
-        // course list; otherwise Project N provides a learner fallback.
+        // If myoverview is present, it remains the learner course list. Without it,
+        // render learner cards only when learner course assignments actually exist.
         $this->page->blocks->load_blocks();
         $hasnativeoverview = $this->page->blocks->is_block_present('myoverview');
 
-        if (!$hasnativeoverview) {
+        if (!$hasnativeoverview && !empty($context['haslearnercourses'])) {
             $dashboard .= $this->render_from_template('theme_projectn/dashboard_learner', $context);
         }
 

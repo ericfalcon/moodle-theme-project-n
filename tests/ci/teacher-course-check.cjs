@@ -29,12 +29,19 @@ async function main() {
         if (await dashboard.count() !== 1 || !(await dashboard.isVisible())) {
             throw new Error('The teacher dashboard is not rendered for a user with effective teaching capabilities.');
         }
+        if (await page.locator('.projectn-course-dashboard--learner').count() !== 0) {
+            throw new Error('A teacher-only account must not receive an empty learner course panel.');
+        }
 
         const courseCard = dashboard.locator('.projectn-course-card').filter({
             has: page.getByRole('heading', {name: 'Project N learner validation'}),
         });
         if (await courseCard.count() !== 1) {
             throw new Error('The enrolled editing teacher course is missing from the teacher dashboard.');
+        }
+        if (await courseCard.locator('.projectn-course-card__title a').count() !== 1 ||
+                await courseCard.locator('.projectn-course-card__action').count() !== 0) {
+            throw new Error('The teacher course title must be the only link to the course itself.');
         }
 
         const expected = [
