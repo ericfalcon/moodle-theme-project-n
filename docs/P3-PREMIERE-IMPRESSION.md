@@ -128,3 +128,12 @@ Décision de composition :
 - les fonctions, filtres et blocs natifs ne sont ni masqués ni remplacés.
 
 Le test Playwright vérifie maintenant l'absence de liste apprenant dupliquée et l'absence de lien répété vers la même destination dans les cartes formateur. Cette évolution corrige aussi une incohérence entre la description de la PR (titre comme lien principal) et le template qui ajoutait encore un second lien vers le cours.
+
+
+## 29 décembre 2026 — annonce accessible de l'état vide des filtres natifs
+
+Le module ARIA surveille désormais les régions `.block_myoverview [data-region="courses-view"]`, y compris lorsqu'elles sont montées après l'initialisation du thème. Lorsqu'un filtrage fait apparaître l'état vide natif sans carte de cours, son texte est annoncé dans une région `role="status"` / `aria-live="polite"` dédiée à ce changement.
+
+Cette région est distincte du conteneur global de notifications Boost (`.toast-wrapper`) : elle ne remplace pas et ne duplique pas les annonces de notifications. Le thème ne crée aucun message visible, ne modifie pas les filtres et ne reconstruit pas l'état vide Moodle. La région live est placée dans le landmark principal pour éviter du contenu caché hors landmark.
+
+Le test Playwright reproduit la transition DOM produite par le bloc natif lorsqu'un filtre ne retourne aucun cours, vérifie l'annonce, puis restaure le contenu initial. Il vérifie le contrat d'annonce, pas le fonctionnement interne des filtres Moodle ; ceux-ci restent pilotés par le bloc natif et doivent aussi être contrôlés manuellement sur les plateformes cibles.

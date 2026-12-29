@@ -189,6 +189,63 @@ const contextChanges = (list, page) => {
 };
 
 /**
+ * Announces the native empty state when Moodle's course overview is filtered to no results.
+ *
+ * This is deliberately separate from Boost's global toast region: it reports a change
+ * inside block_myoverview and never creates or replaces the block's visible empty state.
+ *
+ * @return {Function} Watch for course-view regions mounted after initialisation.
+ */
+const statusMessages = () => {
+    const watched = new WeakSet();
+    const announce = (text) => {
+        const message = (text || '').replace(/\\s+/g, ' ').trim();
+        const landmark = document.querySelector('main, [role="main"]');
+        if (!message || !landmark) {
+            return;
+        }
+        let region = document.getElementById('projectn-course-filter-status');
+        if (!region) {
+            region = document.createElement('div');
+            region.id = 'projectn-course-filter-status';
+            region.className = 'sr-only visually-hidden';
+            region.setAttribute('role', 'status');
+            region.setAttribute('aria-live', 'polite');
+            region.setAttribute('aria-atomic', 'true');
+            landmark.append(region);
+        }
+        region.textContent = '';
+        window.setTimeout(() => {
+            if (region.isConnected) {
+                region.textContent = message;
+            }
+        }, 150);
+    };
+    const watch = (view) => {
+        if (watched.has(view)) {
+            return;
+        }
+        watched.add(view);
+        new MutationObserver(() => {
+            const empty = view.querySelector(
+                '.text-center, [data-region="empty-message"], .empty-placeholder'
+            );
+            const courses = view.querySelector(
+                '[data-region="course-content"], .course-listitem, .course-card'
+            );
+            if (empty && !courses) {
+                announce(empty.textContent);
+            }
+        }).observe(view, {childList: true, characterData: true, subtree: true});
+    };
+    const run = () => document.querySelectorAll(
+        '.block_myoverview [data-region="courses-view"]'
+    ).forEach(watch);
+    run();
+    return run;
+};
+
+/**
  * Gives native Bootstrap tab lists their required presentation wrappers.
  * This also covers Iomad company-administration tabs on the dashboard.
  */
@@ -297,7 +354,9 @@ const repairMyCourses = (progresslabel) => {
     });
 };
 const later = (texts) => {
+    const watchCourseStatus = statusMessages();
     const run = () => {
+        watchCourseStatus();
         repairUserMenuName();
         repairTabLists();
         repairTimelineButtonNames();

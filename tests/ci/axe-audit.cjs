@@ -47,6 +47,32 @@ async function assertExpectedPageClass(page, pageName) {
     }
 }
 
+async function verifyNativeCourseOverviewEmptyAnnouncement(page) {
+    const view = page.locator('.block_myoverview [data-region="courses-view"]').first();
+    // Some dashboard preferences remove the native block. Its presence is user-controlled.
+    if (await view.count() === 0) {
+        return;
+    }
+    const original = await view.innerHTML();
+    try {
+        // Reproduce the DOM transition emitted by the native block after a filter
+        // yields no courses; the visible empty state remains owned by Moodle.
+        await view.evaluate(element => {
+            element.innerHTML = '<div class="text-center">No courses match the selected filters.</div>';
+        });
+        await page.waitForFunction(() => {
+            const region = document.getElementById('projectn-course-filter-status');
+            return region?.getAttribute('role') === 'status' &&
+                region.getAttribute('aria-live') === 'polite' &&
+                region.textContent.includes('No courses match the selected filters.');
+        }, null, {timeout: 5000});
+    } finally {
+        await view.evaluate((element, html) => {
+            element.innerHTML = html;
+        }, original);
+    }
+}
+
 async function assertFirstImpressionPage(page, pageName) {
     if (pageName === 'site-home' || pageName === 'learner-site-home') {
         const intro = page.locator('.projectn-page-intro--home');
@@ -85,6 +111,7 @@ async function assertFirstImpressionPage(page, pageName) {
         }
     }
     if (pageName === 'dashboard' || pageName === 'learner-dashboard') {
+        await verifyNativeCourseOverviewEmptyAnnouncement(page);
         const projectnDashboard = page.locator('.projectn-course-dashboard');
         if (await projectnDashboard.count() < 1) {
             // An account without learner or teaching courses must not receive a
