@@ -23,6 +23,24 @@ const pagesToAudit = [
     { name: 'course-index', path: '/course/index.php' },
 ];
 
+const expectedPageClasses = {
+    'site-home': 'pagelayout-frontpage',
+    'my-courses': 'page-mycourses',
+    'learner-site-home': 'pagelayout-frontpage',
+    'learner-my-courses': 'page-mycourses',
+};
+
+async function assertExpectedPageClass(page, pageName) {
+    const expected = expectedPageClasses[pageName];
+    if (!expected) {
+        return;
+    }
+    const classes = (await page.locator('body').getAttribute('class') || '').split(/\\s+/);
+    if (!classes.includes(expected)) {
+        throw new Error('Expected body class "' + expected + '" on ' + pageName + ', got: ' + classes.join(' '));
+    }
+}
+
 async function main() {
     const browser = await chromium.launch({ headless: true });
     const results = [];
@@ -56,6 +74,7 @@ async function main() {
 
         for (const target of pagesToAudit) {
             await page.goto(new URL(target.path, baseUrl).toString(), { waitUntil: 'domcontentloaded' });
+            await assertExpectedPageClass(page, target.name);
             if (target.name === 'dashboard' && platform === 'Moodle' && version === '5.3') {
                 await waitForMoodle53TimelineReady(page);
             }
@@ -119,6 +138,7 @@ async function main() {
             ];
             for (const target of learnerPages) {
                 await learnerPage.goto(new URL(target.path, baseUrl).toString(), { waitUntil: 'domcontentloaded' });
+                await assertExpectedPageClass(learnerPage, target.name);
                 const expectedModuleNames = {
                     'learner-assignment-view': 'Learner assignment validation',
                     'learner-forum-view': 'Learner forum validation',
