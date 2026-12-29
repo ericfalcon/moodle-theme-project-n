@@ -363,3 +363,8 @@ La branche `feature/p3-first-impression-pages` complète le premier lot visuel d
 Les cartes des espaces apprenant et formateur affichent désormais une action explicite « Accéder au cours », avec un nom accessible contextualisé par le titre du cours. Les raccourcis de gestion formateur restent distincts et conditionnés par les capacités Moodle/Iomad.
 
 La dernière CI a réussi les contrôles de qualité PHP, ainsi que l'intégration Moodle 4.5 et Moodle 5.3. Les deux environnements Iomad ont échoué sur une assertion Playwright vérifiant les noms accessibles des barres de progression de Mes cours. Le journal situe l'échec juste après la connexion, avant l'audit axe-core : l'assertion vérifiait trop tôt le DOM, avant l'initialisation asynchrone du module AMD. Le test attend désormais explicitement la réparation ARIA, avec un délai maximal, sans assouplir le critère. Une nouvelle CI sera déclenchée après regroupement du lot suivant.
+
+
+## P3 — Préparation de la revue visuelle — 29 décembre 2026
+
+Les rapports axe-core des trois premières pages sont sans violation bloquante sur Moodle 4.5/5.3 et Iomad 4.5/5.2. Une anomalie mineure propre à l'autocomplétion d'administration Iomad reste identifiée comme dette de la plateforme. Le script CI produit désormais des captures de revue des pages Accueil, Tableau de bord et Mes cours, pour les vues administrateur et apprenant, en mobile (390 px) et desktop (1280 px), avec captures sombres supplémentaires sur Moodle 5.3. La revue visuelle humaine reste à effectuer ; la PR #17 n'est pas fusionnée.
