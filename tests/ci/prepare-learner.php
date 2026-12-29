@@ -270,86 +270,13 @@ foreach ($restrictedsections as $sectionnum => $definition) {
 }
 rebuild_course_cache($course->id, true);
 
-// Add representative native assessment and collaboration modules to the standard course.
-// These fixtures exercise each module's own learner-facing page; Moodle remains responsible for
-// submission, discussion, attempt, availability and capability rules.
+// Add native assessment and collaboration modules to the standard course.
+// Follow Épure's Behat fixtures: provide only identifying fields and let each
+// Moodle module form supply its own defaults, avoiding version-sensitive settings.
 $moduleFixtures = [
-    'assign' => [
-        'name' => 'Learner assignment validation',
-        'settings' => [
-            'alwaysshowdescription' => 0,
-            'submissiondrafts' => 0,
-            'sendnotifications' => 0,
-            'sendlatenotifications' => 1,
-            'duedate' => 0,
-            'allowsubmissionsfromdate' => 0,
-            'grade' => 100,
-            'requiresubmissionstatement' => 0,
-            'teamsubmission' => 0,
-            'requireallteammemberssubmit' => 0,
-            'blindmarking' => 0,
-            'attemptreopenmethod' => 'none',
-            'maxattempts' => -1,
-            'markingworkflow' => 0,
-            'markingallocation' => 0,
-            'assignsubmission_onlinetext_enabled' => 1,
-            'assignsubmission_file_enabled' => 0,
-            'assignfeedback_comments_enabled' => 1,
-        ],
-    ],
-    'forum' => [
-        'name' => 'Learner forum validation',
-        'settings' => [
-            'type' => 'general',
-            'assessed' => 0,
-            'scale' => 0,
-            'maxbytes' => 0,
-            'maxattachments' => 9,
-            'forcesubscribe' => 0,
-            'trackingtype' => 1,
-            'rsstype' => 0,
-            'rssarticles' => 0,
-            'displaywordcount' => 0,
-            'lockdiscussionafter' => 0,
-            'duedate' => 0,
-            'cutoffdate' => 0,
-        ],
-    ],
-    'quiz' => [
-        'name' => 'Learner quiz validation',
-        'settings' => [
-            'timeopen' => 0,
-            'timeclose' => 0,
-            'timelimit' => 0,
-            'overduehandling' => 'autosubmit',
-            'graceperiod' => 0,
-            'preferredbehaviour' => 'deferredfeedback',
-            'canredoquestions' => 0,
-            'attempts' => 0,
-            'grademethod' => 1,
-            'decimalpoints' => 2,
-            'questiondecimalpoints' => -1,
-            'reviewattempt' => 0,
-            'reviewcorrectness' => 0,
-            'reviewmaxmarks' => 0,
-            'reviewspecificfeedback' => 0,
-            'reviewgeneralfeedback' => 0,
-            'reviewrightanswer' => 0,
-            'reviewoverallfeedback' => 0,
-            'questionsperpage' => 1,
-            'navmethod' => 'free',
-            'shuffleanswers' => 1,
-            'sumgrades' => 0,
-            'grade' => 10,
-            'password' => '',
-            'subnet' => '',
-            'browsersecurity' => '',
-            'delay1' => 0,
-            'delay2' => 0,
-            'showuserpicture' => 0,
-            'showblocks' => 0,
-        ],
-    ],
+    'assign' => ['name' => 'Learner assignment validation', 'settings' => []],
+    'forum' => ['name' => 'Learner forum validation', 'settings' => []],
+    'quiz' => ['name' => 'Learner quiz validation', 'settings' => []],
 ];
 $moduleCmIds = [];
 foreach ($moduleFixtures as $modname => $fixture) {
