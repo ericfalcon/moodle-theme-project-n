@@ -97,6 +97,24 @@ async function assertFirstImpressionPage(page, pageName) {
                 throw new Error('Each dashboard course card must expose a distinct, contextual course-access action.');
             }
         }
+        const dropdowns = page.locator('#groupingdropdown, #sortingdropdown, #displaydropdown');
+        await page.waitForFunction(() => [...document.querySelectorAll(
+            '#groupingdropdown, #sortingdropdown, #displaydropdown'
+        )].every(control => {
+            const visibleText = (control.innerText || control.textContent || '').replace(/\s+/g, ' ').trim();
+            const accessibleName = control.getAttribute('aria-label') || '';
+            return !visibleText || accessibleName.toLocaleLowerCase().includes(visibleText.toLocaleLowerCase());
+        }), null, {timeout: 5000}).catch(() => {
+            throw new Error('Native course-overview filters must include their visible labels in their accessible names.');
+        });
+        const mismatchedDropdowns = await dropdowns.evaluateAll(controls => controls.filter(control => {
+            const visibleText = (control.innerText || control.textContent || '').replace(/\s+/g, ' ').trim();
+            const accessibleName = control.getAttribute('aria-label') || '';
+            return visibleText && !accessibleName.toLocaleLowerCase().includes(visibleText.toLocaleLowerCase());
+        }).map(control => control.outerHTML));
+        if (mismatchedDropdowns.length) {
+            throw new Error('Course-overview filter accessible names omit visible text: ' + JSON.stringify(mismatchedDropdowns));
+        }
     }
 }
 
@@ -815,12 +833,6 @@ function getPlatformCoreExclusion(pageName, violation) {
             violation.nodes.every(node => node.target.includes('a[href$="#CompanyAdmin"]') &&
                 node.html.includes('data-bs-toggle="tab"'))) {
         return 'Iomad core company-administration tab colour contrast is outside the Project N learner interface.';
-    }
-
-    if (platform === 'Moodle' && version === '5.3' && pageName === 'learner-dashboard' &&
-            violation.id === 'label-content-name-mismatch' &&
-            ['#groupingdropdown', '#sortingdropdown', '#displaydropdown'].some(target => targets.includes(target))) {
-        return 'Moodle 5.3 block_myoverview core templates set aria-label text that does not include the visible dropdown label; Project N does not override this native block.';
     }
 
     // The native Boost columns2 layout renders #region-main as a plain div,

@@ -437,3 +437,12 @@ La revue de code a aussi mis en évidence que Moodle 5.3 utilise `pagetype=my-in
 - **Tableau de bord :** ajout d'un lien d'action explicite « Accéder au cours » sur chaque carte apprenant et formateur. Son nom accessible inclut le titre du cours ; les raccourcis formateur (participants, notes, paramètres) restent des actions séparées.
 - **Commits ajoutés après la CI :** `f6cbc8efbaff40dff059803edaa058bff3f9556b` (attente de la réparation ARIA) et `6de89d7b1b5bfc44351e90f4e5e4d359e59c299f` (actions d'accès aux cours).
 - **État :** corrections regroupées sur `feature/p3-first-impression-pages`, PR #17 toujours en brouillon. Ne pas déclencher une nouvelle CI avant d'avoir terminé le lot de code et sa revue préalable ; ne pas fusionner sans autorisation.
+
+
+## 2026-12-29 — P3 : correction des filtres du tableau de bord
+
+- Exploitation des rapports axe-core Moodle 5.3 : les trois filtres natifs de `block_myoverview` (Regroupement, Tri, Affichage) présentaient un nom accessible générique qui n'incluait pas le texte visible.
+- Suppression de l'exclusion de dette Moodle 5.3 pour `label-content-name-mismatch` sur ces contrôles.
+- Ajout d'une réparation ARIA ciblée dans `amd/src/aria_repair.js` et son build AMD : le texte visible est inclus dans `aria-label`, sans modifier le comportement du bloc.
+- Ajout d'une assertion Playwright sur les tableaux de bord administrateur et apprenant.
+- Les rapports CI précédents ne montrent aucune violation bloquante sur Accueil, Tableau de bord ou Mes cours. Les exclusions restantes concernent des anomalies de templates Moodle/Iomad hors du périmètre de ces trois pages.

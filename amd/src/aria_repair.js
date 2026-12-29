@@ -215,6 +215,23 @@ const repairTimelineButtonNames = () => {
 };
 
 /**
+ * Includes visible labels in the accessible names of Moodle's native course-overview filters.
+ * Moodle 5.3's block_myoverview template supplies generic aria-label values that omit
+ * the visible text of the grouping, sorting and display dropdowns (WCAG 2.5.3).
+ */
+const repairOverviewDropdownNames = () => {
+    ['#groupingdropdown', '#sortingdropdown', '#displaydropdown'].forEach((selector) => {
+        document.querySelectorAll(selector).forEach((control) => {
+            const visibleText = (control.innerText || control.textContent || '').replace(/\s+/g, ' ').trim();
+            const accessibleName = control.getAttribute('aria-label') || '';
+            if (visibleText && !accessibleName.toLocaleLowerCase().includes(visibleText.toLocaleLowerCase())) {
+                control.setAttribute('aria-label', (visibleText + ' ' + accessibleName).trim());
+            }
+        });
+    });
+};
+
+/**
  * Repairs known ARIA defects in Moodle's native My courses overview.
  *
  * The page remains core-rendered; these narrowly scoped changes repair its
@@ -284,6 +301,7 @@ const later = (texts) => {
         repairUserMenuName();
         repairTabLists();
         repairTimelineButtonNames();
+        repairOverviewDropdownNames();
         repairMyCourses(texts.progress);
         contextChanges(texts.updates, texts.changes);
         emptySelections();
@@ -315,6 +333,7 @@ export const init = (names = {}, menus = {site: '', page: ''}, texts = {}) => {
         repairUserMenuName();
         repairTabLists();
         repairTimelineButtonNames();
+        repairOverviewDropdownNames();
         repairMyCourses(texts.progress);
     });
 };

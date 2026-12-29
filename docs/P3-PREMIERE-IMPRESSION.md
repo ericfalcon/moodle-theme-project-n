@@ -45,7 +45,7 @@ L'inspiration ergonomique est Chamilo 1.x : sobriété, repères visuels explici
 - [x] Ajout des trois pages aux audits navigateur axe-core, pour les comptes administrateur et apprenant.
 - [ ] Vérification visuelle réelle à 320, 390, 768 et 1280 CSS px.
 - [ ] Vérification du mode sombre, du zoom 200 %, du clavier et des lecteurs d'écran.
-- [ ] Tests axe-core et inspection des résultats.
+- [x] Tests axe-core et inspection des résultats : aucune violation bloquante sur les trois pages d'entrée ; les défauts de nommage des filtres `block_myoverview` sont maintenant corrigés plutôt qu'exclus.
 - [ ] Captures comparatives des trois pages avant/après.
 
 Cette première couche de styles est une base de travail, pas une refonte terminée ni une validation d'accessibilité. Les assertions automatisées ajoutées à la deuxième tranche ne sont pas considérées comme réussies avant la fin de la CI.
@@ -64,6 +64,7 @@ Cette première couche de styles est une base de travail, pas une refonte termin
 - [x] Attendre la fin du module AMD de réparation ARIA avant de vérifier les noms des indicateurs dans Playwright.
 - [x] Réparer les wrappers des onglets natifs Iomad sans exclure ces défauts des audits.
 - [x] Inclure le libellé visible dans le nom accessible des filtres Timeline natifs.
+- [x] Corriger les noms accessibles des filtres Regroupement, Tri et Affichage du bloc natif `block_myoverview`, sans remplacer le bloc Moodle.
 - [ ] Revue visuelle des rendus sur les quatre plateformes et aux quatre largeurs de référence.
 - [x] Restreindre l'injection du tableau de bord aux URL `/my/` et `/my/index.php`, malgré le `pagetype=my-index` partagé par Mes cours.
 - [x] Ajouter les réparations ARIA ciblées de la page Mes cours et aligner la source AMD avec son build.
