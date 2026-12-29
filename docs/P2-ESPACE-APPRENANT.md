@@ -440,3 +440,15 @@ La correction supprime notamment les longues listes de paramètres copiées dans
 ### Correction de la fixture Forum (29 décembre 2026)
 
 La première CI utilisant les générateurs natifs a confirmé la préparation des activités sur les quatre plateformes et exécuté Playwright. Elle a révélé que le repérage idempotent d'une activité réutilisait le premier module du type demandé dans le cours. Moodle peut créer automatiquement un forum d'annonces ; l'identifiant transmis au navigateur désignait donc ce forum par défaut et non l'activité « Learner forum validation ». Le repérage est désormais effectué par le nom exact de l'instance, puis par son couple module/instance dans `course_modules`. Cette correction évite de confondre une activité native préexistante avec la fixture de validation.
+
+
+### Correction de l'audit ARIA et extension du classement des landmarks — 29 décembre 2026
+
+La CI du commit `f8b3f6080cd494ef23e8899c2aaf1afb5c85efb1` a confirmé deux causes distinctes :
+
+- **Moodle 5.3 :** le contrôle natif `#jump-to-activity` porte directement la classe `urlselect` sur l'élément `select`. Le sélecteur repris d'Épure (`.urlselect select`) ne couvre que le cas où `select` est un descendant d'un conteneur `.urlselect`. Le correctif Project N couvre maintenant les deux structures (`.urlselect select` et `select.urlselect`). Le test attend aussi l'ajout effectif de `aria-describedby` lorsque ce contrôle existe, afin de ne pas confondre chargement AMD et défaut de réparation.
+- **Moodle/Iomad 4.5 et Iomad 5.2 :** la règle axe `region` apparaît sur les pages natives Devoir, Forum et Test, aux quatre largeurs, pour les seuls sélecteurs `#region-main > h2` et `.activity-header`. Le classement `platformCoreExclusions` est étendu à ces trois pages, en plus de la ressource Page. Les occurrences restent enregistrées dans le rapport et ne sont pas présentées comme corrigées.
+
+La même correction du sélecteur est appliquée à la source AMD et à son build distribué. Le défaut de landmark Boost reste une dette d'accessibilité du socle : il devra être signalé en amont dans Moodle Tracker après confirmation sur les versions et layouts concernés. L'exclusion de CI ne remplace pas ce signalement et ne masque aucun autre nœud de la règle `region`.
+
+**Validation attendue :** nouvelle CI complète sur Moodle 4.5/5.3 et Iomad 4.5/5.2. Vérifier notamment que le contrôle `#jump-to-activity` reçoit bien `projectn-note-changes` sur Moodle 5.3 et que les seules occurrences natives identifiées sont classées séparément.
