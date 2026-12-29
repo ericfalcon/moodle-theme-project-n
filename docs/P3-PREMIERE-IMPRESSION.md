@@ -42,7 +42,7 @@ L'inspiration ergonomique est Chamilo 1.x : sobriété, repères visuels explici
 - [x] Première couche SCSS ciblée pour Mes cours, avec sélecteur de page vérifié.
 - [x] Renforcement de la hiérarchie visuelle des cartes du tableau de bord.
 - [ ] Revue des sélecteurs sur Moodle 4.5, 5.3 et Iomad 4.5/5.2.
-- [ ] Vérification visuelle réelle à 320, 390, 768 et 1280 CSS px.
+- [x] Ajout des trois pages aux audits navigateur axe-core, pour les comptes administrateur et apprenant.\n- [ ] Vérification visuelle réelle à 320, 390, 768 et 1280 CSS px.
 - [ ] Vérification du mode sombre, du zoom 200 %, du clavier et des lecteurs d'écran.
 - [ ] Tests axe-core et inspection des résultats.
 - [ ] Captures comparatives des trois pages avant/après.
