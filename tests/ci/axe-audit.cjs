@@ -118,6 +118,60 @@ async function assertFirstImpressionPage(page, pageName) {
     }
 }
 
+/**
+ * Save deterministic review captures for the three first-impression pages.
+ * Captures are stored beside the axe report so reviewers can compare the
+ * administrator and learner views across supported platform versions.
+ */
+async function captureFirstImpressionReview(page, pageName, width, mode = 'light') {
+    const safeName = pageName.replace(/[^a-z0-9-]/gi, '-');
+    const filename = 'review-' + safeName + '-' + width + '-' + mode + '.png';
+
+    const previousTheme = mode === 'dark' ? await page.evaluate(() => {
+        const root = document.documentElement;
+        const previous = root.getAttribute('data-bs-theme');
+        root.setAttribute('data-bs-theme', 'dark');
+        return previous;
+    }) : null;
+
+    try {
+        await page.evaluate(async () => {
+            window.scrollTo(0, 0);
+            if (document.fonts?.ready) {
+                await document.fonts.ready;
+            }
+        });
+
+        if (mode === 'dark') {
+            const canvas = await page.evaluate(() =>
+                getComputedStyle(document.documentElement)
+                    .getPropertyValue('--projectn-color-canvas').trim()
+            );
+            if (canvas !== '#171a1f') {
+                throw new Error('Moodle 5.3 dark-mode token was not applied on ' + pageName +
+                    ': expected #171a1f, got ' + canvas);
+            }
+        }
+
+        await page.screenshot({
+            path: path.join(outputDirectory, filename),
+            fullPage: true,
+            animations: 'disabled',
+        });
+    } finally {
+        if (mode === 'dark') {
+            await page.evaluate(previous => {
+                const root = document.documentElement;
+                if (previous === null) {
+                    root.removeAttribute('data-bs-theme');
+                } else {
+                    root.setAttribute('data-bs-theme', previous);
+                }
+            }, previousTheme);
+        }
+    }
+}
+
 async function main() {
     const browser = await chromium.launch({ headless: true });
     const results = [];
@@ -159,6 +213,13 @@ async function main() {
             for (const width of [320, 390, 768, 1280]) {
                 await page.setViewportSize({ width: width, height: 844 });
                 await verifyNavigationAndUserMenu(page, width, target.name);
+                if (['site-home', 'dashboard', 'my-courses'].includes(target.name) &&
+                        [390, 1280].includes(width)) {
+                    await captureFirstImpressionReview(page, target.name, width);
+                    if (platform === 'Moodle' && version === '5.3') {
+                        await captureFirstImpressionReview(page, target.name, width, 'dark');
+                    }
+                }
                 if (target.name === 'dashboard' && platform === 'Moodle' && version === '5.3') {
                     await waitForMoodle53TimelineReady(page);
                 }
@@ -276,6 +337,13 @@ async function main() {
                         await waitForMoodle53TimelineReady(learnerPage);
                     }
                     await verifyNavigationAndUserMenu(learnerPage, width, target.name);
+                    if (['learner-site-home', 'learner-dashboard', 'learner-my-courses'].includes(target.name) &&
+                            [390, 1280].includes(width)) {
+                        await captureFirstImpressionReview(learnerPage, target.name, width);
+                        if (platform === 'Moodle' && version === '5.3') {
+                            await captureFirstImpressionReview(learnerPage, target.name, width, 'dark');
+                        }
+                    }
                     await auditPage(learnerPage, target.name, width, results, blockingViolations, platformCoreExclusions);
                 }
             }
