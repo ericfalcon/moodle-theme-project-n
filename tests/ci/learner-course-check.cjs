@@ -61,6 +61,26 @@ async function main() {
                 throw new Error('The native course content container is missing for ' + course.name + '.');
             }
 
+            // The learner can open the course but must never access the teacher-only report,
+            // even by requesting its URL directly rather than following a hidden dashboard link.
+            const reportUrl = new URL('/theme/projectn/analysis.php', process.env.BASE_URL);
+            reportUrl.searchParams.set('id', course.id);
+            await page.goto(reportUrl.toString(), {waitUntil: 'domcontentloaded'});
+            const reportPageUrl = new URL(page.url());
+            if (reportPageUrl.pathname.endsWith('/login/index.php')) {
+                throw new Error('The learner session was lost while checking pedagogical report permissions.');
+            }
+            if (await page.locator('.projectn-analysis').count() !== 0 ||
+                    await page.getByRole('heading', {name: /pedagogical course analysis|analyse pédagogique du cours/i}).count() !== 0) {
+                throw new Error('A learner without moodle/course:update was allowed to view the pedagogical analysis.');
+            }
+            const deniedPageText = (await page.locator('body').innerText()).toLowerCase();
+            if (!deniedPageText.includes('permission') && !deniedPageText.includes('autorisation')) {
+                throw new Error('The pedagogical analysis request did not produce an explicit access-denied response.');
+            }
+
+            await page.goto(url.toString(), {waitUntil: 'domcontentloaded'});
+
             const visible = page.locator('.activity-item').filter({hasText: course.visibleActivity});
             if (await visible.count() !== 1 || !(await visible.isVisible())) {
                 throw new Error('The expected visible activity is missing from the ' + course.name + ' course.');

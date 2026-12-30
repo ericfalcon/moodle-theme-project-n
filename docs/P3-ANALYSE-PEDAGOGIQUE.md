@@ -183,3 +183,8 @@ Les tests de la classe d'analyse couvrent désormais aussi des cas structurels e
 - confidentialité : le rapport ne fournit pas de champs de données individuelles d'apprenants.
 
 Ces tests PHPUnit ne remplacent pas les validations navigateur, les tests de contrôle d'accès sur la page HTTP ni les scénarios d'isolation multi-entreprises Iomad. Ces derniers restent des contrôles d'intégration distincts et ne doivent pas être considérés comme couverts par la seule exécution de la classe d'analyse.
+
+
+### 11.2 Contrôle d'accès HTTP du rapport
+
+Le test navigateur `tests/ci/learner-course-check.cjs` ouvre directement l'URL du rapport avec un compte apprenant inscrit au cours. Il vérifie que l'apprenant ne reçoit jamais le rapport, même en contournant l'absence du raccourci dans l'interface, et que Moodle renvoie un refus d'autorisation explicite. Le test est exécuté sur les plateformes où la suite navigateur est activée, y compris les matrices Iomad.
