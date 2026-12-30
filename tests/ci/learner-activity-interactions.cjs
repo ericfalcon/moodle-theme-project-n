@@ -274,11 +274,19 @@ async function verifyForumReply(page) {
     // button. Keep the interaction semantic and do not bypass the native control.
     const replyLink = page.getByRole('link', {name: /reply/i});
     const replyButton = page.getByRole('button', {name: /reply/i});
+    const replyMenuItem = page.getByRole('menuitem', {name: /reply/i});
+    // Moodle's discussion renderer may expose Reply as a menuitem rather than
+    // a generic link/button. The href fallback remains a native Moodle action.
+    const nativeReplyLink = page.locator('a[href*="/mod/forum/post.php?reply="]');
     let reply;
     if (await replyLink.count()) {
         reply = replyLink.first();
     } else if (await replyButton.count()) {
         reply = replyButton.first();
+    } else if (await replyMenuItem.count()) {
+        reply = replyMenuItem.first();
+    } else if (await nativeReplyLink.count()) {
+        reply = nativeReplyLink.first();
     } else {
         const pageState = await page.evaluate(() => ({
             title: document.title,
