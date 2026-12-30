@@ -107,7 +107,7 @@ class learner_dashboard {
             $actions[] = [
                 'key' => 'analysis',
                 'label' => get_string('teacheractionanalysis', 'theme_projectn'),
-                'url' => (new \\moodle_url('/theme/projectn/analysis.php', ['id' => $course->id]))->out(false),
+                'url' => (new \moodle_url('/theme/projectn/analysis.php', ['id' => $course->id]))->out(false),
             ];
         }
 
