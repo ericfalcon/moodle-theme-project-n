@@ -52,3 +52,8 @@ Aucune progression de cours, liste de participants, note ou action pédagogique 
 ## 6. Refonte du sélecteur d'activités et de ressources
 
 Le sélecteur est identifié comme un parcours structurant de l'espace formateur. Un audit statique comparatif des générations Moodle/Iomad et une proposition d'architecture ergonomique sont consignés dans [P3-SELECTEUR-ACTIVITE.md](P3-SELECTEUR-ACTIVITE.md). La refonte doit guider le choix par intention pédagogique sans remplacer le catalogue, les API, les formulaires, les capacités ou les extensions natives. La proposition reste à valider par des tests runtime et des retours de formateurs.
+
+
+### 7. Première entrée vers l'analyse pédagogique
+
+Une première page de rapport natif est en cours de prototypage dans `theme/projectn/analysis.php`. Elle est accessible depuis les actions d'un cours lorsque l'utilisateur dispose de `moodle/course:update`. Elle décrit les activités et ressources visibles, sans consulter les données individuelles des apprenants. Son état de validation et ses limites sont suivis dans [P3-ANALYSE-PEDAGOGIQUE.md](P3-ANALYSE-PEDAGOGIQUE.md).

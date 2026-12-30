@@ -150,3 +150,41 @@ Le sélecteur d'activités utilise ABC-LD comme aide au choix d'un outil. Le rap
 Le sélecteur conserve l'intégralité du catalogue Moodle et les mécanismes natifs. Le rapport conserve l'inventaire complet du cours, y compris les éléments non classés. Les associations pédagogiques restent explicables et non exclusives dans les deux cas.
 
 Le plugin `local_abcld` demeure le propriétaire du storyboard et de la génération du cours ; Project N fournit le rapport structurel autonome et, lorsque le contrat du plugin le permet, une comparaison avec les intentions déclarées.
+
+
+## 11. Première tranche de prototype
+
+La branche `feature/native-pedagogical-analysis` introduit une première tranche du rapport natif :
+
+- classe dédiée `pedagogical_analysis`, séparée des templates ;
+- lecture en lecture seule de la structure accessible via `get_fast_modinfo()` ;
+- inventaire des activités et ressources visibles, regroupées par section ;
+- première table de suggestions non exclusives et volontairement limitée ;
+- compteur des éléments observés, suggérés et non classés ;
+- page de rapport accessible depuis les actions des cours pour les utilisateurs disposant de `moodle/course:update` ;
+- présentation responsive, chaînes FR/EN et premiers tests PHPUnit.
+
+Cette tranche ne constitue pas encore une fonctionnalité validée. Les associations sont fondées sur le type de module et doivent être considérées comme des hypothèses très générales. La présence d'un module ne prouve ni son usage pédagogique, ni l'activité réelle des apprenants. Le rapport n'analyse aucune donnée individuelle.
+
+L'intégration de `local_abcld` n'est pas encore implémentée : aucun accès à ses tables ou classes internes n'est ajouté. Elle fera l'objet d'une étape séparée après définition et validation d'un contrat public entre les deux plugins.
+
+**État de validation :** les tests sont ajoutés au dépôt mais ne sont pas déclarés réussis avant exécution CI sur les plateformes Moodle/Iomad de référence. Les tests manuels de permissions, sections masquées, accessibilité et responsive restent nécessaires.
+
+
+### 11.1 Couverture PHPUnit ajoutée au prototype
+
+Les tests de la classe d'analyse couvrent désormais aussi des cas structurels et de visibilité :
+
+- cours vide : compteurs à zéro, sections conservées et états vides cohérents ;
+- cours multi-sections : ordre des sections, ordre des activités dans une section et rattachement à la bonne section ;
+- activité masquée : visibilité évaluée dans le contexte de l'utilisateur courant, avec comparaison entre apprenant et formateur disposant des droits d'édition ;
+- activités tierces inconnues : absence de suggestion automatique sans suppression de l'inventaire (la règle de classement inconnue est testée séparément) ;
+- associations multiples : un forum peut contribuer à plusieurs dimensions sans être compté comme plusieurs activités observées ;
+- confidentialité : le rapport ne fournit pas de champs de données individuelles d'apprenants.
+
+Ces tests PHPUnit ne remplacent pas les validations navigateur, les tests de contrôle d'accès sur la page HTTP ni les scénarios d'isolation multi-entreprises Iomad. Ces derniers restent des contrôles d'intégration distincts et ne doivent pas être considérés comme couverts par la seule exécution de la classe d'analyse.
+
+
+### 11.2 Contrôle d'accès HTTP du rapport
+
+Le test navigateur `tests/ci/learner-course-check.cjs` ouvre directement l'URL du rapport avec un compte apprenant inscrit au cours. Il vérifie que l'apprenant ne reçoit jamais le rapport, même en contournant l'absence du raccourci dans l'interface, et que Moodle renvoie un refus d'autorisation explicite. Le test est exécuté sur les plateformes où la suite navigateur est activée, y compris les matrices Iomad.

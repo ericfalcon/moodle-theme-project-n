@@ -50,6 +50,11 @@ async function main() {
             {name: 'Course settings', path: '/course/edit.php'},
         ];
         const links = [];
+        const analysislink = courseCard.getByRole('link', {name: 'Pedagogical analysis', exact: true});
+        if (await analysislink.count() !== 1) {
+            throw new Error('The pedagogical analysis action is missing from the editing teacher course card.');
+        }
+        const analysisurl = await analysislink.getAttribute('href');
         for (const action of expected) {
             const link = courseCard.getByRole('link', {name: action.name, exact: true});
             if (await link.count() !== 1) {
@@ -108,8 +113,55 @@ async function main() {
             }
         }
 
-        console.log('Teacher dashboard and native course actions passed. axe-core viewports: ' +
-            auditedWidths.join(', ') + 'px. ' + JSON.stringify(links));
+        // Open the new native structural report and audit it independently.
+        await page.goto(new URL(analysisurl, process.env.BASE_URL).toString(), {
+            waitUntil: 'domcontentloaded',
+        });
+        if (new URL(page.url()).pathname !== '/theme/projectn/analysis.php') {
+            throw new Error('The pedagogical analysis route did not open for the editing teacher.');
+        }
+        await page.addScriptTag({path: require.resolve('axe-core/axe.min.js')});
+        if (await page.getByRole('heading', {name: 'Pedagogical course analysis'}).count() !== 1 ||
+                await page.getByRole('heading', {name: 'Observed course structure'}).count() !== 1) {
+            throw new Error('The native pedagogical analysis report is missing its expected headings.');
+        }
+        const assignmentcount = await page.getByText('Learner assignment validation', {exact: true}).count();
+        const forumcount = await page.getByText('Learner forum validation', {exact: true}).count();
+        if (assignmentcount !== 1 || forumcount !== 1) {
+            const reporttext = await page.locator('.projectn-analysis').innerText();
+            throw new Error('The pedagogical report did not inventory the expected course activities. ' +
+                JSON.stringify({assignmentcount, forumcount, reporttext}));
+        }
+        const reportWidths = [];
+        for (const width of [320, 390, 768, 1280]) {
+            await page.setViewportSize({width, height: 844});
+            await page.waitForTimeout(100);
+            const dimensions = await page.evaluate(() => ({
+                viewport: document.documentElement.clientWidth,
+                document: document.documentElement.scrollWidth,
+            }));
+            if (dimensions.document > dimensions.viewport + 1) {
+                throw new Error('Horizontal overflow in pedagogical report at ' + width + 'px: ' +
+                    JSON.stringify(dimensions));
+            }
+            const accessibility = await page.evaluate(async () => window.axe.run(
+                document.querySelector('.projectn-analysis'),
+                {runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']}},
+            ));
+            if (accessibility.violations.length) {
+                throw new Error('Pedagogical report accessibility violations at ' + width + 'px: ' +
+                    JSON.stringify(accessibility.violations.map(item => ({
+                        id: item.id,
+                        impact: item.impact,
+                        targets: item.nodes.map(node => node.target),
+                    }))));
+            }
+            reportWidths.push(width);
+        }
+
+        console.log('Teacher dashboard, native course actions and pedagogical analysis passed. ' +
+            'Dashboard axe viewports: ' + auditedWidths.join(', ') +
+            'px; report axe viewports: ' + reportWidths.join(', ') + 'px. ' + JSON.stringify(links));
     } finally {
         await browser.close();
     }

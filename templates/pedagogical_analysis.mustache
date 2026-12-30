@@ -1,0 +1,77 @@
+{{!
+    Project N native pedagogical analysis.
+    The report describes visible course structure and indicative associations only.
+}}
+<section class="projectn-analysis" aria-labelledby="projectn-analysis-title">
+    <header class="projectn-analysis__header">
+        <h2 id="projectn-analysis-title">{{#str}}analysis_heading, theme_projectn{{/str}}</h2>
+        <p>{{coursename}}</p>
+    </header>
+
+    <div class="projectn-analysis__summary" role="group" aria-label="{{#str}}analysis_summary, theme_projectn{{/str}}">
+        <div class="projectn-analysis__metric">
+            <span class="projectn-analysis__metric-value">{{observedcount}}</span>
+            <span class="projectn-analysis__metric-label">{{#str}}analysis_observed, theme_projectn{{/str}}</span>
+        </div>
+        <div class="projectn-analysis__metric">
+            <span class="projectn-analysis__metric-value">{{suggestedcount}}</span>
+            <span class="projectn-analysis__metric-label">{{#str}}analysis_suggested, theme_projectn{{/str}}</span>
+        </div>
+        <div class="projectn-analysis__metric">
+            <span class="projectn-analysis__metric-value">{{unclassifiedcount}}</span>
+            <span class="projectn-analysis__metric-label">{{#str}}analysis_unclassified, theme_projectn{{/str}}</span>
+        </div>
+    </div>
+
+    <section aria-labelledby="projectn-analysis-dimensions">
+        <h3 id="projectn-analysis-dimensions">{{#str}}analysis_dimensions, theme_projectn{{/str}}</h3>
+        <p>{{suggestionnote}}</p>
+        <ul class="projectn-analysis__dimensions">
+            {{#dimensions}}
+                <li><span>{{label}}</span><strong>{{count}}</strong></li>
+            {{/dimensions}}
+        </ul>
+    </section>
+
+    <section aria-labelledby="projectn-analysis-structure">
+        <h3 id="projectn-analysis-structure">{{#str}}analysis_structure, theme_projectn{{/str}}</h3>
+        {{#hassections}}
+            <div class="projectn-analysis__sections">
+                {{#sections}}
+                    <article class="projectn-analysis__section">
+                        <h4>{{name}} <span>({{count}})</span></h4>
+                        {{#hasitems}}
+                            <ul>
+                                {{#items}}
+                                    <li>
+                                        {{#hasurl}}<a href="{{url}}">{{name}}</a>{{/hasurl}}
+                                        {{^hasurl}}{{name}}{{/hasurl}}
+                                        <span class="projectn-analysis__type">{{type}}</span>
+                                        {{#hassuggestions}}
+                                            <span class="projectn-analysis__hint-label">{{#str}}analysis_suggestion_label, theme_projectn{{/str}}</span>
+                                            <ul class="projectn-analysis__hints">
+                                                {{#suggestions}}<li>{{.}}</li>{{/suggestions}}
+                                            </ul>
+                                        {{/hassuggestions}}
+                                        {{^hassuggestions}}
+                                            <span class="projectn-analysis__unclassified">{{#str}}analysis_no_suggestion, theme_projectn{{/str}}</span>
+                                        {{/hassuggestions}}
+                                    </li>
+                                {{/items}}
+                            </ul>
+                        {{/hasitems}}
+                        {{^hasitems}}
+                            <p>{{#str}}analysis_empty_section, theme_projectn{{/str}}</p>
+                        {{/hasitems}}
+                    </article>
+                {{/sections}}
+            </div>
+        {{/hassections}}
+    </section>
+
+    <aside class="projectn-analysis__notes" aria-label="{{#str}}analysis_methodology, theme_projectn{{/str}}">
+        <h3>{{#str}}analysis_methodology, theme_projectn{{/str}}</h3>
+        <p>{{methodnote}}</p>
+        <p>{{privacynote}}</p>
+    </aside>
+</section>

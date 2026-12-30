@@ -104,6 +104,11 @@ class learner_dashboard {
                 'label' => get_string('teacheractionsettings', 'theme_projectn'),
                 'url' => (new \moodle_url('/course/edit.php', ['id' => $course->id]))->out(false),
             ];
+            $actions[] = [
+                'key' => 'analysis',
+                'label' => get_string('teacheractionanalysis', 'theme_projectn'),
+                'url' => (new \moodle_url('/theme/projectn/analysis.php', ['id' => $course->id]))->out(false),
+            ];
         }
 
         return $actions;
