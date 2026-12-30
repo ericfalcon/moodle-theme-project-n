@@ -169,3 +169,17 @@ Cette tranche ne constitue pas encore une fonctionnalité validée. Les associat
 L'intégration de `local_abcld` n'est pas encore implémentée : aucun accès à ses tables ou classes internes n'est ajouté. Elle fera l'objet d'une étape séparée après définition et validation d'un contrat public entre les deux plugins.
 
 **État de validation :** les tests sont ajoutés au dépôt mais ne sont pas déclarés réussis avant exécution CI sur les plateformes Moodle/Iomad de référence. Les tests manuels de permissions, sections masquées, accessibilité et responsive restent nécessaires.
+
+
+### 11.1 Couverture PHPUnit ajoutée au prototype
+
+Les tests de la classe d'analyse couvrent désormais aussi des cas structurels et de visibilité :
+
+- cours vide : compteurs à zéro, sections conservées et états vides cohérents ;
+- cours multi-sections : ordre des sections, ordre des activités dans une section et rattachement à la bonne section ;
+- activité masquée : visibilité évaluée dans le contexte de l'utilisateur courant, avec comparaison entre apprenant et formateur disposant des droits d'édition ;
+- activités tierces inconnues : absence de suggestion automatique sans suppression de l'inventaire (la règle de classement inconnue est testée séparément) ;
+- associations multiples : un forum peut contribuer à plusieurs dimensions sans être compté comme plusieurs activités observées ;
+- confidentialité : le rapport ne fournit pas de champs de données individuelles d'apprenants.
+
+Ces tests PHPUnit ne remplacent pas les validations navigateur, les tests de contrôle d'accès sur la page HTTP ni les scénarios d'isolation multi-entreprises Iomad. Ces derniers restent des contrôles d'intégration distincts et ne doivent pas être considérés comme couverts par la seule exécution de la classe d'analyse.
