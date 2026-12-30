@@ -359,6 +359,9 @@ $assigninstanceid = $DB->get_field('assign', 'id', [
 $assignrecord = $DB->get_record('assign', ['id' => $assigninstanceid], '*', MUST_EXIST);
 $assignrecord->submissiondrafts = 0;
 $assignrecord->requiresubmissionstatement = 0;
+// The plugin's per-assignment checkbox is stored on the assign instance,
+// separately from the plugin's own enabled configuration.
+$assignrecord->assignsubmission_onlinetext_enabled = 1;
 $DB->update_record('assign', $assignrecord);
 require_once($CFG->dirroot . '/mod/assign/locallib.php');
 $assigncm = get_coursemodule_from_id('assign', $moduleCmIds['assign'], 0, false, MUST_EXIST);
@@ -367,7 +370,12 @@ $onlinetextplugin = $assignment->get_submission_plugin_by_type('onlinetext');
 if (!$onlinetextplugin) {
     throw new moodle_exception('missingplugin', 'error', '', 'assignsubmission_onlinetext');
 }
-$onlinetextplugin->set_config('enabled', 1);
+// Use the native API so the plugin's enabled-state cache and per-assignment
+// configuration remain consistent.
+$onlinetextplugin->enable();
+if (!$onlinetextplugin->is_enabled() || empty($assignrecord->assignsubmission_onlinetext_enabled)) {
+    throw new moodle_exception('invaliddata', 'error', '', 'Online text submission fixture could not be enabled');
+}
 
 // A real quiz attempt needs a question bank entry and a question slot, not only
 // an empty quiz shell. Use Moodle's native question generator and quiz API.
