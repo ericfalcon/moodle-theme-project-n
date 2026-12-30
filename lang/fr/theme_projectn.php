@@ -69,3 +69,5 @@ $string['abcldinvestigation'] = 'Investigation';
 $string['abcldpractice'] = 'Pratique';
 $string['abcldcollaboration'] = 'Collaboration';
 $string['abcldproduction'] = 'Production';
+
+$string['teacheractionanalysis'] = 'Analyse pédagogique';
