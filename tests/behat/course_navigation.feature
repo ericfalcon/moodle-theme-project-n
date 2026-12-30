@@ -21,6 +21,7 @@ Feature: Project N role-based course navigation
       | user     | course | role           |
       | learner1 | SAFE   | student        |
       | teacher1 | TEAM   | editingteacher |
+    And the users belong to an IOMAD company when IOMAD is installed
     And the following config values are set as admin:
       | theme | projectn |
 
@@ -33,7 +34,7 @@ Feature: Project N role-based course navigation
 
   Scenario: A teacher finds a course they teach
     Given I log in as "teacher1"
-    When I visit "/my/courses.php"
+    When I visit "/my/"
     Then I should see "Managing a team"
     And I am on "Managing a team" course homepage
     And I should see "Introduction"
