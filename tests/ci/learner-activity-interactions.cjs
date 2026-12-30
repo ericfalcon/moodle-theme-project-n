@@ -348,11 +348,12 @@ async function verifyForumReply(page) {
                 return rect.width > 0 && rect.height > 0 &&
                     style.visibility !== 'hidden' && style.display !== 'none';
             };
+            // Moodle's native in-page reply template gives the primary
+            // submit button a data-action, not type="submit" (the Advanced
+            // button is the only explicit submit button in this form).
             const inlineReady = form && visible(form) &&
                 visible(form.querySelector('textarea[name="post"]')) &&
-                [...form.querySelectorAll('button[type="submit"]')].some(button =>
-                    visible(button) && /post to forum/i.test(button.innerText || button.value || ''),
-                );
+                visible(form.querySelector('[data-action="forum-inpage-submit"]'));
             return replyPage || inlineReady;
         }, {timeout: 20000});
         inPageReply = !new URL(page.url()).pathname.endsWith('/post.php');
@@ -377,7 +378,7 @@ async function verifyForumReply(page) {
         }).first();
         const editor = form.locator('textarea[name="post"]');
         await editor.fill('Project N learner forum reply interaction validation.');
-        await form.getByRole('button', {name: /post to forum/i}).click();
+        await form.locator('[data-action="forum-inpage-submit"]').click();
     } else {
         await page.locator('#id_submitbutton').waitFor({state: 'visible', timeout: 15000});
         await fillEditor(
