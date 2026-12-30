@@ -270,9 +270,39 @@ async function verifyForumReply(page) {
     {timeout: 15000});
     await checkResponsive(page, 'native forum discussion');
 
-    const reply = page.getByRole('link', {name: /reply/i}).first();
-    if (await reply.count() !== 1) {
-        throw new Error('The learner cannot find the native Reply action in the discussion.');
+    // Moodle versions render the native reply action as either a link or a
+    // button. Keep the interaction semantic and do not bypass the native control.
+    const replyLink = page.getByRole('link', {name: /reply/i});
+    const replyButton = page.getByRole('button', {name: /reply/i});
+    let reply;
+    if (await replyLink.count()) {
+        reply = replyLink.first();
+    } else if (await replyButton.count()) {
+        reply = replyButton.first();
+    } else {
+        const pageState = await page.evaluate(() => ({
+            title: document.title,
+            body: (document.body.innerText || '').replace(/\\s+/g, ' ').slice(0, 1800),
+            actions: [...document.querySelectorAll('a, button, [role="button"]')]
+                .filter(element => {
+                    const rect = element.getBoundingClientRect();
+                    const style = getComputedStyle(element);
+                    return rect.width > 0 && rect.height > 0 &&
+                        style.visibility !== 'hidden' && style.display !== 'none';
+                })
+                .map(element => ({
+                    tag: element.tagName.toLowerCase(),
+                    role: element.getAttribute('role') || '',
+                    text: (element.innerText || '').replace(/\\s+/g, ' ').slice(0, 100),
+                    ariaLabel: element.getAttribute('aria-label') || '',
+                    href: element.getAttribute('href') || '',
+                    id: element.id || '',
+                    className: typeof element.className === 'string' ? element.className : '',
+                }))
+                .slice(0, 50),
+        }));
+        throw new Error('The learner cannot find the native Reply action in the discussion. Page state: ' +
+            JSON.stringify(pageState));
     }
     await reply.click();
 
