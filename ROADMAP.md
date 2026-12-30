@@ -43,6 +43,7 @@ Les durées seront estimées à la fin de P0, une fois le périmètre MVP et les
 | Icônes | Icônes Font Awesome (`fa-...`) lorsque leur sens est clair, avec libellés visibles et noms accessibles ; compatibilité avec la version fournie par Moodle/Iomad | Retenu |
 | Approche ergonomique | Mobile-first pour les trois espaces, puis adaptation tablette/desktop | Retenu |
 | Navigation | Approche hybride : navigation globale Project N et navigation contextuelle native Moodle | Retenu ; détails à prototyper dans [docs/P0-NAVIGATION.md](docs/P0-NAVIGATION.md) |
+| Analyse pédagogique | Analyse structurelle native et autonome du cours ; `local_abcld` facultatif pour enrichir avec les intentions déclarées et la comparaison prévu/réalisé | Retenu ; spécification dans [docs/P3-ANALYSE-PEDAGOGIQUE.md](docs/P3-ANALYSE-PEDAGOGIQUE.md) |
 | Accessibilité | WCAG 2.2 AA, RGAA et EN 301 549 applicables ; validation continue | Retenu |
 | CI | CI en place sur `feature/p1-foundation` : workflows GitHub Actions (syntaxe PHP, PHPUnit, axe-core) sur les forks Moodle et Iomad ; périmètre à compléter. Décision initiale conservée : « CI envisageable et à définir en P0 ; elle n'est pas exclue ». | Retenu sur la branche, à valider à la fusion |
 | Licence | GPL v3 ou ultérieure envisagée, à confirmer | À confirmer |
@@ -145,6 +146,9 @@ Critères d'acceptation :
 - aucune régression d'accessibilité connue non traitée.
 
 ## P3 — Espace formateur
+
+L'analyse pédagogique du cours est conçue comme une fonctionnalité native et autonome de Project N, utilisable sans plugin compagnon. `local_abcld` reste facultatif et peut enrichir le rapport avec les storyboards et intentions explicitement déclarées, ainsi que la comparaison entre scénario prévu et structure Moodle observée. Le thème ne duplique pas le moteur de scénarisation. La spécification et les critères de validation sont détaillés dans [docs/P3-ANALYSE-PEDAGOGIQUE.md](docs/P3-ANALYSE-PEDAGOGIQUE.md).
+
 
 **Objectif :** rendre les outils natifs de création et de pilotage d'un cours plus lisibles, sans créer de parcours métier parallèle.
 
