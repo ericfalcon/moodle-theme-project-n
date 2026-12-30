@@ -64,6 +64,25 @@ async function checkResponsive(page, label) {
                         (openClass && !document.body.classList.contains(openClass)) ||
                         (!openClass && explicitlyHidden)
                     ));
+                    // Native Moodle tables may be wider than a phone, provided they
+                    // remain inside an intentional horizontal scroll region. Their
+                    // descendants must not be reported as page-level overflow.
+                    let horizontalScroller = element.parentElement;
+                    let inHorizontalScroller = false;
+                    while (horizontalScroller && horizontalScroller !== document.body) {
+                        const scrollerStyle = window.getComputedStyle(horizontalScroller);
+                        const scrollerRect = horizontalScroller.getBoundingClientRect();
+                        if (
+                            ['auto', 'scroll', 'overlay'].includes(scrollerStyle.overflowX) &&
+                            horizontalScroller.scrollWidth > horizontalScroller.clientWidth &&
+                            scrollerRect.left >= -1 &&
+                            scrollerRect.right <= viewport + 1
+                        ) {
+                            inHorizontalScroller = true;
+                            break;
+                        }
+                        horizontalScroller = horizontalScroller.parentElement;
+                    }
                     const style = window.getComputedStyle(element);
                     const ancestors = [];
                     let node = element;
@@ -101,11 +120,13 @@ async function checkResponsive(page, label) {
                         overflowX: style.overflowX,
                         scrollWidth: element.scrollWidth,
                         inClosedDrawer,
+                        inHorizontalScroller,
                         text: (element.innerText || '').replace(/\s+/g, ' ').slice(0, 100),
                         ancestors,
                     };
                 })
                 .filter(element => element.width > 0 && !element.inClosedDrawer &&
+                    !element.inHorizontalScroller &&
                     (element.right > viewport + 1 || element.left < -1))
                 .sort((left, right) => Math.max(right.right - viewport, -right.left) -
                     Math.max(left.right - viewport, -left.left))
