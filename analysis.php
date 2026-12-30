@@ -24,6 +24,7 @@ $context = context_course::instance($course->id);
 require_capability('moodle/course:update', $context);
 
 $PAGE->set_url('/theme/projectn/analysis.php', ['id' => $course->id]);
+$PAGE->set_course($course);
 $PAGE->set_context($context);
 $PAGE->set_pagelayout('incourse');
 $PAGE->set_title(get_string('analysis_heading', 'theme_projectn'));
