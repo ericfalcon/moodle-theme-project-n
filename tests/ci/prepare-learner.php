@@ -351,6 +351,21 @@ foreach ($moduleFixtures as $modname => $name) {
     $moduleCmIds[$modname] = (int)$activity->cmid;
 }
 
+// The testing data generator can leave visibility defaults dependent on the
+// module type and platform version. These are explicit learner-facing fixtures:
+// make their course-module visibility deterministic before checking permissions.
+foreach ($moduleCmIds as $modname => $cmid) {
+    $cmrecord = $DB->get_record('course_modules', ['id' => $cmid], '*', MUST_EXIST);
+    if ((int)$cmrecord->visible !== 1) {
+        $DB->set_field('course_modules', 'visible', 1, ['id' => $cmid]);
+    }
+    if (property_exists($cmrecord, 'visibleoncoursepage') &&
+            (int)$cmrecord->visibleoncoursepage !== 1) {
+        $DB->set_field('course_modules', 'visibleoncoursepage', 1, ['id' => $cmid]);
+    }
+}
+rebuild_course_cache($course->id, true);
+
 // Keep fixtures deterministic when the preparation script is re-run.
 $assigninstanceid = $DB->get_field('assign', 'id', [
     'course' => $course->id,
