@@ -316,16 +316,16 @@ async function verifyForumReply(page) {
     }
     await reply.click();
 
-    // Moodle may navigate to post.php or expand the reply form in the
-    // discussion itself. Both are native behaviours; require the actual
-    // reply editor and submit control rather than assuming a full navigation.
+    // Moodle may navigate to post.php or render its native in-page reply form.
+    // The in-page form uses #inpage-reply-<postid>, textarea[name=post] and
+    // a submit button; it does not use the full-page editor IDs.
+    let inPageReply = false;
     try {
         await page.waitForFunction(() => {
             const path = window.location.pathname;
             const replyPage = path.endsWith('/post.php') &&
                 new URLSearchParams(window.location.search).has('reply');
-            const editor = document.querySelector('#id_message_editor');
-            const submit = document.querySelector('#id_submitbutton');
+            const form = document.querySelector('form[id^="inpage-reply-"]');
             const visible = element => {
                 if (!element) {
                     return false;
@@ -335,97 +335,48 @@ async function verifyForumReply(page) {
                 return rect.width > 0 && rect.height > 0 &&
                     style.visibility !== 'hidden' && style.display !== 'none';
             };
-            return replyPage || (visible(editor) && visible(submit));
+            const inlineReady = form && visible(form) &&
+                visible(form.querySelector('textarea[name="post"]')) &&
+                [...form.querySelectorAll('button[type="submit"]')].some(button =>
+                    visible(button) && /post to forum/i.test(button.innerText || button.value || ''),
+                );
+            return replyPage || inlineReady;
         }, {timeout: 20000});
-        if (usedNativeReplyLink && !new URL(page.url()).pathname.endsWith('/post.php')) {
-            console.log('Native forum reply form expanded in the discussion without a page navigation.');
-        }
+        inPageReply = !new URL(page.url()).pathname.endsWith('/post.php');
     } catch (error) {
         const formState = await page.evaluate(() => ({
             url: location.href,
             title: document.title,
-            replyLinks: [...document.querySelectorAll('a[href*="reply="]')].map(link => ({
-                href: link.href,
-                text: (link.innerText || '').trim(),
-                target: link.target,
-            })),
-            editorPresent: !!document.querySelector('#id_message_editor'),
-            submitPresent: !!document.querySelector('#id_submitbutton'),
             forms: [...document.forms].map(form => ({
                 id: form.id,
                 action: form.action,
-                visible: (() => {
-                    const rect = form.getBoundingClientRect();
-                    const style = getComputedStyle(form);
-                    return rect.width > 0 && rect.height > 0 &&
-                        style.visibility !== 'hidden' && style.display !== 'none';
-                })(),
-                fields: [...form.querySelectorAll('input, textarea, button, iframe, [contenteditable="true"]')]
-                    .map(field => ({
-                        tag: field.tagName.toLowerCase(),
-                        id: field.id || '',
-                        name: field.name || '',
-                        type: field.type || '',
-                        text: (field.innerText || field.value || '').trim().slice(0, 100),
-                        visible: (() => {
-                            const rect = field.getBoundingClientRect();
-                            const style = getComputedStyle(field);
-                            return rect.width > 0 && rect.height > 0 &&
-                                style.visibility !== 'hidden' && style.display !== 'none';
-                        })(),
-                    })).slice(0, 30),
-            })).slice(0, 10),
-            editorSurfaces: [...document.querySelectorAll('iframe, textarea, [contenteditable="true"]')]
-                .map(field => ({
-                    tag: field.tagName.toLowerCase(),
-                    id: field.id || '',
-                    className: typeof field.className === 'string' ? field.className : '',
-                    visible: field.getBoundingClientRect().width > 0 && field.getBoundingClientRect().height > 0,
-                })).slice(0, 40),
-            submitControls: [...document.querySelectorAll('button, input[type="submit"], [role="button"]')]
-                .map(field => ({
-                    tag: field.tagName.toLowerCase(),
-                    id: field.id || '',
-                    text: (field.innerText || field.value || '').trim().slice(0, 100),
-                    visible: field.getBoundingClientRect().width > 0 && field.getBoundingClientRect().height > 0,
-                })).filter(field => field.visible).slice(0, 40),
+                text: (form.innerText || '').replace(/\\s+/g, ' ').slice(0, 500),
+            })),
             body: (document.body.innerText || '').replace(/\\s+/g, ' ').slice(0, 1600),
         }));
         throw new Error('The native forum reply action did not expose a reply form: ' +
             JSON.stringify(formState) + '. Original error: ' + error.message);
     }
 
-    try {
+    if (inPageReply) {
+        const form = page.locator('form[id^="inpage-reply-"]').filter({
+            has: page.locator('textarea[name="post"]'),
+        }).first();
+        const editor = form.locator('textarea[name="post"]');
+        await editor.fill('Project N learner forum reply interaction validation.');
+        await form.getByRole('button', {name: /post to forum/i}).click();
+    } else {
         await page.locator('#id_submitbutton').waitFor({state: 'visible', timeout: 15000});
-    } catch (error) {
-        const formState = await page.evaluate(() => ({
-            url: location.href,
-            title: document.title,
-            forms: [...document.forms].map(form => ({
-                id: form.id,
-                action: form.action,
-                fields: [...form.querySelectorAll('input, textarea, button')].map(field => ({
-                    id: field.id,
-                    name: field.name,
-                    type: field.type,
-                    value: field.value,
-                    text: (field.innerText || '').trim().slice(0, 100),
-                    visible: !!(field.offsetWidth || field.offsetHeight || field.getClientRects().length),
-                })),
-            })),
-            editorPresent: !!document.querySelector('#id_message_editor'),
-            body: (document.body.innerText || '').replace(/\\s+/g, ' ').slice(0, 1600),
-        }));
-        throw new Error('The native forum reply form did not expose its submit control: ' +
-            JSON.stringify(formState) + '. Original error: ' + error.message);
+        await fillEditor(
+            page,
+            'id_message_editor',
+            'Project N learner forum reply interaction validation.',
+        );
+        await page.locator('#id_submitbutton').click();
     }
-    await fillEditor(
-        page,
-        'id_message_editor',
-        'Project N learner forum reply interaction validation.',
-    );
-    await page.locator('#id_submitbutton').click();
-    await page.waitForLoadState('domcontentloaded');
+    await page.waitForLoadState('domcontentloaded').catch(() => {});
+    await page.getByText('Project N learner forum reply interaction validation.', {exact: false})
+        .waitFor({state: 'visible', timeout: 20000});
 
     const replyText = page.getByText('Project N learner forum reply interaction validation.', {exact: false});
     if (await replyText.count() !== 1 || !(await replyText.first().isVisible())) {
