@@ -178,4 +178,37 @@ final class pedagogical_analysis_test extends \advanced_testcase {
     }
 
 
+
+    /**
+     * An empty course still returns a valid report with zero observed elements.
+     */
+    public function test_empty_course_returns_zero_counts_and_sections(): void {
+        $this->resetAfterTest();
+        $course = $this->getDataGenerator()->create_course([
+            'fullname' => 'Cours sans activité',
+            'shortname' => 'ANALYSE-EMPTY',
+            'numsections' => 2,
+        ]);
+        $user = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+        $editingroles = get_archetype_roles('editingteacher');
+        $editingrole = reset($editingroles);
+        $this->getDataGenerator()->enrol_user($user->id, $course->id, $editingrole->id);
+
+        $report = pedagogical_analysis::analyse_course($course);
+
+        $this->assertSame(0, $report['observedcount']);
+        $this->assertSame(0, $report['suggestedcount']);
+        $this->assertSame(0, $report['unclassifiedcount']);
+        $this->assertFalse($report['hasobserved']);
+        $this->assertFalse($report['hasunclassified']);
+        $this->assertCount(3, $report['sections']);
+        foreach ($report['sections'] as $section) {
+            $this->assertSame(0, $section['count']);
+            $this->assertFalse($section['hasitems']);
+            $this->assertSame([], $section['items']);
+        }
+    }
+
+
 }
