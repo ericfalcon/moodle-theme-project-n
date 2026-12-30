@@ -283,6 +283,19 @@ rebuild_course_cache($course->id, true);
 // Add native assessment and collaboration modules to the standard course.
 // Reuse Moodle's test data generators, as Épure does through native Behat fixtures:
 // module-specific generators provide required defaults for each supported version.
+// The CLI fixture builder uses Moodle's test-data generators. Load Composer's
+// development autoloader explicitly so PHPUnit framework classes referenced by
+// version-specific generator helpers are available outside the PHPUnit runner.
+$composerautoload = $CFG->dirroot . '/vendor/autoload.php';
+if (!is_readable($composerautoload)) {
+    // Moodle 5.1+ and Iomad 5.2 keep vendor/ above the public webroot.
+    $composerautoload = dirname($CFG->dirroot) . '/vendor/autoload.php';
+}
+if (!is_readable($composerautoload)) {
+    fwrite(STDERR, "Composer autoloader not found in the platform root.\n");
+    exit(1);
+}
+require_once($composerautoload);
 require_once($CFG->dirroot . '/lib/testing/generator/lib.php');
 $datagenerator = new testing_data_generator();
 $moduleFixtures = [
@@ -316,14 +329,88 @@ foreach ($moduleFixtures as $modname => $name) {
         }
     }
 
-    $activity = $datagenerator->create_module($modname, [
+    $moduledata = [
         'course' => $course->id,
         'section' => 1,
         'name' => $name,
         'intro' => '<p>Native learner-facing validation content.</p>',
         'introformat' => FORMAT_HTML,
-    ]);
+    ];
+    if ($modname === 'assign') {
+        // Keep the online-text submission available and submit on save so the
+        // browser test exercises the real learner workflow without a draft step.
+        $moduledata['submissiondrafts'] = 0;
+        $moduledata['requiresubmissionstatement'] = 0;
+        $moduledata['assignsubmission_onlinetext_enabled'] = 1;
+    } else if ($modname === 'quiz') {
+        $moduledata['attempts'] = 1;
+        $moduledata['timeopen'] = 0;
+        $moduledata['timeclose'] = 0;
+    }
+    $activity = $datagenerator->create_module($modname, $moduledata);
     $moduleCmIds[$modname] = (int)$activity->cmid;
+}
+
+// Keep fixtures deterministic when the preparation script is re-run.
+$assigninstanceid = $DB->get_field('assign', 'id', [
+    'course' => $course->id,
+    'name' => 'Learner assignment validation',
+], MUST_EXIST);
+$assignrecord = $DB->get_record('assign', ['id' => $assigninstanceid], '*', MUST_EXIST);
+$assignrecord->submissiondrafts = 0;
+$assignrecord->requiresubmissionstatement = 0;
+$DB->update_record('assign', $assignrecord);
+require_once($CFG->dirroot . '/mod/assign/locallib.php');
+$assigncm = get_coursemodule_from_id('assign', $moduleCmIds['assign'], 0, false, MUST_EXIST);
+$assignment = new assign(context_module::instance($assigncm->id), $assigncm, $course);
+$onlinetextplugin = $assignment->get_submission_plugin_by_type('onlinetext');
+if (!$onlinetextplugin) {
+    throw new moodle_exception('missingplugin', 'error', '', 'assignsubmission_onlinetext');
+}
+$onlinetextplugin->set_config('enabled', 1);
+
+// A real quiz attempt needs a question bank entry and a question slot, not only
+// an empty quiz shell. Use Moodle's native question generator and quiz API.
+require_once($CFG->dirroot . '/mod/quiz/locallib.php');
+$quizcm = get_coursemodule_from_id('quiz', $moduleCmIds['quiz'], 0, false, MUST_EXIST);
+$quizrecord = $DB->get_record('quiz', ['id' => $quizcm->instance], '*', MUST_EXIST);
+$quizrecord->cmid = $quizcm->id;
+$quizrecord->attempts = 1;
+$DB->update_record('quiz', $quizrecord);
+if (!$DB->record_exists('quiz_slots', ['quizid' => $quizrecord->id])) {
+    $questiongenerator = $datagenerator->get_plugin_generator('core_question');
+    $questioncategory = $questiongenerator->create_question_category([
+        'contextid' => context_course::instance($course->id)->id,
+    ]);
+    $question = $questiongenerator->create_question('multichoice', null, [
+        'category' => $questioncategory->id,
+        'name' => 'Project N learner interaction validation question',
+    ]);
+    quiz_add_quiz_question($question->id, $quizrecord);
+}
+
+// Seed one native discussion so the learner interaction is a reply, not a new topic.
+$foruminstanceid = $DB->get_field('forum', 'id', [
+    'course' => $course->id,
+    'name' => 'Learner forum validation',
+], MUST_EXIST);
+$forumdiscussionid = $DB->get_field('forum_discussions', 'id', [
+    'forum' => $foruminstanceid,
+    'name' => 'Project N interaction discussion',
+]);
+if (!$forumdiscussionid) {
+    $forumgenerator = $datagenerator->get_plugin_generator('mod_forum');
+    $discussion = $forumgenerator->create_discussion([
+        'course' => $course->id,
+        'forum' => $foruminstanceid,
+        'userid' => $USER->id,
+        'name' => 'Project N interaction discussion',
+        'subject' => 'Project N interaction discussion',
+        'message' => '<p>Discussion starter for the learner reply validation.</p>',
+        'messageformat' => FORMAT_HTML,
+        'assessed' => 0,
+    ]);
+    $forumdiscussionid = $discussion->id;
 }
 rebuild_course_cache($course->id, true);
 
@@ -375,6 +462,6 @@ if ($company) {
 
 $githubenv = getenv('GITHUB_ENV');
 if ($githubenv) {
-    file_put_contents($githubenv, "LEARNER_USERNAME={$username}\nLEARNER_PASSWORD={$password}\nLEARNER_COURSE_ID={$course->id}\nLEARNER_WEEKLY_COURSE_ID={$weeklycourse->id}\nLEARNER_ASSIGN_CM_ID={$moduleCmIds['assign']}\nLEARNER_FORUM_CM_ID={$moduleCmIds['forum']}\nLEARNER_QUIZ_CM_ID={$moduleCmIds['quiz']}\nTEACHER_USERNAME={$teacherusername}\nTEACHER_PASSWORD={$teacherpassword}\nTEACHER_COURSE_ID={$course->id}\n", FILE_APPEND);
+    file_put_contents($githubenv, "LEARNER_USERNAME={$username}\nLEARNER_PASSWORD={$password}\nLEARNER_COURSE_ID={$course->id}\nLEARNER_WEEKLY_COURSE_ID={$weeklycourse->id}\nLEARNER_ASSIGN_CM_ID={$moduleCmIds['assign']}\nLEARNER_FORUM_CM_ID={$moduleCmIds['forum']}\nLEARNER_FORUM_DISCUSSION_ID={$forumdiscussionid}\nLEARNER_QUIZ_CM_ID={$moduleCmIds['quiz']}\nTEACHER_USERNAME={$teacherusername}\nTEACHER_PASSWORD={$teacherpassword}\nTEACHER_COURSE_ID={$course->id}\n", FILE_APPEND);
 }
 echo "Prepared learner {$username}, enrolled in course {$course->id}.\n";

@@ -1080,3 +1080,29 @@ body.page-mycourses #region-main .course-listitem .coursename a {
         flex: 1 1 100%;
     }
 }
+
+
+/*
+ * Native Moodle breadcrumbs inherit horizontal list margins that can push the
+ * page header beyond the viewport on narrow screens. Keep the native
+ * breadcrumb, but let its items wrap inside the available page width.
+ */
+@media (max-width: 767.98px) {
+    .breadcrumb-nav .breadcrumb,
+    #page-navbar .breadcrumb {
+        min-width: 0;
+        max-width: 100%;
+        margin-left: 0;
+        margin-right: 0;
+        flex-wrap: wrap;
+    }
+
+    .breadcrumb-nav .breadcrumb-item,
+    .breadcrumb-nav .breadcrumb-item > *,
+    #page-navbar .breadcrumb-item,
+    #page-navbar .breadcrumb-item > * {
+        min-width: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}
