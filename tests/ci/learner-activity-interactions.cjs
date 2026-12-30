@@ -351,6 +351,44 @@ async function verifyForumReply(page) {
             })),
             editorPresent: !!document.querySelector('#id_message_editor'),
             submitPresent: !!document.querySelector('#id_submitbutton'),
+            forms: [...document.forms].map(form => ({
+                id: form.id,
+                action: form.action,
+                visible: (() => {
+                    const rect = form.getBoundingClientRect();
+                    const style = getComputedStyle(form);
+                    return rect.width > 0 && rect.height > 0 &&
+                        style.visibility !== 'hidden' && style.display !== 'none';
+                })(),
+                fields: [...form.querySelectorAll('input, textarea, button, iframe, [contenteditable="true"]')]
+                    .map(field => ({
+                        tag: field.tagName.toLowerCase(),
+                        id: field.id || '',
+                        name: field.name || '',
+                        type: field.type || '',
+                        text: (field.innerText || field.value || '').trim().slice(0, 100),
+                        visible: (() => {
+                            const rect = field.getBoundingClientRect();
+                            const style = getComputedStyle(field);
+                            return rect.width > 0 && rect.height > 0 &&
+                                style.visibility !== 'hidden' && style.display !== 'none';
+                        })(),
+                    })).slice(0, 30),
+            })).slice(0, 10),
+            editorSurfaces: [...document.querySelectorAll('iframe, textarea, [contenteditable="true"]')]
+                .map(field => ({
+                    tag: field.tagName.toLowerCase(),
+                    id: field.id || '',
+                    className: typeof field.className === 'string' ? field.className : '',
+                    visible: field.getBoundingClientRect().width > 0 && field.getBoundingClientRect().height > 0,
+                })).slice(0, 40),
+            submitControls: [...document.querySelectorAll('button, input[type="submit"], [role="button"]')]
+                .map(field => ({
+                    tag: field.tagName.toLowerCase(),
+                    id: field.id || '',
+                    text: (field.innerText || field.value || '').trim().slice(0, 100),
+                    visible: field.getBoundingClientRect().width > 0 && field.getBoundingClientRect().height > 0,
+                })).filter(field => field.visible).slice(0, 40),
             body: (document.body.innerText || '').replace(/\\s+/g, ' ').slice(0, 1600),
         }));
         throw new Error('The native forum reply action did not expose a reply form: ' +
