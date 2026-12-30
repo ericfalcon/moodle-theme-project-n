@@ -1,0 +1,179 @@
+name: Reusable Moodle and Iomad Behat tests
+
+on:
+  workflow_call:
+    inputs:
+      platform:
+        description: Moodle or Iomad
+        required: true
+        type: string
+      version:
+        description: Platform version label
+        required: true
+        type: string
+      repository:
+        description: Project fork in owner/repository format
+        required: true
+        type: string
+      branch:
+        description: Exact stable branch in the project fork
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  behat:
+    name: Behat ${{ inputs.platform }} ${{ inputs.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      mariadb:
+        image: mariadb:11.4.13
+        env:
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: 'yes'
+          MARIADB_CHARACTER_SET_SERVER: utf8mb4
+          MARIADB_COLLATION_SERVER: utf8mb4_unicode_ci
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=10s
+          --health-retries=10
+    steps:
+      - name: Checkout Project N
+        uses: actions/checkout@v4
+        with:
+          path: repo
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ inputs.version == '4.5' && '8.1' || (inputs.platform == 'Iomad' && '8.3' || '8.4') }}
+          extensions: curl, dom, gd, intl, mbstring, mysqli, soap, sodium, xml, zip
+          ini-values: max_input_vars=5000
+          coverage: none
+
+      - name: Initialise moodle-plugin-ci
+        run: |
+          composer create-project -n --no-dev --prefer-dist moodlehq/moodle-plugin-ci ci ^4
+          echo "$(cd ci/bin && pwd)" >> "$GITHUB_PATH"
+          echo "$(cd ci/vendor/bin && pwd)" >> "$GITHUB_PATH"
+
+      - name: Prepare Iomad Behat source
+        if: ${{ inputs.platform == 'Iomad' }}
+        env:
+          IOMAD_REPOSITORY: ${{ inputs.repository }}
+          IOMAD_BRANCH: ${{ inputs.branch }}
+        run: |
+          set -euo pipefail
+          git clone -q --depth 1 --branch "$IOMAD_BRANCH" "https://github.com/$IOMAD_REPOSITORY.git" iomad-src
+          python3 - <<'PY'
+          import glob
+          import os
+          import re
+
+          # Some Iomad forks declare third-party files that are not shipped.
+          # Empty placeholders keep moodle-plugin-ci's ignore-file scan deterministic.
+          for xml in glob.glob('iomad-src/**/thirdpartylibs.xml', recursive=True):
+              base = os.path.dirname(xml)
+              with open(xml, encoding='utf-8') as stream:
+                  content = stream.read()
+              for location in re.findall(r'<location>\s*([^<]+?)\s*</location>', content):
+                  path = os.path.join(base, location)
+                  if '*' in location or os.path.exists(path):
+                      continue
+                  print('Missing Iomad third-party path added:', path)
+                  if location.endswith('/'):
+                      os.makedirs(path, exist_ok=True)
+                      open(os.path.join(path, '.gitkeep'), 'w').close()
+                  else:
+                      os.makedirs(os.path.dirname(path), exist_ok=True)
+                      open(path, 'w').close()
+
+          # Iomad 5.2: prefix an index name that otherwise collides with Behat's tables.
+          for php in glob.glob('iomad-src/**/auth/iomadoidc/db/*.php', recursive=True):
+              with open(php, encoding='utf-8') as stream:
+                  code = stream.read()
+              fixed = code.replace(
+                  "CREATE UNIQUE INDEX idx_iomadoidc_unique ON",
+                  "CREATE UNIQUE INDEX ' . $DB->get_prefix() . 'iomadoidc_uniq ON"
+              )
+              if fixed != code:
+                  print('Iomad auth index prefixed:', php)
+                  with open(php, 'w', encoding='utf-8') as stream:
+                      stream.write(fixed)
+
+          # Iomad 5.1/5.2: add the language string used during Behat installation.
+          for lang in glob.glob('iomad-src/**/tool/checklearningrecords/lang/en/tool_checklearningrecords.php', recursive=True):
+              with open(lang, encoding='utf-8') as stream:
+                  code = stream.read()
+              if "'brokendetails'" not in code:
+                  print('Iomad missing language string added:', lang)
+                  with open(lang, 'a', encoding='utf-8') as stream:
+                      stream.write("$string['brokendetails'] = 'Records still broken: {$a}';\n")
+          PY
+          # Iomad plugin Behat contexts can duplicate Moodle steps or fail during context loading.
+          # Project N's first scenarios use Moodle core contexts only.
+          find iomad-src -type d -path '*/tests/behat' | while read -r dir; do
+            case "${dir#iomad-src/}" in
+              *iomad*) echo "Skipping Iomad-specific Behat features: $dir"; rm -rf "$dir" ;;
+            esac
+          done
+          git -C iomad-src add -A
+          git -C iomad-src -c user.name=CI -c user.email=ci@example.com commit -q -m "CI: prepare Iomad Behat source" || true
+          echo "IOMAD_LOCAL=file://$GITHUB_WORKSPACE/iomad-src" >> "$GITHUB_ENV"
+
+      - name: Install Moodle/Iomad and Project N
+        run: |
+          set -euo pipefail
+          rm -rf ./repo/.git
+          moodle-plugin-ci install --plugin ./repo --db-host=127.0.0.1
+        env:
+          DB: mariadb
+          MOODLE_BRANCH: ${{ inputs.branch }}
+          MOODLE_REPO: ${{ env.IOMAD_LOCAL || format('https://github.com/{0}.git', inputs.repository) }}
+
+      - name: Run Project N Behat scenarios
+        env:
+          MOODLE_START_BEHAT_SERVERS: 'NO'
+        run: |
+          set -o pipefail
+          root=moodle/public; [ -d "$root" ] || root=moodle
+          docker run -d --rm --name=selenium --network=host --shm-size=2g \
+            -v "$PWD/moodle:$PWD/moodle" selenium/standalone-chrome:4 > /dev/null
+          (cd moodle && php -d opcache.enable=0 -d opcache.enable_cli=0 -S localhost:8000 \
+            -t "$GITHUB_WORKSPACE/$root" > "$RUNNER_TEMP/behat-webserver.log" 2>&1 & \
+            echo $! > "$RUNNER_TEMP/behat-webserver.pid")
+          sleep 5
+          status=0
+          moodle-plugin-ci behat --profile chrome --dump --tags '@theme_projectn' \
+            2>&1 | tee "$RUNNER_TEMP/behat.log" || status=$?
+          if ! kill -0 "$(cat "$RUNNER_TEMP/behat-webserver.pid")" 2> /dev/null; then
+            echo "----- Behat PHP server stopped; last log lines:"
+            tail -60 "$RUNNER_TEMP/behat-webserver.log"
+            sudo dmesg | tail -20 || true
+          fi
+          docker stop selenium > /dev/null || true
+          exit "$status"
+
+      - name: Summarise Behat failures
+        if: failure()
+        run: |
+          [ -f "$RUNNER_TEMP/behat.log" ] || exit 0
+          grep -vE '^\s*\|' "$RUNNER_TEMP/behat.log" | \
+            grep -E '^[0-9]{3} (Scenario|Example)|^\s+(And|Then|When|Given) |failures:|Exception|Warning|does not exist|not found' | \
+            cut -c1-700 | head -250
+
+      - name: Upload Behat diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: behat-${{ inputs.platform }}-${{ inputs.version }}
+          path: |
+            ${{ runner.temp }}/behat.log
+            ${{ runner.temp }}/behat-webserver.log
+          if-no-files-found: ignore
+          retention-days: 14

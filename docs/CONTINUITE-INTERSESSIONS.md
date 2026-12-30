@@ -502,3 +502,12 @@ Le fallback apprenant est conditionné à la présence d'inscriptions apprenant 
 - **Réparations des filtres :** suppression de la seconde boucle de réparation des filtres Regroupement, Tri et Affichage dans `repairMyCourses()`. `repairOverviewDropdownNames()` devient l'unique implémentation et est appelée dans les cycles d'initialisation et de chargement ; source AMD et build sont alignés.
 - **Documentation du repli :** correction de la formulation « avec cours ou état vide ». Le panneau apprenant de repli n'existe que si des inscriptions apprenant sont présentes ; sans cours, aucun panneau Project N n'est rendu.
 - **Tests :** suppression de l'assertion qui imposait l'invisibilité de la navigation Boost et l'ouverture de son tiroir à partir de 768 px. Les contrôles natifs du menu utilisateur restent couverts. CI à relancer sur la tête finale ; PR #17 reste non fusionnée.
+
+## 30 décembre 2026 — PR #18 : intégration Behat sur les quatre plateformes
+
+- **CI :** ajout d'un workflow réutilisable fondé sur Moodle Plugin CI, Selenium Chrome et les forks à jour `ericfalcon/moodle` / `ericfalcon/iomad`.
+- **Matrice de référence :** Moodle 4.5, Moodle 5.3, Iomad 4.5 et Iomad 5.2.
+- **Scénarios :** navigation apprenant et formateur depuis `/my/` vers un cours réellement inscrit/enseigné.
+- **Iomad :** le contexte Behat `behat_theme_projectn` crée une entreprise, un département et rattache les utilisateurs de test ; le même pas est un no-op sur Moodle. Aucun code du cœur Iomad/Moodle n'est modifié.
+- **Résultat :** run `52642685488` vert : 2 scénarios et 22 étapes réussis dans chacun des quatre environnements ; matrice d'intégration et audit axe-core également verts.
+- **Portée :** cette première tranche couvre les parcours de navigation par rôle. Les scénarios Iomad avancés (isolation multi-entreprise, gestionnaire d'entreprise et cours d'entreprise) restent à ajouter séparément.

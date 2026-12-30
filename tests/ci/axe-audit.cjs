@@ -841,7 +841,13 @@ async function auditPage(page, pageName, width, results, blockingViolations, pla
     // assertions. Bootstrap 5 exposes instances through its namespace; Bootstrap 4
     // exposes the jQuery plugin. Moving the pointer alone does not reliably dispose
     // a tooltip when focus and hover changed in the same interaction.
+    // Leave the last hovered/focused control before hiding tooltips; otherwise
+    // Bootstrap can immediately show the same tooltip again during the audit.
+    await page.mouse.move(0, 0);
     await page.evaluate(() => {
+        if (document.activeElement && typeof document.activeElement.blur === 'function') {
+            document.activeElement.blur();
+        }
         document.querySelectorAll('[data-bs-toggle="tooltip"], [data-toggle="tooltip"]').forEach(trigger => {
             window.bootstrap?.Tooltip?.getInstance(trigger)?.hide();
             if (window.jQuery?.fn?.tooltip && window.jQuery(trigger).data('bs.tooltip')) {
@@ -861,10 +867,23 @@ async function auditPage(page, pageName, width, results, blockingViolations, pla
     }, null, {timeout: 10000});
     // Bootstrap may retain a hidden tooltip node in the DOM after hide(). Wait for
     // visible tooltips to close, not for the implementation to destroy every node.
-    await page.waitForFunction(() => [...document.querySelectorAll('.tooltip')].every(tooltip => {
-        const style = window.getComputedStyle(tooltip);
-        return style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0;
-    }), null, {timeout: 5000});
+    try {
+        await page.waitForFunction(() => [...document.querySelectorAll('.tooltip')].every(tooltip => {
+            const style = window.getComputedStyle(tooltip);
+            return style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0;
+        }), null, {timeout: 10000});
+    } catch (error) {
+        const visibletooltips = await page.locator('.tooltip').evaluateAll(tooltips => tooltips.map(tooltip => ({
+            id: tooltip.id,
+            className: tooltip.className,
+            text: (tooltip.innerText || '').slice(0, 120),
+            visibility: getComputedStyle(tooltip).visibility,
+            display: getComputedStyle(tooltip).display,
+            opacity: getComputedStyle(tooltip).opacity,
+        })));
+        throw new Error('Bootstrap tooltip remained visible before axe audit: ' +
+            JSON.stringify(visibletooltips) + '; ' + error.message);
+    }
     // Remove only the now-hidden transient nodes from this isolated audit snapshot.
     await page.evaluate(() => document.querySelectorAll('.tooltip').forEach(tooltip => tooltip.remove()));
     await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });

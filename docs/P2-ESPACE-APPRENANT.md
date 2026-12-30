@@ -461,3 +461,13 @@ Le run `52508949260` sur le SHA `75d2052b2ce313dfacaba4c19bbadebf1ab113fb` a ter
 Le test ne doit pas exiger la destruction immédiate du nœud DOM Bootstrap : les versions Bootstrap 4 et 5 peuvent conserver un tooltip masqué après `hide()`. La correction ferme explicitement les instances initialisées (API Bootstrap 5 ou plugin jQuery Bootstrap 4), attend la fin des animations puis vérifie que les infobulles ne sont plus visibles. Les nœuds transitoires masqués sont ensuite retirés du seul contexte navigateur isolé de l'audit. Les contrôles ARIA et les règles axe-core restent inchangés.
 
 **Validation attendue :** nouvelle matrice sur les quatre plateformes. Vérifier que Moodle 5.3 atteint les audits axe-core Devoir, Forum et Test, puis examiner toutes les violations et exclusions enregistrées. Cette correction de test ne constitue pas encore une validation de l'accessibilité des pages.
+
+## 22. Premiers parcours Behat par rôle — 30 décembre 2026
+
+Project N dispose désormais de scénarios Behat fonctionnels couvrant les deux parcours de base :
+- **Apprenant :** accès au tableau de bord `/my/`, repérage du cours inscrit et ouverture de sa page.
+- **Formateur :** accès au tableau de bord, repérage du cours enseigné et ouverture de sa page.
+
+Les scénarios utilisent les contextes Moodle natifs. Un contexte de test Project N ajoute uniquement le rattachement des utilisateurs à une entreprise de test lorsque Iomad est détecté ; il est sans effet sur Moodle. Les tests ne modifient ni les règles métier ni les données d'une instance réelle.
+
+La CI exécute Behat avec Selenium Chrome et Moodle Plugin CI sur Moodle 4.5, Moodle 5.3, Iomad 4.5 et Iomad 5.2. Le run `52642685488` a validé **2 scénarios et 22 étapes sur chacune des quatre plateformes**. Les contrôles d'intégration et d'accessibilité de la même matrice ont également terminé avec succès.
