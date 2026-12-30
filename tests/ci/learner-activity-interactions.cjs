@@ -150,6 +150,14 @@ async function fillEditor(page, editorId, value) {
         return;
     }
 
+    // Moodle can render the native online-text editor as a plain, visible
+    // textarea when no rich-text editor is active (for example in CI defaults).
+    const textarea = page.locator('textarea#' + editorId);
+    if (await textarea.isVisible().catch(() => false)) {
+        await textarea.fill(value);
+        return;
+    }
+
     const surfaces = await page.locator('iframe, [contenteditable="true"], textarea').evaluateAll(elements =>
         elements.map(element => ({
             tag: element.tagName.toLowerCase(),
