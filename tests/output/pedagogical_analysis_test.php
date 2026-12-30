@@ -89,4 +89,93 @@ final class pedagogical_analysis_test extends \advanced_testcase {
         $this->assertArrayNotHasKey('grades', $report);
     }
 
+
+    /**
+     * The inventory preserves the course section order and module order.
+     */
+    public function test_course_analysis_preserves_section_and_activity_order(): void {
+        $this->resetAfterTest();
+        $course = $this->getDataGenerator()->create_course([
+            'fullname' => 'Cours multi-sections',
+            'shortname' => 'ANALYSE-ORDER',
+            'numsections' => 3,
+        ]);
+        $user = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+        $editingroles = get_archetype_roles('editingteacher');
+        $editingrole = reset($editingroles);
+        $this->getDataGenerator()->enrol_user($user->id, $course->id, $editingrole->id);
+
+        $this->getDataGenerator()->create_module('forum', [
+            'course' => $course->id,
+            'section' => 1,
+            'name' => 'Premier forum',
+        ]);
+        $this->getDataGenerator()->create_module('page', [
+            'course' => $course->id,
+            'section' => 1,
+            'name' => 'Deuxième élément',
+        ]);
+        $this->getDataGenerator()->create_module('resource', [
+            'course' => $course->id,
+            'section' => 3,
+            'name' => 'Ressource section trois',
+        ]);
+
+        rebuild_course_cache($course->id, true);
+        $report = pedagogical_analysis::analyse_course($course);
+
+        $this->assertSame([0, 1, 2, 3], array_column($report['sections'], 'number'));
+        $this->assertSame([0, 2, 0, 1], array_column($report['sections'], 'count'));
+        $this->assertSame(
+            ['Premier forum', 'Deuxième élément'],
+            array_column($report['sections'][1]['items'], 'name')
+        );
+        $this->assertSame('Ressource section trois', $report['sections'][3]['items'][0]['name']);
+        $this->assertSame(3, $report['observedcount']);
+    }
+
+    /**
+     * Hidden activities are exposed to an editing teacher but not to a learner.
+     */
+    public function test_hidden_activity_visibility_follows_current_user_permissions(): void {
+        $this->resetAfterTest();
+        $course = $this->getDataGenerator()->create_course([
+            'fullname' => 'Cours avec activité masquée',
+            'shortname' => 'ANALYSE-HIDDEN',
+        ]);
+        $this->getDataGenerator()->create_module('page', [
+            'course' => $course->id,
+            'name' => 'Page visible',
+        ]);
+        $this->getDataGenerator()->create_module('page', [
+            'course' => $course->id,
+            'name' => 'Page masquée',
+            'visible' => 0,
+        ]);
+        rebuild_course_cache($course->id, true);
+
+        $learner = $this->getDataGenerator()->create_user();
+        $studentroles = get_archetype_roles('student');
+        $studentrole = reset($studentroles);
+        $this->getDataGenerator()->enrol_user($learner->id, $course->id, $studentrole->id);
+        $this->setUser($learner);
+        $learnerreport = pedagogical_analysis::analyse_course($course);
+        $this->assertSame(1, $learnerreport['observedcount']);
+        $this->assertSame(['Page visible'], array_column($learnerreport['sections'][0]['items'], 'name'));
+
+        $teacher = $this->getDataGenerator()->create_user();
+        $editingroles = get_archetype_roles('editingteacher');
+        $editingrole = reset($editingroles);
+        $this->getDataGenerator()->enrol_user($teacher->id, $course->id, $editingrole->id);
+        $this->setUser($teacher);
+        $teacherreport = pedagogical_analysis::analyse_course($course);
+        $this->assertSame(2, $teacherreport['observedcount']);
+        $this->assertSame(
+            ['Page visible', 'Page masquée'],
+            array_column($teacherreport['sections'][0]['items'], 'name')
+        );
+    }
+
+
 }
