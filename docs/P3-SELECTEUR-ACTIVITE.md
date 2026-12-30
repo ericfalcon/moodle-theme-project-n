@@ -255,3 +255,11 @@ Tester sur Moodle 4.5, Moodle 5.2/5.3, Iomad 4.5 et Iomad 5.2 :
 À distinguer du sélecteur et du rapport : un outil de scénarisation dédié pourrait permettre au formateur de composer un storyboard ABC-LD, d’y associer des objectifs Bloom, des consignes, des durées indicatives, des ressources, des activités, des modalités d’accompagnement et des évaluations.
 
 Le thème Project N peut fournir les points d’entrée et l’intégration visuelle, mais le stockage, la version, le partage et la gestion du scénario ne doivent pas être ajoutés au thème sous forme d’un moteur métier parallèle. Étudier un plugin Moodle indépendant si le besoin est confirmé.
+
+## 12. Articulation avec l'analyse pédagogique native et le plugin ABC-LD
+
+Le sélecteur d'activités et le rapport d'analyse pédagogique sont deux fonctionnalités complémentaires. Le sélecteur aide le formateur à choisir un outil ; le rapport décrit la structure du cours après sa conception. Ils ne doivent pas dépendre d'un moteur de classement opaque ou d'une correspondance exclusive entre modules Moodle et types ABC-LD.
+
+L'analyse structurelle du cours est une fonctionnalité native de Project N et reste disponible sans plugin compagnon. Le plugin `local_abcld` est facultatif : lorsqu'il est installé et accessible, il enrichit le rapport avec les storyboards et les intentions déclarées, ainsi qu'une comparaison entre scénario prévu et structure Moodle réelle. Le thème ne duplique pas le stockage, l'édition ou la génération de cours du plugin.
+
+Les états « observé », « association suggérée », « confirmé », « intention déclarée » et « écart constaté » doivent rester distincts. Les associations automatiques sont explicables, non exclusives et jamais présentées comme des intentions certaines. Voir [P3-ANALYSE-PEDAGOGIQUE.md](P3-ANALYSE-PEDAGOGIQUE.md) pour la spécification complète.
