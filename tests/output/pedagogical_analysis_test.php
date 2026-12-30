@@ -52,4 +52,41 @@ final class pedagogical_analysis_test extends \advanced_testcase {
         );
         $this->assertCount(6, $dimensions);
     }
+    /**
+     * The report counts visible course modules and keeps suggestions non-exclusive.
+     */
+    public function test_course_analysis_counts_visible_modules_without_learner_data(): void {
+        $this->resetAfterTest();
+        $course = $this->getDataGenerator()->create_course([
+            'fullname' => 'Cours de test analyse',
+            'shortname' => 'ANALYSE-01',
+        ]);
+        $user = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+        $editingroles = get_archetype_roles('editingteacher');
+        $editingrole = reset($editingroles);
+        $this->getDataGenerator()->enrol_user($user->id, $course->id, $editingrole->id);
+
+        $this->getDataGenerator()->create_module('forum', [
+            'course' => $course->id,
+            'name' => 'Espace de discussion',
+        ]);
+        $this->getDataGenerator()->create_module('resource', [
+            'course' => $course->id,
+            'name' => 'Document de référence',
+        ]);
+
+        $report = pedagogical_analysis::analyse_course($course);
+
+        $this->assertSame(2, $report['observedcount']);
+        $this->assertSame(2, $report['suggestedcount']);
+        $this->assertSame(0, $report['unclassifiedcount']);
+        $counts = array_column($report['dimensions'], 'count', 'label');
+        $this->assertSame(1, $counts[get_string('abclddiscussion', 'theme_projectn')]);
+        $this->assertSame(1, $counts[get_string('abcldcollaboration', 'theme_projectn')]);
+        $this->assertSame(1, $counts[get_string('abcldacquisition', 'theme_projectn')]);
+        $this->assertArrayNotHasKey('learners', $report);
+        $this->assertArrayNotHasKey('grades', $report);
+    }
+
 }
