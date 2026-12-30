@@ -213,6 +213,11 @@ final class learner_dashboard_test extends \advanced_testcase {
         $actionkeys = array_column($actions, 'key');
 
         $this->assertContains('settings', $actionkeys);
+        $this->assertContains('analysis', $actionkeys);
+        $analysisaction = array_values(array_filter($actions, static function(array $action): bool {
+            return $action['key'] === 'analysis';
+        }))[0];
+        $this->assertStringContainsString('/theme/projectn/analysis.php?id=' . $course->id, $analysisaction['url']);
         $settingsaction = array_values(array_filter($actions, static function(array $action): bool {
             return $action['key'] === 'settings';
         }))[0];
