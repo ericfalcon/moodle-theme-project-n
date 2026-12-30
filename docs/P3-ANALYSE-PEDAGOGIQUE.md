@@ -150,3 +150,22 @@ Le sélecteur d'activités utilise ABC-LD comme aide au choix d'un outil. Le rap
 Le sélecteur conserve l'intégralité du catalogue Moodle et les mécanismes natifs. Le rapport conserve l'inventaire complet du cours, y compris les éléments non classés. Les associations pédagogiques restent explicables et non exclusives dans les deux cas.
 
 Le plugin `local_abcld` demeure le propriétaire du storyboard et de la génération du cours ; Project N fournit le rapport structurel autonome et, lorsque le contrat du plugin le permet, une comparaison avec les intentions déclarées.
+
+
+## 11. Première tranche de prototype
+
+La branche `feature/native-pedagogical-analysis` introduit une première tranche du rapport natif :
+
+- classe dédiée `pedagogical_analysis`, séparée des templates ;
+- lecture en lecture seule de la structure accessible via `get_fast_modinfo()` ;
+- inventaire des activités et ressources visibles, regroupées par section ;
+- première table de suggestions non exclusives et volontairement limitée ;
+- compteur des éléments observés, suggérés et non classés ;
+- page de rapport accessible depuis les actions des cours pour les utilisateurs disposant de `moodle/course:update` ;
+- présentation responsive, chaînes FR/EN et premiers tests PHPUnit.
+
+Cette tranche ne constitue pas encore une fonctionnalité validée. Les associations sont fondées sur le type de module et doivent être considérées comme des hypothèses très générales. La présence d'un module ne prouve ni son usage pédagogique, ni l'activité réelle des apprenants. Le rapport n'analyse aucune donnée individuelle.
+
+L'intégration de `local_abcld` n'est pas encore implémentée : aucun accès à ses tables ou classes internes n'est ajouté. Elle fera l'objet d'une étape séparée après définition et validation d'un contrat public entre les deux plugins.
+
+**État de validation :** les tests sont ajoutés au dépôt mais ne sont pas déclarés réussis avant exécution CI sur les plateformes Moodle/Iomad de référence. Les tests manuels de permissions, sections masquées, accessibilité et responsive restent nécessaires.
