@@ -168,7 +168,7 @@ async function verifyAssignment(page) {
     } else {
         const pageState = await page.evaluate(() => ({
             title: document.title,
-            body: (document.body.innerText || '').replace(/\\s+/g, ' ').slice(0, 1800),
+            body: (document.body.innerText || '').replace(/\s+/g, ' ').slice(0, 1800),
             actions: [...document.querySelectorAll('a, button, input[type="submit"]')]
                 .filter(element => {
                     const rect = element.getBoundingClientRect();
@@ -178,7 +178,7 @@ async function verifyAssignment(page) {
                 })
                 .map(element => ({
                     tag: element.tagName.toLowerCase(),
-                    text: (element.innerText || element.value || '').replace(/\\s+/g, ' ').slice(0, 120),
+                    text: (element.innerText || element.value || '').replace(/\s+/g, ' ').slice(0, 120),
                     ariaLabel: element.getAttribute('aria-label') || '',
                     href: element.getAttribute('href') || '',
                     id: element.id || '',
