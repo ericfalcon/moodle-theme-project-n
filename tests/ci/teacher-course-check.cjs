@@ -48,9 +48,13 @@ async function main() {
             {name: 'Participants', path: '/user/index.php'},
             {name: 'Gradebook', path: '/grade/report/index.php'},
             {name: 'Course settings', path: '/course/edit.php'},
-            {name: 'Pedagogical analysis', path: '/theme/projectn/analysis.php'},
         ];
         const links = [];
+        const analysislink = courseCard.getByRole('link', {name: 'Pedagogical analysis', exact: true});
+        if (await analysislink.count() !== 1) {
+            throw new Error('The pedagogical analysis action is missing from the editing teacher course card.');
+        }
+        const analysisurl = await analysislink.getAttribute('href');
         for (const action of expected) {
             const link = courseCard.getByRole('link', {name: action.name, exact: true});
             if (await link.count() !== 1) {
@@ -110,14 +114,13 @@ async function main() {
         }
 
         // Open the new native structural report and audit it independently.
-        const analysislink = courseCard.getByRole('link', {name: 'Pedagogical analysis', exact: true});
-        const analysisurl = await analysislink.getAttribute('href');
         await page.goto(new URL(analysisurl, process.env.BASE_URL).toString(), {
             waitUntil: 'domcontentloaded',
         });
         if (new URL(page.url()).pathname !== '/theme/projectn/analysis.php') {
             throw new Error('The pedagogical analysis route did not open for the editing teacher.');
         }
+        await page.addScriptTag({path: require.resolve('axe-core/axe.min.js')});
         if (await page.getByRole('heading', {name: 'Pedagogical course analysis'}).count() !== 1 ||
                 await page.getByRole('heading', {name: 'Observed course structure'}).count() !== 1) {
             throw new Error('The native pedagogical analysis report is missing its expected headings.');
