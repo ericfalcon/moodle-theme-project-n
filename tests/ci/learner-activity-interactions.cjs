@@ -157,9 +157,37 @@ async function verifyAssignment(page) {
     await page.goto(url.toString(), {waitUntil: 'domcontentloaded'});
     await checkResponsive(page, 'native assignment view');
 
-    const addSubmission = page.getByRole('link', {name: /add submission/i});
-    if (await addSubmission.count() !== 1) {
-        throw new Error('The learner cannot find the native Add submission action.');
+    const addSubmissionLink = page.getByRole('link', {name: /add submission/i});
+    const addSubmissionButton = page.getByRole('button', {name: /add submission/i});
+    let addSubmission;
+    if (await addSubmissionLink.count() === 1) {
+        addSubmission = addSubmissionLink;
+    } else if (await addSubmissionButton.count() === 1) {
+        // Moodle versions can render the native action as either a link or a button.
+        addSubmission = addSubmissionButton;
+    } else {
+        const pageState = await page.evaluate(() => ({
+            title: document.title,
+            body: (document.body.innerText || '').replace(/\\s+/g, ' ').slice(0, 1800),
+            actions: [...document.querySelectorAll('a, button, input[type="submit"]')]
+                .filter(element => {
+                    const rect = element.getBoundingClientRect();
+                    const style = getComputedStyle(element);
+                    return rect.width > 0 && rect.height > 0 &&
+                        style.visibility !== 'hidden' && style.display !== 'none';
+                })
+                .map(element => ({
+                    tag: element.tagName.toLowerCase(),
+                    text: (element.innerText || element.value || '').replace(/\\s+/g, ' ').slice(0, 120),
+                    ariaLabel: element.getAttribute('aria-label') || '',
+                    href: element.getAttribute('href') || '',
+                    id: element.id || '',
+                    className: typeof element.className === 'string' ? element.className : '',
+                }))
+                .slice(0, 40),
+        }));
+        throw new Error('The learner cannot find the native Add submission action. Page state: ' +
+            JSON.stringify(pageState));
     }
     await addSubmission.click();
 
