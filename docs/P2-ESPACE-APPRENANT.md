@@ -471,3 +471,21 @@ Project N dispose désormais de scénarios Behat fonctionnels couvrant les deux 
 Les scénarios utilisent les contextes Moodle natifs. Un contexte de test Project N ajoute uniquement le rattachement des utilisateurs à une entreprise de test lorsque Iomad est détecté ; il est sans effet sur Moodle. Les tests ne modifient ni les règles métier ni les données d'une instance réelle.
 
 La CI exécute Behat avec Selenium Chrome et Moodle Plugin CI sur Moodle 4.5, Moodle 5.3, Iomad 4.5 et Iomad 5.2. Le run `52642685488` a validé **2 scénarios et 22 étapes sur chacune des quatre plateformes**. Les contrôles d'intégration et d'accessibilité de la même matrice ont également terminé avec succès.
+
+## 23. Interactions natives Devoir, Forum et Test — 29 décembre 2026
+
+Après la validation des pages de consultation dans la PR #15, P2.2 étend les scénarios au-delà du simple affichage. Les tests utilisent le compte apprenant inscrit au cours standard `topics` et interagissent avec les formulaires et contrôles natifs des modules.
+
+- **Devoir :** ouvrir l'activité, accéder à l'action native de dépôt, saisir un texte dans l'éditeur Moodle et enregistrer la soumission. La fixture active le plugin de remise de texte en ligne et désactive l'étape de brouillon afin que l'enregistrement produise une soumission effective.
+- **Forum :** ouvrir une discussion préparée par les fixtures natives, répondre avec l'éditeur Moodle, publier le message et vérifier sa présence dans le fil. Le scénario porte sur une réponse, pas sur la création d'un sujet.
+- **Test :** préparer une vraie question à choix multiple dans la banque de questions du cours, l'ajouter au test avec `quiz_add_quiz_question()`, démarrer une tentative apprenant, sélectionner une réponse puis terminer et envoyer la tentative.
+
+Les fixtures utilisent les générateurs de modules et de questions Moodle. Les contrôles d'accès, capacités, états de soumission, règles de tentative et traitements des réponses restent exécutés par Moodle/Iomad ; aucun appel direct aux tables métier n'est utilisé pour simuler une soumission ou une réponse. Les seuls ajustements directs de données concernent les paramètres de fixture du devoir et du test, nécessaires à la reproductibilité du parcours.
+
+Le script `tests/ci/learner-activity-interactions.cjs` est appelé dans la matrice navigateur des quatre plateformes de référence. Il contrôle également l'absence de débordement horizontal sur les pages initiales aux largeurs 320, 390, 768 et 1280 CSS px, puis réalise chaque interaction à 390 CSS px.
+
+**Fichiers concernés :** `tests/ci/prepare-learner.php`, `tests/ci/learner-activity-interactions.cjs`, `.github/workflows/platform-test-reusable.yml` et ce document.
+
+**État au 29 décembre 2026 :** code ajouté sur la branche `test/p2.2-native-activity-interactions` et proposé dans la [PR #16](https://github.com/ericfalcon/moodle-theme-project-n/pull/16), actuellement en brouillon. Aucune validation runtime n'est revendiquée à ce stade. La CI doit confirmer les générateurs de questions, les formulaires d'édition TinyMCE/Atto, la soumission Devoir, la réponse Forum et la tentative Test sur Moodle 4.5, Moodle 5.3, Iomad 4.5 et Iomad 5.2. Les tests manuels clavier, lecteur d'écran et appareils réels restent nécessaires.
+
+**Correctifs après le premier diagnostic CI — 30 décembre 2026 :** le script de préparation charge explicitement l'autoloader Composer avant les générateurs de test afin que les classes PHPUnit référencées par les générateurs versionnés soient disponibles en exécution CLI. Le contrôle responsive conserve le seuil strict, ignore uniquement les tiroirs Boost fermés ou entièrement hors de l'écran ; un tiroir ouvert et visible reste contrôlé et remonte les éléments DOM responsables des débordements. Le fil d'Ariane natif a été corrigé pour annuler ses marges horizontales excessives sur les écrans étroits et autoriser le retour à la ligne. Ces ajustements attendent une nouvelle exécution réelle sur les quatre plateformes.

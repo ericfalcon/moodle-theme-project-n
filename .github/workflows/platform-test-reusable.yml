@@ -208,6 +208,18 @@ jobs:
           BASE_URL: ${{ env.MOODLE_URL }}
         run: node tests/ci/learner-course-check.cjs
 
+      - name: Exercise native learner activity interactions
+        if: inputs.run_axe
+        env:
+          BASE_URL: ${{ env.MOODLE_URL }}
+          LEARNER_USERNAME: ${{ env.LEARNER_USERNAME }}
+          LEARNER_PASSWORD: ${{ env.LEARNER_PASSWORD }}
+          LEARNER_ASSIGN_CM_ID: ${{ env.LEARNER_ASSIGN_CM_ID }}
+          LEARNER_FORUM_CM_ID: ${{ env.LEARNER_FORUM_CM_ID }}
+          LEARNER_FORUM_DISCUSSION_ID: ${{ env.LEARNER_FORUM_DISCUSSION_ID }}
+          LEARNER_QUIZ_CM_ID: ${{ env.LEARNER_QUIZ_CM_ID }}
+        run: node tests/ci/learner-activity-interactions.cjs
+
       - name: Verify teacher dashboard and native course actions
         if: inputs.run_axe
         env:
