@@ -199,6 +199,19 @@ async function verifyAssignment(page) {
     await page.goto(url.toString(), {waitUntil: 'domcontentloaded'});
     await checkResponsive(page, 'native assignment view');
 
+    // A redirect to the course page means the fixture ID did not resolve to an
+    // accessible assignment CM. Report the exact target and final URL before
+    // attempting to locate an action on the wrong page.
+    const expectedAssignmentId = String(process.env.LEARNER_ASSIGN_CM_ID);
+    const currentUrl = new URL(page.url());
+    if (!currentUrl.pathname.endsWith('/mod/assign/view.php') ||
+            currentUrl.searchParams.get('id') !== expectedAssignmentId) {
+        throw new Error(
+            'The learner assignment URL did not resolve to the expected native assignment. ' +
+            'Requested: ' + url.toString() + '; received: ' + page.url(),
+        );
+    }
+
     const addSubmissionLink = page.getByRole('link', {name: /add submission/i});
     const addSubmissionButton = page.getByRole('button', {name: /add submission/i});
     let addSubmission;
