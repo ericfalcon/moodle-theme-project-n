@@ -376,6 +376,25 @@ if (!$assignment->is_any_submission_plugin_enabled()) {
 }
 $DB->set_field('assign', 'nosubmissions', 0, ['id' => $assigninstanceid]);
 
+// Verify the actual learner-facing access path before starting the browser.
+// This catches role, enrolment, date and plugin configuration regressions in
+// the fixture instead of leaving Playwright with a page that cannot be edited.
+\core\session\manager::set_user($learner);
+$learnerassignment = new assign(context_module::instance($assigncm->id), $assigncm, $course);
+$assignmentaccess = [
+    'enrolled' => is_enrolled(context_course::instance($course->id), $learner->id),
+    'can_submit' => has_capability('mod/assign:submit', context_module::instance($assigncm->id), $learner),
+    'submissions_open' => $learnerassignment->submissions_open($learner->id),
+    'can_edit_submission' => $learnerassignment->can_edit_submission($learner->id),
+    'plugin_enabled' => $learnerassignment->is_any_submission_plugin_enabled(),
+    'plugin_visible' => $onlinetextplugin->is_visible(),
+];
+\core\session\manager::set_user($admin);
+if (in_array(false, $assignmentaccess, true)) {
+    throw new moodle_exception('invaliddata', 'error', '', 'Learner assignment fixture is not editable: ' .
+        json_encode($assignmentaccess));
+}
+
 // A real quiz attempt needs a question bank entry and a question slot, not only
 // an empty quiz shell. Use Moodle's native question generator and quiz API.
 require_once($CFG->dirroot . '/mod/quiz/locallib.php');
