@@ -409,11 +409,18 @@ $learnerassignment = new assign(context_module::instance($assigncm->id), $assign
 $assignmentaccess = [
     'enrolled' => is_enrolled(context_course::instance($course->id), $learner->id),
     'can_submit' => has_capability('mod/assign:submit', context_module::instance($assigncm->id), $learner),
+    'can_view_submission' => $learnerassignment->can_view_submission($learner->id),
+    'can_view_own_summary' => has_capability(
+        'mod/assign:viewownsubmissionsummary',
+        context_module::instance($assigncm->id),
+        $learner
+    ),
     'submissions_open' => $learnerassignment->submissions_open($learner->id),
     'can_edit_submission' => $learnerassignment->can_edit_submission($learner->id),
     'plugin_enabled' => $learnerassignment->is_any_submission_plugin_enabled(),
-    'plugin_visible' => $onlinetextplugin->is_visible(),
+    'plugin_visible' => $learnerassignment->get_submission_plugin_by_type('onlinetext')->is_visible(),
 ];
+echo 'Learner assignment access: ' . json_encode($assignmentaccess) . "\\n";
 \core\session\manager::set_user($admin);
 if (in_array(false, $assignmentaccess, true)) {
     throw new moodle_exception('invaliddata', 'error', '', 'Learner assignment fixture is not editable: ' .
