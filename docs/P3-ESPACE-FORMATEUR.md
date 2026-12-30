@@ -48,3 +48,7 @@ La CI prépare désormais un compte enseignant éditeur distinct et vérifie ave
 4. Compléter les tests de parcours formateur sur les quatre environnements de référence et documenter les validations manuelles.
 
 Aucune progression de cours, liste de participants, note ou action pédagogique n'est copiée dans le tableau de bord Project N.
+
+## 6. Refonte du sélecteur d'activités et de ressources
+
+Le sélecteur est identifié comme un parcours structurant de l'espace formateur. Un audit statique comparatif des générations Moodle/Iomad et une proposition d'architecture ergonomique sont consignés dans [P3-SELECTEUR-ACTIVITE.md](P3-SELECTEUR-ACTIVITE.md). La refonte doit guider le choix par intention pédagogique sans remplacer le catalogue, les API, les formulaires, les capacités ou les extensions natives. La proposition reste à valider par des tests runtime et des retours de formateurs.
