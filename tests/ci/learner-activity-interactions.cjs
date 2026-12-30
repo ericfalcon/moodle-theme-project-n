@@ -142,13 +142,26 @@ async function fillEditor(page, editorId, value) {
         return;
     }
 
-    const editable = page.locator('#' + editorId + ' [contenteditable="true"]').first();
+    const editable = page.locator(
+        '#' + editorId + '_editable[contenteditable="true"], #' + editorId + ' [contenteditable="true"]',
+    ).first();
     if (await editable.count()) {
         await editable.fill(value);
         return;
     }
 
-    throw new Error('The native Moodle editor surface #' + editorId + ' was not found.');
+    const surfaces = await page.locator('iframe, [contenteditable="true"], textarea').evaluateAll(elements =>
+        elements.map(element => ({
+            tag: element.tagName.toLowerCase(),
+            id: element.id || '',
+            className: typeof element.className === 'string' ? element.className : '',
+            title: element.getAttribute('title') || '',
+            ariaLabel: element.getAttribute('aria-label') || '',
+            visible: element.getBoundingClientRect().width > 0 && element.getBoundingClientRect().height > 0,
+        })).slice(0, 40),
+    );
+    throw new Error('The native Moodle editor surface #' + editorId +
+        ' was not found. Available editor surfaces: ' + JSON.stringify(surfaces));
 }
 
 async function verifyAssignment(page) {
