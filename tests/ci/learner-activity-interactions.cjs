@@ -275,18 +275,20 @@ async function verifyForumReply(page) {
     const replyLink = page.getByRole('link', {name: /reply/i});
     const replyButton = page.getByRole('button', {name: /reply/i});
     const replyMenuItem = page.getByRole('menuitem', {name: /reply/i});
-    // Moodle's discussion renderer may expose Reply as a menuitem rather than
-    // a generic link/button. The href fallback remains a native Moodle action.
-    const nativeReplyLink = page.locator('a[href*="/mod/forum/post.php?reply="]');
+    // Prefer the actual native post.php action. Some Moodle versions expose
+    // an auxiliary "Reply" menu item before the actionable link in the DOM.
+    const nativeReplyLink = page.locator('a[href*="post.php"][href*="reply="]');
     let reply;
-    if (await replyLink.count()) {
+    let usedNativeReplyLink = false;
+    if (await nativeReplyLink.count()) {
+        reply = nativeReplyLink.first();
+        usedNativeReplyLink = true;
+    } else if (await replyLink.count()) {
         reply = replyLink.first();
     } else if (await replyButton.count()) {
         reply = replyButton.first();
     } else if (await replyMenuItem.count()) {
         reply = replyMenuItem.first();
-    } else if (await nativeReplyLink.count()) {
-        reply = nativeReplyLink.first();
     } else {
         const pageState = await page.evaluate(() => ({
             title: document.title,
@@ -314,7 +316,36 @@ async function verifyForumReply(page) {
     }
     await reply.click();
 
-    await page.locator('#id_submitbutton').waitFor({state: 'visible', timeout: 15000});
+    if (usedNativeReplyLink) {
+        await page.waitForURL(url =>
+            url.pathname.endsWith('/post.php') && url.searchParams.has('reply'),
+        {timeout: 15000});
+    }
+
+    try {
+        await page.locator('#id_submitbutton').waitFor({state: 'visible', timeout: 15000});
+    } catch (error) {
+        const formState = await page.evaluate(() => ({
+            url: location.href,
+            title: document.title,
+            forms: [...document.forms].map(form => ({
+                id: form.id,
+                action: form.action,
+                fields: [...form.querySelectorAll('input, textarea, button')].map(field => ({
+                    id: field.id,
+                    name: field.name,
+                    type: field.type,
+                    value: field.value,
+                    text: (field.innerText || '').trim().slice(0, 100),
+                    visible: !!(field.offsetWidth || field.offsetHeight || field.getClientRects().length),
+                })),
+            })),
+            editorPresent: !!document.querySelector('#id_message_editor'),
+            body: (document.body.innerText || '').replace(/\\s+/g, ' ').slice(0, 1600),
+        }));
+        throw new Error('The native forum reply form did not expose its submit control: ' +
+            JSON.stringify(formState) + '. Original error: ' + error.message);
+    }
     await fillEditor(
         page,
         'id_message_editor',
