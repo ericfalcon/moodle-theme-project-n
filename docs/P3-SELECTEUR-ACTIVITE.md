@@ -64,16 +64,30 @@ Conséquence : aucune surcharge Mustache unique ne doit être présumée compati
 
 ## 4. Proposition d’expérience Project N
 
-### 4.1 Entrée par intention pédagogique
+### 4.1 Entrée par expérience d’apprentissage — ABC Learning Design
 
-Présenter en premier quatre entrées compréhensibles par un formateur :
-1. **Transmettre** — déposer ou structurer des contenus, documents et ressources.
-2. **Faire pratiquer** — proposer un entraînement, une production ou une mise en activité.
-3. **Évaluer** — recueillir des productions et vérifier les acquis.
-4. **Collaborer** — organiser les échanges, le partage et la construction collective.
+Prendre **ABC Learning Design (ABC-LD)** comme référentiel principal de guidage pédagogique. Le sélecteur propose six types d’expérience d’apprentissage, présentés avec des verbes et des explications compréhensibles :
 
-Ces entrées sont une aide à la décision Project N, pas une nouvelle classification métier Moodle. Elles ne doivent pas être confondues avec les six finalités natives de Moodle 5.2+. Une activité peut servir plusieurs intentions ; le classement doit être documenté, explicable et révisable. Une activité ne doit jamais être masquée parce qu’elle n’entre pas clairement dans une catégorie.
+1. **Acquisition** — lire, regarder, écouter et consulter des contenus ou des ressources.
+2. **Discussion** — échanger, argumenter et confronter des points de vue.
+3. **Investigation (Inquiry)** — rechercher, explorer, questionner et analyser des informations.
+4. **Pratique (Practice)** — s’entraîner, expérimenter, appliquer et recevoir des rétroactions.
+5. **Collaboration** — construire ou résoudre quelque chose avec d’autres apprenants.
+6. **Production** — créer, concevoir et formaliser une production.
 
+Ces six types décrivent des expériences d’apprentissage, pas des catégories exclusives d’activités Moodle. Une même activité peut contribuer à plusieurs types selon la consigne, les interactions, les ressources et le scénario. L’ordre des six types n’est pas une progression obligatoire.
+
+Les quatre intentions initialement envisagées (transmettre, faire pratiquer, évaluer, collaborer) ne constituent donc plus une taxonomie parallèle. Elles peuvent rester des filtres secondaires ou des caractéristiques fonctionnelles si les tests utilisateurs démontrent leur utilité.
+
+La correspondance entre modules Moodle et types ABC-LD doit être explicable, documentée, révisable et, lorsque l’information est insuffisante, signalée comme indicative. Aucun élément du catalogue ne doit être masqué parce qu’il ne correspond pas clairement à un type.
+
+### 4.1.1 Articulation avec Bloom révisée (2001)
+
+Bloom révisée et ABC-LD répondent à deux questions différentes :
+- ABC-LD aide à décrire **comment l’apprenant s’engage dans l’apprentissage** (acquisition, discussion, investigation, pratique, collaboration, production).
+- La taxonomie révisée de Bloom aide à préciser **les processus cognitifs et les objectifs visés** (mémoriser, comprendre, appliquer, analyser, évaluer, créer), ainsi que les dimensions de connaissances (factuelles, conceptuelles, procédurales, métacognitives).
+
+Ne jamais établir de correspondance exclusive entre un type ABC-LD et un niveau de Bloom. Une discussion peut mobiliser la compréhension, l’analyse ou l’évaluation ; une production peut mobiliser plusieurs processus cognitifs. Bloom constitue une aide complémentaire à la formulation et à l’analyse des objectifs, pas un classement automatique des modules.
 ### 4.2 Accès complet et outils transversaux
 
 Conserver des accès visibles à :
@@ -175,3 +189,69 @@ Dépôts et branches de référence :
 - Iomad `ericfalcon/iomad`, branche `IOMAD_502_STABLE` : mêmes templates principaux et modules AMD du nouveau sélecteur inspectés.
 
 **Limite de preuve :** il s’agit d’un audit statique de sources de branches. Il ne prouve ni le rendu réel, ni l’accessibilité effective, ni le comportement des plugins tiers, ni l’équivalence complète des forks Iomad.
+
+
+## 10. Rapport d’analyse pédagogique du cours — ABC Learning Design
+
+Ajouter à moyen terme une page **Rapports > Analyse pédagogique** destinée aux enseignants/formateurs disposant des capacités nécessaires dans le cours. Cette page ne remplace pas les rapports natifs Moodle : elle apporte une lecture complémentaire de la structure pédagogique à partir d’ABC-LD.
+
+### 10.1 Indicateurs et visualisations
+
+Pour le cours et, si cela apporte une information fiable, pour chacune de ses sections :
+- inventaire des activités et ressources disponibles ;
+- répartition indicative des éléments associés aux six types ABC-LD ;
+- types bien représentés, peu représentés ou non détectés ;
+- répartition dans le déroulement du cours, afin de repérer une concentration ou une absence dans certaines sections ;
+- liens directs vers les activités et ressources concernées ;
+- explication de la méthode de classement et du niveau de confiance.
+
+Une même activité peut apparaître dans plusieurs dimensions. Les pourcentages doivent donc préciser leur dénominateur et ne pas être présentés comme des parts exclusives totalisant nécessairement 100 %. Préférer des nombres d’éléments et des tendances lisibles à un score global opaque.
+
+### 10.2 Limites d’interprétation
+
+L’analyse automatique d’un cours Moodle ne permet pas de déduire avec certitude l’expérience réellement vécue par l’apprenant. Le type d’activité ne suffit pas à identifier le scénario pédagogique : un forum peut servir à discuter, enquêter, collaborer ou produire ; un devoir peut servir à s’exercer, enquêter ou produire.
+
+En conséquence :
+- distinguer les associations déduites du type de module des associations confirmées par le formateur ;
+- utiliser les consignes, descriptions, paramètres et contenus uniquement lorsqu’ils sont accessibles de façon fiable et dans le respect des droits d’accès ;
+- afficher « à confirmer » ou « non déterminé » lorsque les indices sont insuffisants ;
+- permettre au formateur de corriger ou confirmer l’association proposée, sans modifier le comportement natif de l’activité ;
+- ne jamais qualifier un cours de « mauvais », « incomplet » ou « déséquilibré » sur la seule absence d’une dimension ABC-LD ;
+- ne pas imposer de quota ou de répartition idéale : le profil pertinent dépend des objectifs, du public, du contexte et du domaine professionnel.
+
+Le rapport décrit une structure observable et propose des pistes de réflexion. Il ne prétend pas mesurer directement la qualité pédagogique, l’engagement cognitif réel ou les apprentissages acquis.
+
+### 10.3 Pistes d’amélioration
+
+Les recommandations doivent être contextualisées et actionnables, par exemple :
+- « Plusieurs ressources sont proposées, mais aucune activité de mise en pratique n’a été identifiée dans cette section. Souhaites-tu en ajouter une ? »
+- « Ce forum pourrait relever de la discussion ou de l’investigation selon la consigne donnée aux apprenants. Confirme son usage pour affiner l’analyse. »
+- « Une production est demandée ; les critères de réussite ou la rétroaction ne sont pas identifiables dans les éléments analysés. Vérifie les consignes et les modalités de retour. »
+
+Chaque recommandation renvoie vers l’élément du cours concerné ou vers le sélecteur, sans créer automatiquement une activité ni modifier le cours.
+
+### 10.4 Articulation avec les rapports Moodle et Iomad
+
+- Réutiliser les contextes, capacités, API et mécanismes de rapports natifs ; ne pas contourner les contrôles d’accès.
+- Respecter les périmètres d’entreprise Iomad : l’analyse d’un cours ne doit jamais agréger ou exposer des données d’une autre entreprise sans autorisation explicite.
+- Séparer l’analyse structurelle ABC-LD des données de suivi (achèvement, participation, notes). Ces dernières peuvent contextualiser le rapport, mais ne prouvent pas à elles seules qu’une expérience d’apprentissage a eu lieu.
+- Ne pas dupliquer les rapports de notes, de participation ou d’achèvement existants.
+- Prévoir une première version sans données personnelles des apprenants : analyse de la structure du cours, des activités et des ressources. Toute extension utilisant des données individuelles devra faire l’objet d’une analyse spécifique de confidentialité, de capacités et de minimisation.
+
+### 10.5 Validation
+
+Tester sur Moodle 4.5, Moodle 5.2/5.3, Iomad 4.5 et Iomad 5.2 :
+- cours avec uniquement des ressources ;
+- cours avec une seule catégorie d’activité dominante ;
+- cours varié où une activité sert plusieurs types ABC-LD ;
+- activités tierces et plugins non reconnus ;
+- sections masquées, activités masquées et éléments indisponibles selon les capacités ;
+- cours Iomad appartenant à des entreprises différentes ;
+- navigation clavier, lecteur d’écran, zoom et affichage mobile ;
+- exactitude des liens, respect des permissions et absence de fuite inter-entreprises.
+
+## 11. Évolution fonctionnelle possible : storyboard ABC-LD
+
+À distinguer du sélecteur et du rapport : un outil de scénarisation dédié pourrait permettre au formateur de composer un storyboard ABC-LD, d’y associer des objectifs Bloom, des consignes, des durées indicatives, des ressources, des activités, des modalités d’accompagnement et des évaluations.
+
+Le thème Project N peut fournir les points d’entrée et l’intégration visuelle, mais le stockage, la version, le partage et la gestion du scénario ne doivent pas être ajoutés au thème sous forme d’un moteur métier parallèle. Étudier un plugin Moodle indépendant si le besoin est confirmé.
