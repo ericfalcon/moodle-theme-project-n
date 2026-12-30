@@ -1162,6 +1162,11 @@ body.page-mycourses #region-main .course-listitem .coursename a {
     border-radius: var(--projectn-radius-md);
 }
 
+.projectn-analysis a {
+    text-decoration: underline;
+    text-underline-offset: 0.12em;
+}
+
 .projectn-analysis__section h4 {
     margin-top: 0;
     overflow-wrap: anywhere;
