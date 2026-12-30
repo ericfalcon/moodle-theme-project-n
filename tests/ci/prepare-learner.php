@@ -348,7 +348,17 @@ foreach ($moduleFixtures as $modname => $name) {
         $moduledata['timeclose'] = 0;
     }
     $activity = $datagenerator->create_module($modname, $moduledata);
-    $moduleCmIds[$modname] = (int)$activity->cmid;
+
+    // Resolve the course-module ID from Moodle's persisted relation instead of
+    // trusting the generator return shape, which differs across supported
+    // Moodle/Iomad branches. The activity instance ID is not a course-module ID.
+    $createdinstanceid = (int)$activity->id;
+    $createdcm = $DB->get_record('course_modules', [
+        'course' => $course->id,
+        'module' => $moduleid,
+        'instance' => $createdinstanceid,
+    ], 'id, module, instance', MUST_EXIST);
+    $moduleCmIds[$modname] = (int)$createdcm->id;
 }
 
 // The testing data generator can leave visibility defaults dependent on the
