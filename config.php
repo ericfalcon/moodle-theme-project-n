@@ -18,6 +18,10 @@ defined('MOODLE_INTERNAL') || die();
  */
 
 $THEME->name = 'projectn';
+
+// Expose Iomad company appearance settings for this theme.
+// Moodle core ignores this Iomad-specific theme flag.
+$THEME->isiomadtheme = true;
 $THEME->parents = ['boost'];
 $THEME->sheets = [];
 $THEME->editor_sheets = [];
