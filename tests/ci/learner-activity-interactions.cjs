@@ -316,10 +316,45 @@ async function verifyForumReply(page) {
     }
     await reply.click();
 
-    if (usedNativeReplyLink) {
-        await page.waitForURL(url =>
-            url.pathname.endsWith('/post.php') && url.searchParams.has('reply'),
-        {timeout: 15000});
+    // Moodle may navigate to post.php or expand the reply form in the
+    // discussion itself. Both are native behaviours; require the actual
+    // reply editor and submit control rather than assuming a full navigation.
+    try {
+        await page.waitForFunction(() => {
+            const path = window.location.pathname;
+            const replyPage = path.endsWith('/post.php') &&
+                new URLSearchParams(window.location.search).has('reply');
+            const editor = document.querySelector('#id_message_editor');
+            const submit = document.querySelector('#id_submitbutton');
+            const visible = element => {
+                if (!element) {
+                    return false;
+                }
+                const rect = element.getBoundingClientRect();
+                const style = window.getComputedStyle(element);
+                return rect.width > 0 && rect.height > 0 &&
+                    style.visibility !== 'hidden' && style.display !== 'none';
+            };
+            return replyPage || (visible(editor) && visible(submit));
+        }, {timeout: 20000});
+        if (usedNativeReplyLink && !new URL(page.url()).pathname.endsWith('/post.php')) {
+            console.log('Native forum reply form expanded in the discussion without a page navigation.');
+        }
+    } catch (error) {
+        const formState = await page.evaluate(() => ({
+            url: location.href,
+            title: document.title,
+            replyLinks: [...document.querySelectorAll('a[href*="reply="]')].map(link => ({
+                href: link.href,
+                text: (link.innerText || '').trim(),
+                target: link.target,
+            })),
+            editorPresent: !!document.querySelector('#id_message_editor'),
+            submitPresent: !!document.querySelector('#id_submitbutton'),
+            body: (document.body.innerText || '').replace(/\\s+/g, ' ').slice(0, 1600),
+        }));
+        throw new Error('The native forum reply action did not expose a reply form: ' +
+            JSON.stringify(formState) + '. Original error: ' + error.message);
     }
 
     try {
