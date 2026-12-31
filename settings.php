@@ -18,3 +18,29 @@ if ($hassiteconfig) {
         'moodle/site:config'
     ));
 }
+
+
+if ($ADMIN->fulltree) {
+    // Moodle creates the theme's admin_settingpage before including this file.
+    // Add settings to that instance; do not create or register a second page.
+    $settings->add(new admin_setting_configselect(
+        'theme_projectn/dashboardcourseslimit',
+        get_string('dashboardcourseslimit', 'theme_projectn'),
+        get_string('dashboardcourseslimit_desc', 'theme_projectn'),
+        6,
+        [
+            3 => 3,
+            6 => 6,
+            9 => 9,
+            12 => 12,
+        ]
+    ));
+
+    $settings->add(new admin_setting_configselect(
+        'theme_projectn/dashboarddesktopcolumns',
+        get_string('dashboarddesktopcolumns', 'theme_projectn'),
+        get_string('dashboarddesktopcolumns_desc', 'theme_projectn'),
+        3,
+        [2 => 2, 3 => 3, 4 => 4]
+    ));
+}
