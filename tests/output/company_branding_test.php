@@ -74,9 +74,9 @@ final class company_branding_test extends \advanced_testcase {
         $compactlogo = company_branding::get_company_file_url('logocompact', 300, 300);
         $favicon = company_branding::get_company_file_url('favicon');
 
-        $this->assertInstanceOf(\\moodle_url::class, $logo);
-        $this->assertInstanceOf(\\moodle_url::class, $compactlogo);
-        $this->assertInstanceOf(\\moodle_url::class, $favicon);
+        $this->assertInstanceOf(\moodle_url::class, $logo);
+        $this->assertInstanceOf(\moodle_url::class, $compactlogo);
+        $this->assertInstanceOf(\moodle_url::class, $favicon);
         $this->assertStringContainsString('/logo42/120x80/', $logo->out(false));
         $this->assertStringContainsString('/logocompact42/300x300/', $compactlogo->out(false));
         $this->assertStringContainsString('/favicon42/64x64/', $favicon->out(false));
