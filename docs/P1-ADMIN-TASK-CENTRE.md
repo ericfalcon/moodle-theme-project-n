@@ -31,7 +31,7 @@ Le code s'appuie sur les contrats historiques `admin_category`, `admin_externalp
 - filtrage des pages masquées et des pages sans droit ;
 - conservation des catégories et pages fournies par les plugins ;
 - audit axe-core aux largeurs 320, 390, 768 et 1280 px ;
-- accès refusé aux utilisateurs ne disposant pas de `moodle/site:config` ;
+- accès refusé aux utilisateurs ne disposant pas de `moodle/site:config` (contrôle Playwright avec un apprenant dédié) ;
 - fonctionnement inchangé du tableau de bord métier Iomad.
 
 ## Contrats de l'arbre vérifiés dans les forks
