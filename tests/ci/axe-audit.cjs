@@ -838,7 +838,7 @@ async function auditPage(page, pageName, width, results, blockingViolations, pla
     });
     const viewport = page.viewportSize();
     // Keep away from Boost's top-left course-index drawer trigger.
-    await page.mouse.move(Math.max(0, viewport.width - 2), Math.max(0, viewport.height - 2));
+    await page.mouse.move(viewport.width + 20, viewport.height + 20);
     // Explicitly hide Bootstrap tooltips left open by the preceding navigation/menu
     // assertions. Bootstrap 5 exposes instances through its namespace; Bootstrap 4
     // exposes the jQuery plugin. Moving the pointer alone does not reliably dispose
@@ -854,6 +854,15 @@ async function auditPage(page, pageName, width, results, blockingViolations, pla
             if (window.jQuery?.fn?.tooltip && window.jQuery(trigger).data('bs.tooltip')) {
                 window.jQuery(trigger).tooltip('hide');
             }
+        });
+        // Some Moodle/Boost triggers retain a generated tooltip node after hide().
+        // Force those transient presentation nodes out of the accessibility tree.
+        document.querySelectorAll('.tooltip').forEach(tooltip => {
+            tooltip.hidden = true;
+            tooltip.setAttribute('aria-hidden', 'true');
+            tooltip.style.display = 'none';
+            tooltip.style.visibility = 'hidden';
+            tooltip.style.opacity = '0';
         });
     });
     // Same settling criterion as Épure's wait_for_animations(): let jQuery and Web Animations finish
