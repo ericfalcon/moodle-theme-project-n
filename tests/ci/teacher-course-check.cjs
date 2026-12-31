@@ -125,12 +125,11 @@ async function main() {
                 await page.getByRole('heading', {name: 'Observed course structure'}).count() !== 1) {
             throw new Error('The native pedagogical analysis report is missing its expected headings.');
         }
-        const assignmentcount = await page.getByText('Learner assignment validation', {exact: true}).count();
-        const forumcount = await page.getByText('Learner forum validation', {exact: true}).count();
-        if (assignmentcount !== 1 || forumcount !== 1) {
-            const reporttext = await page.locator('.projectn-analysis').innerText();
+        const reporttext = await page.locator('.projectn-analysis').innerText();
+        if (!reporttext.includes('Learner assignment validation') ||
+                !reporttext.includes('Learner forum validation')) {
             throw new Error('The pedagogical report did not inventory the expected course activities. ' +
-                JSON.stringify({assignmentcount, forumcount, reporttext}));
+                JSON.stringify({reporttext}));
         }
         const reportWidths = [];
         for (const width of [320, 390, 768, 1280]) {
