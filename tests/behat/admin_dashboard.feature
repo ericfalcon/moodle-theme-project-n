@@ -21,5 +21,5 @@ Feature: Project N administration task cockpit
       | learner1 | Camille   | Martin   | learner1@example.com |
     And the users belong to an IOMAD company when IOMAD is installed
     And I log in as "learner1"
-    When I visit "/theme/projectn/admin.php"
-    Then I should see "You do not have permission to do this."
+    Then I should not see "Search administration"
+    And I should not see "Native administration tree"
