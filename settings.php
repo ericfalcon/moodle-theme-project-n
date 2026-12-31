@@ -8,6 +8,17 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+// Register a dedicated platform-administration entry. The page itself calls
+// admin_externalpage_setup(), so Moodle performs the authoritative access check.
+if ($hassiteconfig) {
+    $ADMIN->add('themes', new admin_externalpage(
+        'theme_projectn_admin',
+        get_string('admincentre', 'theme_projectn'),
+        $CFG->wwwroot . '/theme/projectn/admin.php',
+        'moodle/site:config'
+    ));
+}
+
 if ($ADMIN->fulltree) {
     // Moodle creates the theme's admin_settingpage before including this file.
     // Add settings to that instance; do not create or register a second page.

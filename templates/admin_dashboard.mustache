@@ -1,0 +1,37 @@
+<div class="projectn-admin-centre">
+    <header class="projectn-admin-centre__intro">
+        <p class="projectn-admin-centre__eyebrow">{{eyebrow}}</p>
+        <p class="projectn-admin-centre__description">{{description}}</p>
+    </header>
+
+    {{#hasgroups}}
+        {{#groups}}
+            <section class="projectn-admin-group" aria-labelledby="{{id}}">
+                <div class="projectn-admin-group__heading">
+                    <h2 id="{{id}}">{{title}}</h2>
+                    <span class="projectn-admin-group__count" aria-label="{{countlabel}}">{{count}}</span>
+                </div>
+                <ul class="projectn-admin-links">
+                    {{#pages}}
+                        <li>
+                            <a class="projectn-admin-link" href="{{url}}">
+                                <span class="projectn-admin-link__title">{{title}}</span>
+                                {{#description}}
+                                    <span class="projectn-admin-link__path">{{description}}</span>
+                                {{/description}}
+                            </a>
+                        </li>
+                    {{/pages}}
+                </ul>
+            </section>
+        {{/groups}}
+    {{/hasgroups}}
+
+    {{^hasgroups}}
+        <p class="projectn-admin-centre__empty">{{emptydescription}}</p>
+    {{/hasgroups}}
+
+    <p class="projectn-admin-centre__native">
+        <a href="{{nativeurl}}">{{nativelabel}}</a>
+    </p>
+</div>
