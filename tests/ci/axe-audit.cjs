@@ -348,6 +348,14 @@ async function main() {
                 throw new Error('Dedicated learner login failed.');
             }
 
+            // The Project N task centre is platform administration, not an Iomad company-manager shortcut.
+            await learnerPage.goto(new URL('/theme/projectn/admin.php', baseUrl).toString(), {
+                waitUntil: 'domcontentloaded',
+            });
+            if (await learnerPage.locator('.projectn-admin-centre').count() !== 0) {
+                throw new Error('A learner without moodle/site:config must not receive the administration task centre.');
+            }
+
             // Boost already renders its native notification live region in the page template.
             // Project N must not create a second region or proxy announcements.
             await learnerPage.goto(new URL('/my/', baseUrl).toString(), { waitUntil: 'domcontentloaded' });
