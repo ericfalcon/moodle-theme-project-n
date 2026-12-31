@@ -218,10 +218,7 @@ async function captureFirstImpressionReview(page, pageName, width, mode = 'light
                 await document.fonts.ready;
             }
         });
-        const viewport = page.viewportSize();
-    // Move to the lower-right corner, away from Boost's top-left course-index
-    // drawer trigger. Moving to (0, 0) can itself hover that trigger at 320px.
-    await page.mouse.move(Math.max(0, viewport.width - 2), Math.max(0, viewport.height - 2));
+        await page.mouse.move(1, 1);
 
         // Close transient Bootstrap tooltips left by menu and navigation checks.
         await page.evaluate(() => {
@@ -839,7 +836,9 @@ async function auditPage(page, pageName, width, results, blockingViolations, pla
             document.activeElement.blur();
         }
     });
-    await page.mouse.move(1, 1);
+    const viewport = page.viewportSize();
+    // Keep away from Boost's top-left course-index drawer trigger.
+    await page.mouse.move(Math.max(0, viewport.width - 2), Math.max(0, viewport.height - 2));
     // Explicitly hide Bootstrap tooltips left open by the preceding navigation/menu
     // assertions. Bootstrap 5 exposes instances through its namespace; Bootstrap 4
     // exposes the jQuery plugin. Moving the pointer alone does not reliably dispose
