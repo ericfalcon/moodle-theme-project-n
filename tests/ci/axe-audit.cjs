@@ -887,6 +887,15 @@ async function auditPage(page, pageName, width, results, blockingViolations, pla
     // Remove only the now-hidden transient nodes from this isolated audit snapshot.
     await page.evaluate(() => document.querySelectorAll('.tooltip').forEach(tooltip => tooltip.remove()));
     await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+    // Loading the audit bundle can give pending Bootstrap events another turn to
+    // finish. Recheck the stable state immediately before axe scans the document:
+    // transient tooltip nodes are not page content and must not leak into landmarks.
+    await page.evaluate(() => {
+        if (document.activeElement && typeof document.activeElement.blur === 'function') {
+            document.activeElement.blur();
+        }
+        document.querySelectorAll('.tooltip').forEach(tooltip => tooltip.remove());
+    });
     const report = await page.evaluate(async selectedTags => {
         return window.axe.run(document, {
             runOnly: { type: 'tag', values: selectedTags },
