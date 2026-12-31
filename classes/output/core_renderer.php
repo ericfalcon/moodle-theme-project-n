@@ -6,7 +6,7 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
-namespace theme_projectn\output;
+namespace theme_projectn\\output;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -15,7 +15,26 @@ defined('MOODLE_INTERNAL') || die();
  *
  * @package theme_projectn
  */
-class core_renderer extends \theme_boost\output\core_renderer {
+class core_renderer extends \\theme_boost\\output\\core_renderer {
+
+    /**
+     * Add the current Iomad company's native appearance settings to the page.
+     *
+     * The company is resolved by Iomad itself. Moodle-only installations and
+     * users without an active company receive the unchanged Boost head output.
+     *
+     * @return string
+     */
+    public function standard_head_html() {
+        $output = parent::standard_head_html();
+        $companycss = company_branding::get_css();
+
+        if ($companycss !== '') {
+            $output .= '<style id="theme-projectn-company-branding">' . $companycss . '</style>';
+        }
+
+        return $output;
+    }
 
     /**
      * Present the native Moodle dashboard with a view suited to each course role.
@@ -77,7 +96,7 @@ class core_renderer extends \theme_boost\output\core_renderer {
      * @return string
      */
     private function render_first_impression_intro(): string {
-        $path = $this->page->url instanceof \moodle_url ? $this->page->url->get_path() : '';
+        $path = $this->page->url instanceof \\moodle_url ? $this->page->url->get_path() : '';
         $path = rtrim($path, '/');
 
         if ($this->page->pagelayout === 'frontpage' || $path === '/index.php' || $path === '') {
@@ -89,12 +108,12 @@ class core_renderer extends \theme_boost\output\core_renderer {
                 'actions' => [
                     [
                         'label' => get_string($authenticated ? 'sitehomecourses' : 'sitehomelogin', 'theme_projectn'),
-                        'url' => (new \moodle_url($authenticated ? '/my/courses.php' : '/login/index.php'))->out(false),
+                        'url' => (new \\moodle_url($authenticated ? '/my/courses.php' : '/login/index.php'))->out(false),
                         'primary' => true,
                     ],
                     [
                         'label' => get_string($authenticated ? 'sitehomedashboard' : 'sitehomecatalogue', 'theme_projectn'),
-                        'url' => (new \moodle_url($authenticated ? '/my/' : '/course/index.php'))->out(false),
+                        'url' => (new \\moodle_url($authenticated ? '/my/' : '/course/index.php'))->out(false),
                         'primary' => false,
                     ],
                 ],
@@ -110,7 +129,7 @@ class core_renderer extends \theme_boost\output\core_renderer {
                 'actions' => [
                     [
                         'label' => get_string('mycoursesdashboard', 'theme_projectn'),
-                        'url' => (new \moodle_url('/my/'))->out(false),
+                        'url' => (new \\moodle_url('/my/'))->out(false),
                         'primary' => false,
                     ],
                 ],
