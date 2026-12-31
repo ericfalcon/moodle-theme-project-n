@@ -23,13 +23,11 @@ defined('MOODLE_INTERNAL') || die();
 class company_branding {
 
     /**
-     * Return the CSS configured for the current Iomad company.
+     * Return the current company id selected by Iomad, or zero outside Iomad.
      *
-     * @return string
+     * @return int
      */
-    public static function get_css(): string {
-        global $DB;
-
+    public static function get_company_id(): int {
         $iomadclass = null;
         if (class_exists('\\local_iomad\\iomad')) {
             $iomadclass = '\\local_iomad\\iomad';
@@ -37,12 +35,58 @@ class company_branding {
             $iomadclass = '\\iomad';
         }
 
-        // Moodle installations without Iomad must remain fully independent.
         if ($iomadclass === null || !method_exists($iomadclass, 'get_my_companyid')) {
-            return '';
+            return 0;
         }
 
-        $companyid = (int)$iomadclass::get_my_companyid(\context_system::instance(), false);
+        return max(0, (int)$iomadclass::get_my_companyid(\context_system::instance(), false));
+    }
+
+    /**
+     * Return a company-specific core_admin file URL, if configured.
+     *
+     * Iomad stores each file under a filearea suffixed with the company id.
+     *
+     * @param string $filearea Base file area (logo, logocompact or favicon).
+     * @param int|null $maxwidth Requested maximum width.
+     * @param int $maxheight Requested maximum height.
+     * @return \moodle_url|null
+     */
+    public static function get_company_file_url(string $filearea, ?int $maxwidth = null, int $maxheight = 200): ?\moodle_url {
+        $companyid = self::get_company_id();
+        if ($companyid <= 0) {
+            return null;
+        }
+
+        $filearea .= $companyid;
+        $filename = get_config('core_admin', $filearea);
+        if (empty($filename)) {
+            return null;
+        }
+
+        $filepath = $filearea === 'favicon' . $companyid
+            ? '64x64/'
+            : ((int)$maxwidth . 'x' . (int)$maxheight . '/');
+
+        return \moodle_url::make_pluginfile_url(
+            \context_system::instance()->id,
+            'core_admin',
+            $filearea,
+            $filepath,
+            theme_get_revision(),
+            $filename
+        );
+    }
+
+    /**
+     * Return the CSS configured for the current Iomad company.
+     *
+     * @return string
+     */
+    public static function get_css(): string {
+        global $DB;
+
+        $companyid = self::get_company_id();
         if ($companyid <= 0) {
             return '';
         }
