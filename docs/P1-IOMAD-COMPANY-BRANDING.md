@@ -42,7 +42,7 @@ Le renderer Iomad Boost ajoute au document une feuille de styles propre à l'ent
 - `maincolor` colore le fond du corps de page et du tiroir de navigation ;
 - `customcss` est ajouté après ces règles, comme dans Iomad Boost.
 
-Le CSS est lu uniquement pour l'entreprise renvoyée par l'API Iomad. Aucun cache de thème partagé n'est alimenté avec les données d'une entreprise, afin d'éviter qu'une feuille de style d'une société soit réutilisée pour une autre.
+Le CSS et les fichiers de marque sont lus uniquement pour l'entreprise renvoyée par l'API Iomad. Aucun cache de thème partagé n'est alimenté avec les données d'une entreprise, afin d'éviter qu'une feuille de style ou une image d'une société soit réutilisée pour une autre.
 
 ## Sécurité et limites
 
@@ -50,7 +50,7 @@ Le CSS est lu uniquement pour l'entreprise renvoyée par l'API Iomad. Aucun cach
 - Le thème ne reçoit aucun identifiant d'entreprise depuis un paramètre URL.
 - Les données d'une entreprise ne sont pas utilisées si Iomad ne renvoie pas d'entreprise active.
 - Le CSS personnalisé est une fonction d'administration native Iomad ; son usage doit rester réservé aux personnes autorisées par Iomad.
-- Le rendu du logo, du logo compact et du favicon doit encore être validé en navigateur sur les quatre environnements Iomad 4.5 et 5.2. La présente tranche active les champs natifs et porte les couleurs/CSS dans Project N ; elle ne revendique pas encore la validation runtime des images de marque.
+- Project N lit aussi les fichiers natifs `logo{id}`, `logocompact{id}` et `favicon{id}` dans `core_admin`, puis laisse Boost reprendre la main lorsqu'une image propre à l'entreprise n'est pas définie. Le rendu effectif et le rechargement après changement d'entreprise doivent encore être validés en navigateur sur les quatre environnements Iomad 4.5 et 5.2.
 
 ## Tests automatisés
 
