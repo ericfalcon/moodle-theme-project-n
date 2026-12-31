@@ -78,3 +78,4 @@ $string['admincentreempty'] = 'No accessible administration category can be disp
 $string['adminopenfull'] = 'Open the full Moodle administration';
 $string['adminother'] = 'Other links';
 $string['admincentreeyebrow'] = 'Task centre';
+$string['adminentrycount'] = '{$a} links';
