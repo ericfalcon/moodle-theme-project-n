@@ -28,6 +28,17 @@ class company_branding {
      * @return int
      */
     public static function get_company_id(): int {
+        global $CFG;
+
+        // Iomad 4.5 keeps its global API in this legacy library file. The
+        // namespaced Iomad 5.x API is loaded through Moodle's class autoloader.
+        if (!class_exists('\\local_iomad\\iomad') && !class_exists('\\iomad') && !empty($CFG->dirroot)) {
+            $iomadlibrary = $CFG->dirroot . '/local/iomad/lib/iomad.php';
+            if (is_readable($iomadlibrary)) {
+                require_once($iomadlibrary);
+            }
+        }
+
         $iomadclass = null;
         if (class_exists('\\local_iomad\\iomad')) {
             $iomadclass = '\\local_iomad\\iomad';
