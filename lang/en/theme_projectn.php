@@ -71,3 +71,9 @@ $string['abcldcollaboration'] = 'Collaboration';
 $string['abcldproduction'] = 'Production';
 
 $string['teacheractionanalysis'] = 'Pedagogical analysis';
+
+$string['admincentre'] = 'Administration';
+$string['admincentredescription'] = 'Access platform settings and tools available to your account.';
+$string['admincentreempty'] = 'No accessible administration category can be displayed here.';
+$string['adminopenfull'] = 'Open the full Moodle administration';
+$string['adminother'] = 'Other links';
