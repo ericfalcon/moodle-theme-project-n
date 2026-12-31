@@ -98,7 +98,7 @@ async function assertFirstImpressionPage(page, pageName) {
         const centre = page.locator('.projectn-admin-centre');
         if (await centre.count() !== 1 ||
                 await centre.locator('.projectn-admin-group').count() === 0 ||
-                await centre.locator('a[href="/admin/index.php"]').count() !== 1) {
+                await centre.locator('a[href$="/admin/index.php"]').count() !== 1) {
             throw new Error('The administration task centre must expose accessible native categories and the full admin fallback.');
         }
     }
