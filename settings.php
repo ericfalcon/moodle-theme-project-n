@@ -9,6 +9,17 @@
 defined('MOODLE_INTERNAL') || die();
 
 if ($ADMIN->fulltree) {
+    // Register the task cockpit in the native administration tree. Its access
+    // remains protected by Moodle's platform configuration capability.
+    if (!$ADMIN->locate('theme_projectn_admin')) {
+        $ADMIN->add('themes', new admin_externalpage(
+            'theme_projectn_admin',
+            get_string('admin_dashboard_title', 'theme_projectn'),
+            new moodle_url('/theme/projectn/admin.php'),
+            'moodle/site:config'
+        ));
+    }
+
     // Moodle creates the theme's admin_settingpage before including this file.
     // Add settings to that instance; do not create or register a second page.
     $settings->add(new admin_setting_configselect(
