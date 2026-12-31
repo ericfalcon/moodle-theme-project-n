@@ -6,7 +6,7 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
-namespace theme_projectn\\output;
+namespace theme_projectn\output;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -14,9 +14,9 @@ defined('MOODLE_INTERNAL') || die();
  * Tests the formatting of native Iomad company appearance settings.
  *
  * @package theme_projectn
- * @covers \\theme_projectn\\output\\company_branding
+ * @covers \theme_projectn\output\company_branding
  */
-final class company_branding_test extends \\advanced_testcase {
+final class company_branding_test extends \advanced_testcase {
 
     /**
      * Empty company appearance settings do not add an empty CSS payload.
