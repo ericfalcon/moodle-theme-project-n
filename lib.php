@@ -18,11 +18,15 @@ defined('MOODLE_INTERNAL') || die();
  * @return string
  */
 function theme_projectn_get_extra_scss($theme): string {
-    $scssfile = __DIR__ . '/scss/projectn.scss';
-    if (!is_readable($scssfile)) {
-        debugging('Project N SCSS file is not readable.', DEBUG_DEVELOPER);
-        return '';
+    $scss = '';
+    foreach (['projectn.scss', 'admin_dashboard.scss'] as $filename) {
+        $scssfile = __DIR__ . '/scss/' . $filename;
+        if (!is_readable($scssfile)) {
+            debugging('Project N SCSS file is not readable: ' . $filename, DEBUG_DEVELOPER);
+            continue;
+        }
+        $scss .= (string)file_get_contents($scssfile) . "\n";
     }
 
-    return (string)file_get_contents($scssfile);
+    return $scss;
 }
