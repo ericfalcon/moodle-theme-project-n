@@ -1,0 +1,34 @@
+<section class="projectn-admin-dashboard">
+    <header class="projectn-admin-dashboard__header">
+        <div>
+            <p class="projectn-admin-dashboard__eyebrow">{{#str}}admin_dashboard_eyebrow, theme_projectn{{/str}}</p>
+            <h2>{{title}}</h2>
+            <p class="projectn-admin-dashboard__intro">{{intro}}</p>
+        </div>
+        <nav class="projectn-admin-dashboard__actions" aria-label="{{#str}}admin_dashboard_navigation, theme_projectn{{/str}}">
+            <a class="projectn-admin-dashboard__action" href="{{searchurl}}">{{#str}}admin_dashboard_search, theme_projectn{{/str}}</a>
+            <a class="projectn-admin-dashboard__action" href="{{nativeadminurl}}">{{#str}}admin_dashboard_native, theme_projectn{{/str}}</a>
+        </nav>
+    </header>
+
+    {{#hasgroups}}
+        <div class="projectn-admin-dashboard__grid">
+            {{#groups}}
+                <section class="projectn-admin-domain">
+                    <div class="projectn-admin-domain__header">
+                        <span class="projectn-admin-domain__icon {{icon}}" aria-hidden="true"></span>
+                        <h3><a href="{{url}}">{{title}}</a></h3>
+                    </div>
+                    <ul class="projectn-admin-domain__links">
+                        {{#links}}
+                            <li><a href="{{url}}">{{title}}</a></li>
+                        {{/links}}
+                    </ul>
+                </section>
+            {{/groups}}
+        </div>
+    {{/hasgroups}}
+    {{^hasgroups}}
+        <p class="projectn-admin-dashboard__empty">{{#str}}admin_dashboard_empty, theme_projectn{{/str}}</p>
+    {{/hasgroups}}
+</section>
