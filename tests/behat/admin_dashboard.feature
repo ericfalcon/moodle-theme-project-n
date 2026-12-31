@@ -14,3 +14,12 @@ Feature: Project N administration task cockpit
     Then I should see "Administration"
     And I should see "Search administration"
     And I should see "Native administration tree"
+
+  Scenario: A learner cannot open the platform administration cockpit
+    Given the following "users" exist:
+      | username | firstname | lastname | email                |
+      | learner1 | Camille   | Martin   | learner1@example.com |
+    And the users belong to an IOMAD company when IOMAD is installed
+    And I log in as "learner1"
+    When I visit "/theme/projectn/admin.php"
+    Then I should see "You do not have permission to do this."
