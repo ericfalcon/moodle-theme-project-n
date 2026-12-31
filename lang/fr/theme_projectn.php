@@ -77,3 +77,4 @@ $string['admincentredescription'] = 'Accéder aux réglages et aux outils de la 
 $string['admincentreempty'] = 'Aucune rubrique d’administration accessible ne peut être affichée ici.';
 $string['adminopenfull'] = 'Ouvrir l’administration Moodle complète';
 $string['adminother'] = 'Autres accès';
+$string['admincentreeyebrow'] = 'Centre de tâches';
