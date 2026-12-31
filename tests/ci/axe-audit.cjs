@@ -612,6 +612,7 @@ async function verifyNavigationAndUserMenu(page, width, pageName) {
     const filterContext = await page.evaluate(() => {
         const updates = document.querySelectorAll(
             '.block_myoverview [data-region="filter"] .dropdown-toggle, ' +
+            '#groupingdropdown, #sortingdropdown, #displaydropdown, ' +
             '.block_timeline .dropdown-toggle, [data-region="timeline"] .dropdown-toggle, select.cal_courses_flt'
         );
         const changes = document.querySelectorAll('.singleselect select, .urlselect select, select.urlselect');
