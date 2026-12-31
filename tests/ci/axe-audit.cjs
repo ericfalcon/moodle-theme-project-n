@@ -21,6 +21,7 @@ const pagesToAudit = [
     { name: 'dashboard', path: '/my/' },
     { name: 'my-courses', path: '/my/courses.php' },
     { name: 'course-index', path: '/course/index.php' },
+    { name: 'admin-centre', path: '/theme/projectn/admin.php' },
 ];
 
 const expectedPageClasses = {
@@ -93,6 +94,14 @@ async function verifyCourseOverviewEmptyAnnouncement(page) {
 }
 
 async function assertFirstImpressionPage(page, pageName) {
+    if (pageName === 'admin-centre') {
+        const centre = page.locator('.projectn-admin-centre');
+        if (await centre.count() !== 1 ||
+                await centre.locator('.projectn-admin-group').count() === 0 ||
+                await centre.locator('a[href="/admin/index.php"]').count() !== 1) {
+            throw new Error('The administration task centre must expose accessible native categories and the full admin fallback.');
+        }
+    }
     if (pageName === 'site-home' || pageName === 'learner-site-home') {
         const intro = page.locator('.projectn-page-intro--home');
         if (await intro.count() !== 1 ||
