@@ -38,6 +38,11 @@ class core_renderer extends \theme_boost\output\core_renderer {
      */
     public function get_compact_logo_url($maxwidth = 300, $maxheight = 300) {
         $companylogo = company_branding::get_company_file_url('logocompact', $maxwidth, $maxheight);
+        if (!$companylogo) {
+            // Do not display another company's or the platform's compact logo
+            // when this company has a primary logo but no compact variant.
+            $companylogo = company_branding::get_company_file_url('logo', $maxwidth, $maxheight);
+        }
         return $companylogo ?: parent::get_compact_logo_url($maxwidth, $maxheight);
     }
 
