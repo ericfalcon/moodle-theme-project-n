@@ -28,7 +28,9 @@ class admin_dashboard {
      */
     public static function get_template_context(?object $root = null): array {
         if ($root === null) {
-            $root = \admin_get_root(false, false);
+            // The complete tree is required here: the task centre is an overview,
+            // not the currently selected partial administration branch.
+            $root = \admin_get_root(false, true);
         }
 
         $groups = [];
