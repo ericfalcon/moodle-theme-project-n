@@ -6,9 +6,9 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
-namespace theme_projectn\output;
+namespace theme_projectn;
 
-use theme_projectn\\output\\admin_dashboard;
+use theme_projectn\output\admin_dashboard;
 
 /**
  * Tests the Project N administration task centre.
@@ -16,7 +16,7 @@ use theme_projectn\\output\\admin_dashboard;
  * @package theme_projectn
  * @coversDefaultClass \theme_projectn\output\admin_dashboard
  */
-final class admin_dashboard_test extends \\advanced_testcase {
+final class admin_dashboard_test extends \advanced_testcase {
 
     /**
      * Only visible, accessible native pages are exposed as task-centre links.
@@ -29,45 +29,82 @@ final class admin_dashboard_test extends \\advanced_testcase {
         $visiblepage = new class {
             public $name = 'visiblepage';
             public $visiblename = 'Visible settings';
-            public function check_access(): bool { return true; }
-            public function is_hidden(): bool { return false; }
-            public function get_settings_page_url(): moodle_url {
-                return new \\moodle_url('/admin/settings.php', ['section' => 'visiblepage']);
+
+            public function check_access(): bool {
+                return true;
+            }
+
+            public function is_hidden(): bool {
+                return false;
+            }
+
+            public function get_settings_page_url(): \moodle_url {
+                return new \moodle_url('/admin/settings.php', ['section' => 'visiblepage']);
             }
         };
         $hiddenpage = new class {
             public $name = 'hiddenpage';
             public $visiblename = 'Hidden settings';
-            public function check_access(): bool { return true; }
-            public function is_hidden(): bool { return true; }
-            public function get_settings_page_url(): moodle_url {
-                return new moodle_url('/admin/settings.php', ['section' => 'hiddenpage']);
+
+            public function check_access(): bool {
+                return true;
+            }
+
+            public function is_hidden(): bool {
+                return true;
+            }
+
+            public function get_settings_page_url(): \moodle_url {
+                return new \moodle_url('/admin/settings.php', ['section' => 'hiddenpage']);
             }
         };
         $deniedpage = new class {
             public $name = 'deniedpage';
             public $visiblename = 'Restricted settings';
-            public function check_access(): bool { return false; }
-            public function is_hidden(): bool { return false; }
-            public function get_settings_page_url(): moodle_url {
-                return new moodle_url('/admin/settings.php', ['section' => 'deniedpage']);
+
+            public function check_access(): bool {
+                return false;
+            }
+
+            public function is_hidden(): bool {
+                return false;
+            }
+
+            public function get_settings_page_url(): \moodle_url {
+                return new \moodle_url('/admin/settings.php', ['section' => 'deniedpage']);
             }
         };
         $category = new class($visiblepage, $hiddenpage, $deniedpage) {
             public $name = 'users';
             public $visiblename = 'Users';
             private $items;
+
             public function __construct($visible, $hidden, $denied) {
                 $this->items = [$visible, $hidden, $denied];
             }
-            public function check_access(): bool { return true; }
-            public function is_hidden(): bool { return false; }
-            public function get_children(): array { return $this->items; }
+
+            public function check_access(): bool {
+                return true;
+            }
+
+            public function is_hidden(): bool {
+                return false;
+            }
+
+            public function get_children(): array {
+                return $this->items;
+            }
         };
         $root = new class($category) {
             private $items;
-            public function __construct($category) { $this->items = [$category]; }
-            public function get_children(): array { return $this->items; }
+
+            public function __construct($category) {
+                $this->items = [$category];
+            }
+
+            public function get_children(): array {
+                return $this->items;
+            }
         };
 
         $context = admin_dashboard::get_template_context($root);
