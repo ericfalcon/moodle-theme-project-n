@@ -9,11 +9,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 if ($ADMIN->fulltree) {
-    $settings = new admin_settingpage(
-        'theme_projectn_dashboard_settings',
-        get_string('settingsgeneral', 'theme_projectn')
-    );
-
+    // Moodle creates the theme's admin_settingpage before including this file.
+    // Add settings to that instance; do not create or register a second page.
     $settings->add(new admin_setting_configselect(
         'theme_projectn/dashboardcourseslimit',
         get_string('dashboardcourseslimit', 'theme_projectn'),
@@ -34,6 +31,4 @@ if ($ADMIN->fulltree) {
         3,
         [2 => 2, 3 => 3, 4 => 4]
     ));
-
-    $ADMIN->add('themes', $settings);
 }
