@@ -19,8 +19,6 @@ $string['courses'] = 'Cours';
 $string['calendar'] = 'Calendrier';
 $string['menusite'] = 'Menu du site';
 $string['menupage'] = 'Menu de la page';
-
-
 $string['learnerdashboardheading'] = 'Mes cours';
 $string['learnerdashboarddescription'] = 'Retrouvez les cours auxquels vous êtes inscrit.';
 $string['learnerdashboardallcourses'] = 'Voir tous les cours';
@@ -29,15 +27,12 @@ $string['learnerdashboardemptytitle'] = 'Aucun cours à afficher';
 $string['learnerdashboardemptydescription'] = 'Les cours auxquels vous êtes inscrit apparaîtront ici.';
 $string['teacherdashboardheading'] = 'Cours que j’enseigne';
 $string['teacherdashboarddescription'] = 'Retrouvez les cours sur lesquels vos droits vous permettent d’enseigner.';
-
 $string['teacheractionslabel'] = 'Actions du cours';
 $string['teacheractionparticipants'] = 'Participants';
 $string['teacheractiongrades'] = 'Notes';
 $string['teacheractionsettings'] = 'Paramètres du cours';
-
 $string['repairupdates'] = 'La liste se met à jour dès le choix.';
 $string['repairchanges'] = 'La page change dès le choix.';
-
 $string['sitehomeeyebrow'] = 'Bienvenue';
 $string['sitehomedescription'] = 'Retrouver les cours, les ressources et les espaces qui vous sont accessibles.';
 $string['sitehomecourses'] = 'Accéder à mes cours';
@@ -48,7 +43,6 @@ $string['mycourseseyebrow'] = 'Votre espace de formation';
 $string['mycoursesdescription'] = 'Retrouver les cours auxquels vous avez accès. Utiliser la recherche et les filtres pour affiner la liste.';
 $string['mycoursesdashboard'] = 'Retour au tableau de bord';
 $string['courseprogress'] = 'Progression du cours';
-
 $string['analysis_heading'] = 'Analyse pédagogique du cours';
 $string['analysis_summary'] = 'Synthèse de la structure du cours';
 $string['analysis_observed'] = 'Activités et ressources visibles';
@@ -69,12 +63,17 @@ $string['abcldinvestigation'] = 'Investigation';
 $string['abcldpractice'] = 'Pratique';
 $string['abcldcollaboration'] = 'Collaboration';
 $string['abcldproduction'] = 'Production';
-
 $string['teacheractionanalysis'] = 'Analyse pédagogique';
-
 $string['settingsgeneral'] = 'Réglages généraux';
 $string['dashboardcourseslimit'] = 'Nombre de cours affichés';
 $string['dashboardcourseslimit_desc'] = 'Nombre maximal de cartes de cours affichées dans chacun des espaces apprenant et formateur. La page native « Tous les cours » reste accessible.';
-
 $string['dashboarddesktopcolumns'] = 'Colonnes des cartes sur grand écran';
 $string['dashboarddesktopcolumns_desc'] = 'Nombre de colonnes des cartes de cours sur grand écran. Sur smartphone, une seule colonne reste utilisée ; sur tablette, deux colonnes sont conservées.';
+$string['admin_dashboard_title'] = 'Administration';
+$string['admin_dashboard_eyebrow'] = 'Votre espace d’administration';
+$string['admin_dashboard_intro'] = 'Retrouvez les principaux domaines de configuration et accédez directement aux pages natives auxquelles vos droits vous donnent accès.';
+$string['admin_dashboard_navigation'] = 'Raccourcis d’administration';
+$string['admin_dashboard_search'] = 'Rechercher dans l’administration';
+$string['admin_dashboard_native'] = 'Arborescence native complète';
+$string['admin_dashboard_empty'] = 'Aucun domaine d’administration accessible avec les droits de ce compte.';
+$string['admin_dashboard_other'] = 'Autres pages accessibles';
