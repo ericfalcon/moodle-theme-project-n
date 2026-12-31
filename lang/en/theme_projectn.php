@@ -19,8 +19,6 @@ $string['courses'] = 'Courses';
 $string['calendar'] = 'Calendar';
 $string['menusite'] = 'Site menu';
 $string['menupage'] = 'Page menu';
-
-
 $string['learnerdashboardheading'] = 'My courses';
 $string['learnerdashboarddescription'] = 'Find the courses you are enrolled in.';
 $string['learnerdashboardallcourses'] = 'View all courses';
@@ -29,15 +27,12 @@ $string['learnerdashboardemptytitle'] = 'No courses to display';
 $string['learnerdashboardemptydescription'] = 'Courses you are enrolled in will appear here.';
 $string['teacherdashboardheading'] = 'Courses I teach';
 $string['teacherdashboarddescription'] = 'Find the courses where your permissions allow you to teach.';
-
 $string['teacheractionslabel'] = 'Course actions';
 $string['teacheractionparticipants'] = 'Participants';
 $string['teacheractiongrades'] = 'Gradebook';
 $string['teacheractionsettings'] = 'Course settings';
-
 $string['repairupdates'] = 'The list is updated as soon as a choice is made.';
 $string['repairchanges'] = 'The page changes as soon as a choice is made.';
-
 $string['sitehomeeyebrow'] = 'Welcome';
 $string['sitehomedescription'] = 'Find the courses, resources and learning spaces available to you.';
 $string['sitehomecourses'] = 'Go to my courses';
@@ -48,7 +43,6 @@ $string['mycourseseyebrow'] = 'Your learning space';
 $string['mycoursesdescription'] = 'Find the courses available to you. Use the search and filters to narrow the list.';
 $string['mycoursesdashboard'] = 'Back to dashboard';
 $string['courseprogress'] = 'Course progress';
-
 $string['analysis_heading'] = 'Pedagogical course analysis';
 $string['analysis_summary'] = 'Course structure summary';
 $string['analysis_observed'] = 'Visible activities and resources';
@@ -69,12 +63,17 @@ $string['abcldinvestigation'] = 'Investigation';
 $string['abcldpractice'] = 'Practice';
 $string['abcldcollaboration'] = 'Collaboration';
 $string['abcldproduction'] = 'Production';
-
 $string['teacheractionanalysis'] = 'Pedagogical analysis';
-
 $string['settingsgeneral'] = 'General settings';
 $string['dashboardcourseslimit'] = 'Number of courses displayed';
 $string['dashboardcourseslimit_desc'] = 'Maximum number of course cards displayed in each learner and teacher space. The native “All courses” page remains available.';
-
 $string['dashboarddesktopcolumns'] = 'Course card columns on large screens';
 $string['dashboarddesktopcolumns_desc'] = 'Number of course card columns on large screens. Smartphones keep a single column; tablets keep two columns.';
+$string['admin_dashboard_title'] = 'Administration';
+$string['admin_dashboard_eyebrow'] = 'Your administration space';
+$string['admin_dashboard_intro'] = 'Find the main configuration areas and open the native pages available to your account.';
+$string['admin_dashboard_navigation'] = 'Administration shortcuts';
+$string['admin_dashboard_search'] = 'Search administration';
+$string['admin_dashboard_native'] = 'Native administration tree';
+$string['admin_dashboard_empty'] = 'No administration area is available to this account.';
+$string['admin_dashboard_other'] = 'Other available pages';
