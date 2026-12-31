@@ -134,6 +134,20 @@ class learner_dashboard {
         $learnercourses = [];
         $teachercourses = [];
 
+        // Keep the dashboard concise by default while allowing administrators
+        // to choose a bounded number of course cards.
+        $configuredlimit = get_config('theme_projectn', 'dashboardcourseslimit');
+        $courselimit = $configuredlimit === false ? 6 : (int)$configuredlimit;
+        $courselimit = max(3, min(12, $courselimit));
+
+        // Keep mobile and tablet layouts fluid while allowing a denser desktop grid.
+        $configuredcolumns = get_config('theme_projectn', 'dashboarddesktopcolumns');
+        $dashboardcolumns = $configuredcolumns === false ? 3 : (int)$configuredcolumns;
+        if (!in_array($dashboardcolumns, [2, 3, 4], true)) {
+            $dashboardcolumns = 3;
+        }
+        $dashboardcolumnsclass = 'projectn-course-grid--columns-' . $dashboardcolumns;
+
         foreach ($enrolledcourses as $course) {
             $coursecontext = \context_course::instance($course->id);
             // Épure's proven split is capability-based: an enrolled course is either
@@ -149,7 +163,7 @@ class learner_dashboard {
             if ($isteacher) {
                 $teachercard = $card;
                 // Only prepare action links for the six cards that will be displayed.
-                if (count($teachercourses) < 6) {
+                if (count($teachercourses) < $courselimit) {
                     $teachercard['actions'] = self::get_teacher_actions($coursecontext, $course);
                     $teachercard['hasactions'] = !empty($teachercard['actions']);
                 }
@@ -160,13 +174,14 @@ class learner_dashboard {
             }
         }
 
-        $learnercourses = array_slice($learnercourses, 0, 6);
-        $teachercourses = array_slice($teachercourses, 0, 6);
+        $learnercourses = array_slice($learnercourses, 0, $courselimit);
+        $teachercourses = array_slice($teachercourses, 0, $courselimit);
 
         return [
             'learnerheading' => get_string('learnerdashboardheading', 'theme_projectn'),
             'learnerdescription' => get_string('learnerdashboarddescription', 'theme_projectn'),
             'haslearnercourses' => !empty($learnercourses),
+            'dashboardcolumnsclass' => $dashboardcolumnsclass,
             'learnercourses' => $learnercourses,
             'teacherheading' => get_string('teacherdashboardheading', 'theme_projectn'),
             'teacherdescription' => get_string('teacherdashboarddescription', 'theme_projectn'),

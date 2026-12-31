@@ -348,4 +348,57 @@ final class learner_dashboard_test extends \advanced_testcase {
         $this->assertFalse($context['haslearnercourses']);
         $this->assertSame('Formation de gestion', $context['teachercourses'][0]['fullname']);
     }
+
+    /**
+     * The administrator can control the number of course cards within safe bounds.
+     */
+    public function test_dashboard_course_limit_setting_is_applied_to_both_spaces(): void {
+        $this->resetAfterTest();
+        set_config('dashboardcourseslimit', 3, 'theme_projectn');
+
+        $user = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+        $studentroles = get_archetype_roles('student');
+        $studentrole = reset($studentroles);
+        $teacherroles = get_archetype_roles('teacher');
+        $teacherrole = reset($teacherroles);
+
+        for ($i = 1; $i <= 5; $i++) {
+            $learnercourse = $this->getDataGenerator()->create_course([
+                'fullname' => 'Learner course ' . $i,
+                'shortname' => 'LIMIT-L-' . $i,
+            ]);
+            $this->getDataGenerator()->enrol_user($user->id, $learnercourse->id, $studentrole->id);
+
+            $teachercourse = $this->getDataGenerator()->create_course([
+                'fullname' => 'Teacher course ' . $i,
+                'shortname' => 'LIMIT-T-' . $i,
+            ]);
+            $this->getDataGenerator()->enrol_user($user->id, $teachercourse->id, $teacherrole->id);
+        }
+
+        $context = learner_dashboard::get_template_context();
+
+        $this->assertCount(3, $context['learnercourses']);
+        $this->assertCount(3, $context['teachercourses']);
+    }
+
+
+    /**
+     * The desktop card density setting is exposed and invalid values fall back safely.
+     */
+    public function test_dashboard_desktop_columns_setting_is_exposed_and_validated(): void {
+        $this->resetAfterTest();
+        $user = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+
+        set_config('dashboarddesktopcolumns', 2, 'theme_projectn');
+        $context = learner_dashboard::get_template_context();
+        $this->assertSame('projectn-course-grid--columns-2', $context['dashboardcolumnsclass']);
+
+        set_config('dashboarddesktopcolumns', 99, 'theme_projectn');
+        $context = learner_dashboard::get_template_context();
+        $this->assertSame('projectn-course-grid--columns-3', $context['dashboardcolumnsclass']);
+    }
+
 }

@@ -125,11 +125,16 @@ async function main() {
                 await page.getByRole('heading', {name: 'Observed course structure'}).count() !== 1) {
             throw new Error('The native pedagogical analysis report is missing its expected headings.');
         }
-        const reporttext = await page.locator('.projectn-analysis').innerText();
-        if (!reporttext.includes('Learner assignment validation') ||
-                !reporttext.includes('Learner forum validation')) {
+        // Restrict the inventory check to the direct activity links in the observed
+        // structure. getByText() also matches ancestor containers containing the
+        // same text, which produced false duplicate counts on Moodle 4.5.
+        const activitylinks = page.locator('.projectn-analysis__section > ul > li > a');
+        const assignmentcount = await activitylinks.filter({hasText: 'Learner assignment validation'}).count();
+        const forumcount = await activitylinks.filter({hasText: 'Learner forum validation'}).count();
+        if (assignmentcount !== 1 || forumcount !== 1) {
+            const reporttext = await page.locator('.projectn-analysis').innerText();
             throw new Error('The pedagogical report did not inventory the expected course activities. ' +
-                JSON.stringify({reporttext}));
+                JSON.stringify({assignmentcount, forumcount, reporttext}));
         }
         const reportWidths = [];
         for (const width of [320, 390, 768, 1280]) {

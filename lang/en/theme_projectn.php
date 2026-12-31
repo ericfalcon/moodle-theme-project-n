@@ -71,3 +71,10 @@ $string['abcldcollaboration'] = 'Collaboration';
 $string['abcldproduction'] = 'Production';
 
 $string['teacheractionanalysis'] = 'Pedagogical analysis';
+
+$string['settingsgeneral'] = 'General settings';
+$string['dashboardcourseslimit'] = 'Number of courses displayed';
+$string['dashboardcourseslimit_desc'] = 'Maximum number of course cards displayed in each learner and teacher space. The native “All courses” page remains available.';
+
+$string['dashboarddesktopcolumns'] = 'Course card columns on large screens';
+$string['dashboarddesktopcolumns_desc'] = 'Number of course card columns on large screens. Smartphones keep a single column; tablets keep two columns.';
