@@ -51,4 +51,35 @@ final class company_branding_test extends \advanced_testcase {
     public function test_missing_company_fields_return_empty_css(): void {
         $this->assertSame('', company_branding::build_css((object)['id' => 42, 'name' => 'Example']));
     }
+    /**
+     * Company logo and favicon URLs use the active company's native file areas.
+     */
+    public function test_company_images_use_active_company_file_areas(): void {
+        global $SESSION;
+
+        $this->resetAfterTest();
+        $SESSION->currenteditingcompany = 42;
+
+        // Moodle-only jobs do not have an Iomad company API and should skip this
+        // integration assertion rather than fabricate company state.
+        if (company_branding::get_company_id() !== 42) {
+            $this->markTestSkipped('Iomad company context is not available.');
+        }
+
+        set_config('logo42', 'company-logo.png', 'core_admin');
+        set_config('logocompact42', 'company-compact.png', 'core_admin');
+        set_config('favicon42', 'company-favicon.png', 'core_admin');
+
+        $logo = company_branding::get_company_file_url('logo', 120, 80);
+        $compactlogo = company_branding::get_company_file_url('logocompact', 300, 300);
+        $favicon = company_branding::get_company_file_url('favicon');
+
+        $this->assertInstanceOf(\\moodle_url::class, $logo);
+        $this->assertInstanceOf(\\moodle_url::class, $compactlogo);
+        $this->assertInstanceOf(\\moodle_url::class, $favicon);
+        $this->assertStringContainsString('/logo42/120x80/', $logo->out(false));
+        $this->assertStringContainsString('/logocompact42/300x300/', $compactlogo->out(false));
+        $this->assertStringContainsString('/favicon42/64x64/', $favicon->out(false));
+    }
+
 }
