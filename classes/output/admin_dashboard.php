@@ -47,6 +47,7 @@ class admin_dashboard {
                         'title' => format_string((string)($node->visiblename ?? get_string('administration'))),
                         'pages' => $pages,
                         'count' => count($pages),
+                        'countlabel' => get_string('adminentrycount', 'theme_projectn', count($pages)),
                     ];
                 }
             } else {
@@ -63,6 +64,7 @@ class admin_dashboard {
                 'title' => get_string('adminother', 'theme_projectn'),
                 'pages' => $ungrouped,
                 'count' => count($ungrouped),
+                'countlabel' => get_string('adminentrycount', 'theme_projectn', count($ungrouped)),
             ];
         }
 
