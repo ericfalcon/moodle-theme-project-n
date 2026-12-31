@@ -19,6 +19,9 @@ defined('MOODLE_INTERNAL') || die();
 
 $THEME->name = 'projectn';
 $THEME->parents = ['boost'];
+// Iomad uses this marker to expose the native per-company appearance settings
+// (logo, compact logo, favicon, colours and custom CSS) in company management.
+$THEME->isiomadtheme = true;
 $THEME->sheets = [];
 $THEME->editor_sheets = [];
 // Keep Boost's preset as the base SCSS, then append Project N component styles.

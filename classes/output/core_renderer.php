@@ -18,6 +18,64 @@ defined('MOODLE_INTERNAL') || die();
 class core_renderer extends \theme_boost\output\core_renderer {
 
     /**
+     * Return the current company's logo, falling back to the native site logo.
+     *
+     * @param int|null $maxwidth Maximum width.
+     * @param int $maxheight Maximum height.
+     * @return \\moodle_url|false
+     */
+    public function get_logo_url($maxwidth = null, $maxheight = 200) {
+        $companylogo = company_branding::get_company_file_url('logo', $maxwidth, $maxheight);
+        return $companylogo ?: parent::get_logo_url($maxwidth, $maxheight);
+    }
+
+    /**
+     * Return the current company's compact logo, falling back to Boost.
+     *
+     * @param int $maxwidth Maximum width.
+     * @param int $maxheight Maximum height.
+     * @return \\moodle_url|false
+     */
+    public function get_compact_logo_url($maxwidth = 300, $maxheight = 300) {
+        $companylogo = company_branding::get_company_file_url('logocompact', $maxwidth, $maxheight);
+        if (!$companylogo) {
+            // Do not display another company's or the platform's compact logo
+            // when this company has a primary logo but no compact variant.
+            $companylogo = company_branding::get_company_file_url('logo', $maxwidth, $maxheight);
+        }
+        return $companylogo ?: parent::get_compact_logo_url($maxwidth, $maxheight);
+    }
+
+    /**
+     * Return the current company's favicon, falling back to the native favicon.
+     *
+     * @return \\moodle_url
+     */
+    public function favicon() {
+        $companyfavicon = company_branding::get_company_file_url('favicon');
+        return $companyfavicon ?: parent::favicon();
+    }
+
+    /**
+     * Add the current Iomad company's native appearance settings to the page.
+     *
+     * The company is resolved by Iomad itself. Moodle-only installations and
+     * users without an active company receive the unchanged Boost head output.
+     *
+     * @return string
+     */
+    public function standard_head_html() {
+        $output = parent::standard_head_html();
+        $companycss = company_branding::get_css();
+
+        if ($companycss !== '') {
+            $output .= '<style id="theme-projectn-company-branding">' . $companycss . '</style>';
+        }
+
+        return $output;
+    }
+
+    /**
      * Present the native Moodle dashboard with a view suited to each course role.
      *
      * The role distinction only selects a presentation template. Enrolments,
