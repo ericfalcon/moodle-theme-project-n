@@ -42,7 +42,7 @@ class company_branding {
             return '';
         }
 
-        $companyid = (int)$iomadclass::get_my_companyid(\\context_system::instance(), false);
+        $companyid = (int)$iomadclass::get_my_companyid(\context_system::instance(), false);
         if ($companyid <= 0) {
             return '';
         }
@@ -69,10 +69,10 @@ class company_branding {
     /**
      * Build the same company colour and custom CSS layer as Iomad Boost.
      *
-     * @param \\stdClass $company Company record.
+     * @param \stdClass $company Company record.
      * @return string
      */
-    public static function build_css(\\stdClass $company): string {
+    public static function build_css(\stdClass $company): string {
         $css = '';
 
         if (!empty($company->linkcolor)) {
