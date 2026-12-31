@@ -78,3 +78,4 @@ $string['admincentreempty'] = 'Aucune rubrique d’administration accessible ne 
 $string['adminopenfull'] = 'Ouvrir l’administration Moodle complète';
 $string['adminother'] = 'Autres accès';
 $string['admincentreeyebrow'] = 'Centre de tâches';
+$string['adminentrycount'] = '{$a} accès';
