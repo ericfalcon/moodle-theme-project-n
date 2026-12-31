@@ -218,7 +218,10 @@ async function captureFirstImpressionReview(page, pageName, width, mode = 'light
                 await document.fonts.ready;
             }
         });
-        await page.mouse.move(1, 1);
+        const viewport = page.viewportSize();
+    // Move to the lower-right corner, away from Boost's top-left course-index
+    // drawer trigger. Moving to (0, 0) can itself hover that trigger at 320px.
+    await page.mouse.move(Math.max(0, viewport.width - 2), Math.max(0, viewport.height - 2));
 
         // Close transient Bootstrap tooltips left by menu and navigation checks.
         await page.evaluate(() => {
@@ -843,7 +846,6 @@ async function auditPage(page, pageName, width, results, blockingViolations, pla
     // a tooltip when focus and hover changed in the same interaction.
     // Leave the last hovered/focused control before hiding tooltips; otherwise
     // Bootstrap can immediately show the same tooltip again during the audit.
-    await page.mouse.move(0, 0);
     await page.evaluate(() => {
         if (document.activeElement && typeof document.activeElement.blur === 'function') {
             document.activeElement.blur();
