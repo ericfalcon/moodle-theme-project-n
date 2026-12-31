@@ -18,7 +18,7 @@ L'administration Project N doit donc être conçue visuellement à partir de la 
 ## 2. Principes d'architecture
 
 1. Moodle et Iomad restent propriétaires des règles métier, des capacités, des contextes et des contrôles d'accès.
-2. Le thème prépare et présente les informations ; il ne crée pas une seconde couche d'autorisation.
+2. Project N peut créer ses propres pages, espaces, vues synthétiques et parcours fonctionnels. Il s'appuie sur les API, services, événements, contextes, capacités et mécanismes d'extension Moodle/Iomad ; il ne crée pas une seconde couche d'autorisation ni une copie des règles métier.
 3. Toute fonction ou destination doit rester accessible par les mécanismes natifs, y compris les extensions tierces.
 4. Le fonctionnement Moodle standard ne doit dépendre d'aucune classe, table ou API Iomad.
 5. Les fonctions Iomad sont conditionnelles à la présence réelle d'Iomad et aux droits effectifs dans le contexte courant.
@@ -132,7 +132,7 @@ Le bloc doit continuer à consommer les données, URLs, catégories, actions, ca
 
 ## 7. Administration Project N : modèle inspiré de Chamilo
 
-La page d'accueil d'administration Project N doit être une porte d'entrée orientée tâches, visuellement distincte de l'arborescence native Moodle.
+La page d'accueil d'administration Project N doit être une porte d'entrée orientée tâches, visuellement distincte de l'arborescence native Moodle. Project N peut également proposer des pages dédiées et de nouveaux parcours d'administration : il ne s'agit pas de limiter le thème à un habillage des pages natives. Ces pages doivent appeler les mécanismes Moodle/Iomad existants et respecter leurs contrats d'accès.
 
 ### 7.1 Domaines fonctionnels initiaux
 
@@ -146,11 +146,11 @@ La page d'accueil d'administration Project N doit être une porte d'entrée orie
 | Suivi et rapports | rapports, journaux, suivi pédagogique |
 | Plateforme | sécurité, serveur, maintenance et performances |
 
-Ce sont des regroupements de présentation, pas une nouvelle arborescence métier. Les liens doivent pointer vers les pages natives réelles. Les catégories vides ou inaccessibles ne doivent pas être affichées.
+Ces domaines constituent une taxonomie d'expérience Project N, pas une nouvelle source de vérité métier. Selon le besoin, une tuile peut ouvrir une page native ou une page Project N dédiée qui compose plusieurs informations et actions. Dans ce second cas, les données proviennent des API/services Moodle ou Iomad, les capacités sont vérifiées dans le contexte pertinent et les opérations restent exécutées par les mécanismes natifs. Les catégories vides ou inaccessibles ne doivent pas être affichées.
 
 ### 7.2 Construction dynamique et droits
 
-- Construire les domaines à partir de l'arbre d'administration Moodle/Iomad et des points d'extension disponibles, pas à partir d'une liste d'URLs supposées.
+- Construire les domaines à partir de l'arbre d'administration Moodle/Iomad, des capacités et des points d'extension disponibles, puis les enrichir avec les pages et parcours Project N réellement implémentés. Ne pas inventer des destinations natives ni coder en dur une liste exhaustive de plugins.
 - Vérifier les droits avec les contrôles natifs de chaque page/catégorie ; ne pas se fier à un nom de rôle.
 - Distinguer administration de plateforme et gestion d'entreprise Iomad.
 - Un gestionnaire d'entreprise ne doit jamais voir des actions d'administration système qui lui sont interdites.
@@ -163,7 +163,7 @@ Ce sont des regroupements de présentation, pas une nouvelle arborescence métie
 - Accès directs aux tâches courantes, sans multiplier les niveaux de navigation.
 - Hiérarchie visuelle et libellés compréhensibles par des administrateurs non techniques.
 - Mise en page responsive et navigation clavier complète.
-- Pas de tableau de bord d'administration parallèle qui duplique le tableau de bord métier Iomad.
+- Ne pas recréer le tableau de bord métier Iomad ni dupliquer ses opérations. Une page d'accueil Project N distincte est légitime si elle sert de cockpit orienté tâches et délègue les opérations aux API et pages natives ; elle peut agréger des indicateurs et raccourcis sans remplacer les mécanismes Iomad.
 
 ## 8. Plan de réalisation
 
@@ -174,7 +174,7 @@ Ce sont des regroupements de présentation, pas une nouvelle arborescence métie
 | C — vocabulaire | modèle de données et formulaire, puis moteur contrôlé | provenance, réversibilité, non-écrasement et cohabitation Épure démontrés |
 | D — identité et navigation | intégration de l'identité native Moodle/Iomad et navigation primaire illustrée | aucun réglage de marque parallèle ; aucune destination native ou extension perdue |
 | E — présentation Iomad | amélioration du rendu du bloc natif de tableau de bord Iomad | données, actions, droits et isolation inchangés |
-| F — administration | page d'accueil Project N orientée tâches, inspirée de Chamilo | arbre natif, plugins, permissions et recherche conservés |
+| F — administration | accueil Project N orienté tâches, pages dédiées et parcours d'administration inspirés de Chamilo | arbre natif, plugins, permissions et recherche conservés ; API et règles métier Moodle/Iomad réutilisées |
 | G — validation | tests fonctionnels, multi-version, responsive et accessibilité | aucune régression connue ; résultats documentés |
 
 Les lots peuvent être préparés en parallèle lorsque leurs contrats sont indépendants, mais les dépendances de sécurité et de provenance doivent être levées avant la livraison du moteur de vocabulaire.
@@ -205,7 +205,7 @@ Tester réellement les branches disponibles de Moodle 4.5 à 5.3 et Iomad 4.5/5.
 
 - Ne pas modifier le cœur Moodle ou Iomad pour obtenir le rendu.
 - Ne pas dupliquer les règles métier ou les contrôles d'accès.
-- Ne pas remplacer les fonctions du bloc Iomad par un tableau de bord Project N.
+- Ne pas remplacer ni dupliquer les fonctions métier du bloc Iomad ; Project N peut toutefois créer un accueil administratif distinct, des pages de synthèse et des parcours complémentaires s'appuyant sur les API Iomad.
 - Ne pas prendre l'administration Épure comme référence graphique.
 - Ne pas supprimer la navigation secondaire Moodle/Iomad.
 - Ne pas coder en dur les termes configurables dans les templates.
