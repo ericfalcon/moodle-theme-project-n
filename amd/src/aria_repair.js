@@ -182,8 +182,9 @@ const contextChanges = (list, page) => {
     // Moodle 5.3 mounts Timeline as a React region; unlike the legacy block
     // wrapper, its controls must be selected from [data-region="timeline"].
     // Keep the legacy selector for Moodle/Iomad releases using the Mustache block.
-    describe('.block_myoverview [data-region="filter"] .dropdown-toggle, .block_timeline .dropdown-toggle, '
-        + '[data-region="timeline"] .dropdown-toggle, select.cal_courses_flt', 'projectn-note-updates');
+    describe('.block_myoverview [data-region="filter"] .dropdown-toggle, '
+        + '#groupingdropdown, #sortingdropdown, #displaydropdown, '
+        + '.block_timeline .dropdown-toggle, [data-region="timeline"] .dropdown-toggle, select.cal_courses_flt', 'projectn-note-updates');
     // Moodle 5.3 places `urlselect` on the select itself; older releases may use a wrapper.
     describe('.singleselect select, select.singleselect, .urlselect select, select.urlselect', 'projectn-note-changes');
 };
