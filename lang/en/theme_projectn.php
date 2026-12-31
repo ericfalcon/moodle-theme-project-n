@@ -77,3 +77,4 @@ $string['admincentredescription'] = 'Access platform settings and tools availabl
 $string['admincentreempty'] = 'No accessible administration category can be displayed here.';
 $string['adminopenfull'] = 'Open the full Moodle administration';
 $string['adminother'] = 'Other links';
+$string['admincentreeyebrow'] = 'Task centre';
