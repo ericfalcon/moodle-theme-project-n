@@ -21,6 +21,7 @@ const pagesToAudit = [
     { name: 'dashboard', path: '/my/' },
     { name: 'my-courses', path: '/my/courses.php' },
     { name: 'course-index', path: '/course/index.php' },
+    { name: 'admin-dashboard', path: '/theme/projectn/admin.php' },
 ];
 
 const expectedPageClasses = {
