@@ -10,7 +10,7 @@ defined('MOODLE_INTERNAL') || die();
 
 if ($ADMIN->fulltree) {
     $settings = new admin_settingpage(
-        'themesettingprojectn',
+        'theme_projectn_dashboard_settings',
         get_string('settingsgeneral', 'theme_projectn')
     );
 
