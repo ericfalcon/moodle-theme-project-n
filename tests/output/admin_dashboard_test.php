@@ -8,8 +8,7 @@
 
 namespace theme_projectn\output;
 
-use advanced_testcase;
-use moodle_url;
+use theme_projectn\\output\\admin_dashboard;
 
 /**
  * Tests the Project N administration task centre.
@@ -17,7 +16,7 @@ use moodle_url;
  * @package theme_projectn
  * @coversDefaultClass \theme_projectn\output\admin_dashboard
  */
-final class admin_dashboard_test extends advanced_testcase {
+final class admin_dashboard_test extends \\advanced_testcase {
 
     /**
      * Only visible, accessible native pages are exposed as task-centre links.
@@ -33,7 +32,7 @@ final class admin_dashboard_test extends advanced_testcase {
             public function check_access(): bool { return true; }
             public function is_hidden(): bool { return false; }
             public function get_settings_page_url(): moodle_url {
-                return new moodle_url('/admin/settings.php', ['section' => 'visiblepage']);
+                return new \\moodle_url('/admin/settings.php', ['section' => 'visiblepage']);
             }
         };
         $hiddenpage = new class {
