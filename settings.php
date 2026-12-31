@@ -15,7 +15,7 @@ if ($ADMIN->fulltree) {
         $ADMIN->add('themes', new admin_externalpage(
             'theme_projectn_admin',
             get_string('admin_dashboard_title', 'theme_projectn'),
-            new moodle_url('/theme/projectn/admin.php'),
+            '/theme/projectn/admin.php',
             'moodle/site:config'
         ));
     }
