@@ -67,7 +67,7 @@ class admin_dashboard {
         }
 
         return [
-            'heading' => get_string('admincentre', 'theme_projectn'),
+            'eyebrow' => get_string('admincentreeyebrow', 'theme_projectn'),
             'description' => get_string('admincentredescription', 'theme_projectn'),
             'hasgroups' => !empty($groups),
             'groups' => $groups,
