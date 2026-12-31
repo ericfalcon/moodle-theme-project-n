@@ -27,7 +27,7 @@ L'administration Project N doit donc être conçue visuellement à partir de la 
 
 ## 3. Système de réglages Project N
 
-Le dépôt ne possède pas encore de `settings.php` à la racine. Il faut créer un paramétrage cohérent, plutôt qu'ajouter des options isolées au fil des besoins.
+Le dépôt possède désormais un `settings.php` à la racine. Les premiers réglages du tableau de bord y sont déclarés sur la page de paramètres de thème créée par Moodle ; les nouveaux réglages doivent rester cohérents avec les portées et principes décrits ci-dessous.
 
 ### 3.1 Organisation proposée
 
