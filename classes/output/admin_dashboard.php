@@ -52,7 +52,7 @@ class admin_dashboard {
             } else {
                 $page = self::page_context($node, []);
                 if ($page) {
-                    $ungrouped[] = $page;
+                    $ungrouped = array_merge($ungrouped, $page);
                 }
             }
         }
@@ -146,7 +146,7 @@ class admin_dashboard {
         $url = null;
         if (method_exists($node, 'get_settings_page_url')) {
             $url = $node->get_settings_page_url();
-        } else if (!empty($node->url)) {
+        } elseif (!empty($node->url)) {
             $url = new \moodle_url($node->url);
         }
 
