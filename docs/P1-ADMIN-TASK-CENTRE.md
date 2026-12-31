@@ -33,3 +33,16 @@ Le code s'appuie sur les contrats historiques `admin_category`, `admin_externalp
 - audit axe-core aux largeurs 320, 390, 768 et 1280 px ;
 - accès refusé aux utilisateurs ne disposant pas de `moodle/site:config` ;
 - fonctionnement inchangé du tableau de bord métier Iomad.
+
+## Contrats de l'arbre vérifiés dans les forks
+
+L'inspection des sources des forks a confirmé les méthodes utilisées :
+
+| Plateforme | Source | Contrat observé |
+|---|---|---|
+| Moodle 4.5 | `ericfalcon/moodle`, `MOODLE_405_STABLE`, `lib/adminlib.php` | `admin_category::get_children()`, `check_access()`, `is_hidden()`, `get_settings_page_url()` ; pages externes et pages de réglages exposent également les contrôles d'accès et URL |
+| Iomad 4.5 | `ericfalcon/iomad`, `IOMAD_405_STABLE`, `lib/adminlib.php` | mêmes contrats historiques |
+| Iomad 5.2 | `ericfalcon/iomad`, `IOMAD_502_STABLE`, `public/lib/adminlib.php` | mêmes contrats historiques |
+| Moodle 5.3 | `ericfalcon/moodle`, `MOODLE_503_STABLE`, `admin/classes/setting/tree/` | classes modernisées `category` et `externalpage`, méthodes équivalentes et alias de compatibilité des anciennes classes |
+
+Le fournisseur Project N n'effectue donc pas de branchement par version ni de test de type concret : il consomme les méthodes publiques partagées. Les essais de la matrice restent nécessaires pour valider l'intégration réelle.
