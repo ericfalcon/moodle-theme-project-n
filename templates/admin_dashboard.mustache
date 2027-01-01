@@ -1,0 +1,53 @@
+<div class="projectn-admin-centre">
+    <div class="projectn-admin-centre__intro">
+        <p class="projectn-admin-centre__eyebrow">{{eyebrow}}</p>
+        <p class="projectn-admin-centre__description">{{description}}</p>
+    </div>
+
+    <form class="projectn-admin-search" method="get" action="{{{config.wwwroot}}}/theme/projectn/admin.php">
+        <label for="projectn-admin-search">{{searchlabel}}</label>
+        <div class="projectn-admin-search__controls">
+            <input id="projectn-admin-search" type="search" name="q" value="{{searchquery}}"
+                placeholder="{{searchplaceholder}}" autocomplete="off">
+            <button type="submit">{{searchbutton}}</button>
+            {{#hasquery}}
+                <a class="projectn-admin-search__clear" href="{{{config.wwwroot}}}/theme/projectn/admin.php">{{clearsearch}}</a>
+            {{/hasquery}}
+        </div>
+    </form>
+
+    {{#hasquery}}
+        <p class="projectn-admin-search__summary" role="status">{{resultlabel}}</p>
+    {{/hasquery}}
+
+    {{#hasgroups}}
+        {{#groups}}
+            <section class="projectn-admin-group" aria-labelledby="{{id}}">
+                <div class="projectn-admin-group__heading">
+                    <h2 id="{{id}}">{{title}}</h2>
+                    <span class="projectn-admin-group__count" aria-label="{{countlabel}}">{{count}}</span>
+                </div>
+                <ul class="projectn-admin-links">
+                    {{#pages}}
+                        <li>
+                            <a class="projectn-admin-link" href="{{url}}">
+                                <span class="projectn-admin-link__title">{{title}}</span>
+                                {{#description}}
+                                    <span class="projectn-admin-link__path">{{description}}</span>
+                                {{/description}}
+                            </a>
+                        </li>
+                    {{/pages}}
+                </ul>
+            </section>
+        {{/groups}}
+    {{/hasgroups}}
+
+    {{^hasgroups}}
+        <p class="projectn-admin-centre__empty">{{emptydescription}}</p>
+    {{/hasgroups}}
+
+    <p class="projectn-admin-centre__native">
+        <a href="{{nativeurl}}">{{nativelabel}}</a>
+    </p>
+</div>

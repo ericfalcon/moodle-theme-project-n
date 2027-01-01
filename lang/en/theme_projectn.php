@@ -78,3 +78,17 @@ $string['dashboardcourseslimit_desc'] = 'Maximum number of course cards displaye
 
 $string['dashboarddesktopcolumns'] = 'Course card columns on large screens';
 $string['dashboarddesktopcolumns_desc'] = 'Number of course card columns on large screens. Smartphones keep a single column; tablets keep two columns.';
+
+$string['admincentre'] = 'Administration';
+$string['admincentredescription'] = 'Access platform settings and tools available to your account.';
+$string['admincentreempty'] = 'No accessible administration category can be displayed here.';
+$string['adminopenfull'] = 'Open the full Moodle administration';
+$string['adminother'] = 'Other links';
+$string['admincentreeyebrow'] = 'Task centre';
+$string['adminentrycount'] = '{$a} links';
+$string['adminsearchlabel'] = 'Search settings and tools';
+$string['adminsearchplaceholder'] = 'E.g. users, courses, appearance…';
+$string['adminsearchbutton'] = 'Search';
+$string['adminsearchclear'] = 'Clear search';
+$string['adminsearchnoresults'] = 'No settings or tools match this search.';
+$string['adminsearchresultcount'] = '{$a} result(s)';

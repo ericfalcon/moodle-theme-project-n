@@ -21,6 +21,7 @@ const pagesToAudit = [
     { name: 'dashboard', path: '/my/' },
     { name: 'my-courses', path: '/my/courses.php' },
     { name: 'course-index', path: '/course/index.php' },
+    { name: 'admin-centre', path: '/theme/projectn/admin.php' },
 ];
 
 const expectedPageClasses = {
@@ -93,6 +94,32 @@ async function verifyCourseOverviewEmptyAnnouncement(page) {
 }
 
 async function assertFirstImpressionPage(page, pageName) {
+    if (pageName === 'admin-centre') {
+        const centre = page.locator('.projectn-admin-centre');
+        const centrecentrecount = await centre.count();
+        const groupcount = await centre.locator('.projectn-admin-group').count();
+        const fallbackcount = await centre.locator('.projectn-admin-centre__native a[href$="/admin/index.php"]').count();
+        if (centrecentrecount !== 1 || groupcount === 0 || fallbackcount !== 1) {
+            throw new Error('The administration task centre structure is incomplete: ' +
+                JSON.stringify({centrecentrecount, groupcount, fallbackcount, html: (await centre.first().innerHTML()).slice(0, 12000)}));
+        }
+
+        const search = centre.locator('input[type="search"][name="q"]');
+        const firsttitle = (await centre.locator('.projectn-admin-link__title').first().textContent() || '').trim();
+        if (await search.count() !== 1 || !firsttitle) {
+            throw new Error('The administration task centre must expose a labelled search field and at least one native entry.');
+        }
+        await search.fill(firsttitle);
+        await search.press('Enter');
+        await page.waitForURL(url => url.searchParams.has('q'));
+        const filteredcentre = page.locator('.projectn-admin-centre');
+        if (await filteredcentre.locator('.projectn-admin-link').count() === 0 ||
+                await filteredcentre.locator('[role="status"]').count() !== 1) {
+            throw new Error('Searching for an exact native administration entry must return announced results.');
+        }
+        await page.goto(new URL('/theme/projectn/admin.php', baseUrl).toString());
+        await page.locator('.projectn-admin-centre').waitFor({state: 'visible'});
+    }
     if (pageName === 'site-home' || pageName === 'learner-site-home') {
         const intro = page.locator('.projectn-page-intro--home');
         if (await intro.count() !== 1 ||
@@ -337,6 +364,14 @@ async function main() {
             await learnerPage.waitForLoadState('domcontentloaded');
             if (new URL(learnerPage.url()).pathname.endsWith('/login/index.php')) {
                 throw new Error('Dedicated learner login failed.');
+            }
+
+            // The Project N task centre is platform administration, not an Iomad company-manager shortcut.
+            await learnerPage.goto(new URL('/theme/projectn/admin.php', baseUrl).toString(), {
+                waitUntil: 'domcontentloaded',
+            });
+            if (await learnerPage.locator('.projectn-admin-centre').count() !== 0) {
+                throw new Error('A learner without moodle/site:config must not receive the administration task centre.');
             }
 
             // Boost already renders its native notification live region in the page template.

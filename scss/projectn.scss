@@ -1230,3 +1230,161 @@ body.page-mycourses #region-main .course-listitem .coursename a {
         padding: 0.75rem;
     }
 }
+
+/* Administration task centre: native destinations grouped by their admin tree. */
+.projectn-admin-centre {
+    display: grid;
+    gap: var(--projectn-space-6);
+    min-width: 0;
+}
+
+.projectn-admin-centre__intro {
+    max-width: 58rem;
+}
+
+.projectn-admin-centre__eyebrow {
+    margin: 0 0 var(--projectn-space-2);
+    color: var(--projectn-color-text-muted);
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.projectn-admin-centre__description {
+    margin: 0;
+    color: var(--projectn-color-text-muted);
+}
+
+.projectn-admin-group {
+    min-width: 0;
+}
+
+.projectn-admin-group__heading {
+    display: flex;
+    align-items: baseline;
+    gap: var(--projectn-space-3);
+    margin-bottom: var(--projectn-space-3);
+}
+
+.projectn-admin-group__heading h2 {
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+.projectn-admin-group__count {
+    color: var(--projectn-color-text-muted);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.projectn-admin-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: var(--projectn-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.projectn-admin-link {
+    display: flex;
+    min-height: 5rem;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--projectn-space-2);
+    padding: var(--projectn-space-4);
+    color: var(--projectn-color-text);
+    background: var(--projectn-color-surface-raised);
+    border: 1px solid var(--projectn-color-border);
+    border-radius: var(--projectn-radius-md);
+    box-shadow: var(--projectn-shadow-card);
+    text-decoration: none;
+}
+
+.projectn-admin-link:hover {
+    color: var(--projectn-color-text);
+    border-color: var(--projectn-color-focus);
+    text-decoration: underline;
+}
+
+.projectn-admin-link__title {
+    font-weight: 650;
+}
+
+.projectn-admin-link__path {
+    color: var(--projectn-color-text-muted);
+    font-size: 0.8125rem;
+}
+
+.projectn-admin-centre__empty {
+    margin: 0;
+    padding: var(--projectn-space-4);
+    background: var(--projectn-color-surface);
+    border-radius: var(--projectn-radius-md);
+}
+
+.projectn-admin-centre__native {
+    margin: 0;
+}
+
+
+/* Administration task search: native GET form, visible label and touch-sized controls. */
+.projectn-admin-search {
+    display: grid;
+    gap: var(--projectn-space-2);
+    max-width: 58rem;
+    margin: 0;
+}
+
+.projectn-admin-search label {
+    font-weight: 650;
+}
+
+.projectn-admin-search__controls {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: var(--projectn-space-2);
+}
+
+.projectn-admin-search__controls input {
+    min-width: min(100%, 16rem);
+    min-height: 2.75rem;
+    flex: 1 1 16rem;
+}
+
+.projectn-admin-search__controls button,
+.projectn-admin-search__clear {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0.625rem 0.875rem;
+    border-radius: var(--projectn-radius-sm);
+    font-weight: 600;
+}
+
+.projectn-admin-search__controls button {
+    color: var(--bs-white, #fff);
+    background: var(--projectn-color-action);
+    border: 1px solid var(--projectn-color-action);
+}
+
+.projectn-admin-search__clear {
+    color: var(--projectn-color-link);
+    background: var(--projectn-color-surface);
+    border: 1px solid var(--projectn-color-border);
+}
+
+.projectn-admin-search__summary {
+    margin: 0;
+    color: var(--projectn-color-text-muted);
+}
+
+@media (max-width: 575.98px) {
+    .projectn-admin-search__controls > * {
+        flex: 1 1 100%;
+    }
+}
