@@ -38,13 +38,11 @@ class admin_dashboard {
         $ungrouped = [];
 
         foreach (self::children($root) as $node) {
-            if (!self::is_available($node)) {
-                continue;
-            }
-
+            // Categories are containers, not destinations. Their access state must
+            // not prune descendants: Moodle/Iomad may expose a permitted child page
+            // even when the category itself has no direct access rule.
             if (method_exists($node, 'get_children')) {
-                $pages = self::collect_pages($node, []);
-                $pages = self::filter_pages($pages, $query);
+                $pages = self::filter_pages(self::collect_pages($node, []), $query);
                 if ($pages) {
                     $groups[] = [
                         'id' => self::safe_id((string)($node->name ?? 'administration')),
@@ -54,7 +52,7 @@ class admin_dashboard {
                         'countlabel' => get_string('adminentrycount', 'theme_projectn', count($pages)),
                     ];
                 }
-            } else {
+            } else if (self::is_available($node)) {
                 $ungrouped = array_merge($ungrouped, self::page_context($node, []));
             }
         }
@@ -146,10 +144,6 @@ class admin_dashboard {
      * @return array
      */
     private static function collect_pages(object $node, array $path): array {
-        if (!self::is_available($node)) {
-            return [];
-        }
-
         if (method_exists($node, 'get_children')) {
             $nextpath = $path;
             if (!empty($node->visiblename)) {
