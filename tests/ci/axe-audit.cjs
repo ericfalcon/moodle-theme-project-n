@@ -98,7 +98,7 @@ async function assertFirstImpressionPage(page, pageName) {
         const centre = page.locator('.projectn-admin-centre');
         const centrecentrecount = await centre.count();
         const groupcount = await centre.locator('.projectn-admin-group').count();
-        const fallbackcount = await centre.locator('a[href$="/admin/index.php"]').count();
+        const fallbackcount = await centre.locator('.projectn-admin-centre__native a[href$="/admin/index.php"]').count();
         if (centrecentrecount !== 1 || groupcount === 0 || fallbackcount !== 1) {
             throw new Error('The administration task centre structure is incomplete: ' +
                 JSON.stringify({centrecentrecount, groupcount, fallbackcount, html: (await centre.first().innerHTML()).slice(0, 12000)}));
