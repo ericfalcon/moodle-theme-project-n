@@ -83,8 +83,10 @@ final class admin_dashboard_test extends \advanced_testcase {
                 $this->items = [$visible, $hidden, $denied];
             }
 
+            // A category can have no direct access while containing a page
+            // that is independently available to the current administrator.
             public function check_access(): bool {
-                return true;
+                return false;
             }
 
             public function is_hidden(): bool {
