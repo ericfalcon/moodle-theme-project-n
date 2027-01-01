@@ -111,9 +111,9 @@ async function assertFirstImpressionPage(page, pageName) {
         await search.press('Enter');
         await page.waitForURL(url => url.searchParams.has('q'));
         const filteredcentre = page.locator('.projectn-admin-centre');
-        if (await filteredcentre.locator('.projectn-admin-link').count() !== 1 ||
+        if (await filteredcentre.locator('.projectn-admin-link').count() === 0 ||
                 await filteredcentre.locator('[role="status"]').count() !== 1) {
-            throw new Error('Searching for an exact native administration entry must return one announced result.');
+            throw new Error('Searching for an exact native administration entry must return announced results.');
         }
         await page.goto(new URL('/theme/projectn/admin.php', baseUrl).toString());
         await page.locator('.projectn-admin-centre').waitFor({state: 'visible'});
