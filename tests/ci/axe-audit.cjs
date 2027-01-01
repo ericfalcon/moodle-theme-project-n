@@ -101,6 +101,22 @@ async function assertFirstImpressionPage(page, pageName) {
                 await centre.locator('a[href$="/admin/index.php"]').count() !== 1) {
             throw new Error('The administration task centre must expose accessible native categories and the full admin fallback.');
         }
+
+        const search = centre.locator('input[type="search"][name="q"]');
+        const firsttitle = (await centre.locator('.projectn-admin-link__title').first().textContent() || '').trim();
+        if (await search.count() !== 1 || !firsttitle) {
+            throw new Error('The administration task centre must expose a labelled search field and at least one native entry.');
+        }
+        await search.fill(firsttitle);
+        await search.press('Enter');
+        await page.waitForURL(url => url.searchParams.has('q'));
+        const filteredcentre = page.locator('.projectn-admin-centre');
+        if (await filteredcentre.locator('.projectn-admin-link').count() !== 1 ||
+                await filteredcentre.locator('[role="status"]').count() !== 1) {
+            throw new Error('Searching for an exact native administration entry must return one announced result.');
+        }
+        await page.goto(new URL('/theme/projectn/admin.php', baseUrl).toString());
+        await page.locator('.projectn-admin-centre').waitFor({state: 'visible'});
     }
     if (pageName === 'site-home' || pageName === 'learner-site-home') {
         const intro = page.locator('.projectn-page-intro--home');
