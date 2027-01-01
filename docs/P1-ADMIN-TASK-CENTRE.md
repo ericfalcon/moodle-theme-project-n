@@ -1,6 +1,6 @@
 # Project N — Centre de tâches de l'administration
 
-**Statut :** première implémentation en cours de validation CI.
+**Statut :** première implémentation avec recherche textuelle, en cours de validation CI.
 
 ## Objectif
 
@@ -19,7 +19,7 @@ La page ne maintient aucune liste exhaustive codée en dur. Elle parcourt l'arbr
 
 Le parcours est récursif : les pages imbriquées sont regroupées sous leur catégorie de premier niveau et conservent leur chemin d'administration en complément du libellé. Les entrées de plugins tiers sont donc découvertes par le mécanisme natif, sans registre parallèle Project N.
 
-Les éléments sans méthode de contrôle d'accès ou sans URL native exploitable sont ignorés (échec fermé). Le lien vers `/admin/index.php` conserve un accès direct à l'administration Moodle complète.
+Les éléments sans méthode de contrôle d'accès ou sans URL native exploitable sont ignorés (échec fermé). Le lien vers `/admin/index.php` conserve un accès direct à l'administration Moodle complète. Un formulaire GET permet de rechercher dans les libellés des pages et leur chemin de catégorie. La recherche ne modifie pas les droits : elle filtre uniquement les entrées déjà autorisées par l'arbre natif. Le formulaire dispose d'un libellé visible, d'un état de résultats annoncé et d'une action pour effacer le filtre.
 
 ## Compatibilité
 
