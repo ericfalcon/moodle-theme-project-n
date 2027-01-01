@@ -830,6 +830,15 @@ async function waitForMoodle53TimelineReady(page) {
 }
 
 async function auditPage(page, pageName, width, results, blockingViolations, platformCoreExclusions) {
+    const activityPages = ['learner-activity-page-view', 'learner-assignment-view', 'learner-forum-view', 'learner-quiz-view'];
+    if (activityPages.includes(pageName)) {
+        await page.waitForFunction(() => {
+            const region = document.getElementById('region-main');
+            return Boolean(region && (region.getAttribute('role') === 'main' || region.closest('main, [role="main"]')));
+        }, null, {timeout: 10000}).catch(() => {
+            throw new Error('Boost primary content must expose a main landmark on ' + pageName + '.');
+        });
+    }
     // Audit the stable page, not a transient Bootstrap tooltip opened by the preceding
     // menu interaction. Clear hover/focus and wait for Bootstrap to dispose its fading
     // tooltip node; visible tooltip states need their own interaction audit.
@@ -898,6 +907,8 @@ async function auditPage(page, pageName, width, results, blockingViolations, pla
     }
     // Remove only the now-hidden transient nodes from this isolated audit snapshot.
     await page.evaluate(() => document.querySelectorAll('.tooltip').forEach(tooltip => tooltip.remove()));
+    // Keep any late-created Bootstrap tooltip out of this resting-state snapshot.
+    await page.addStyleTag({content: '.tooltip { display: none !important; }'});
     await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
     // Loading the audit bundle can give pending Bootstrap events another turn to
     // finish. Recheck the stable state immediately before axe scans the document:
@@ -1061,24 +1072,6 @@ function getPlatformCoreExclusion(pageName, violation) {
             violation.nodes.every(node => node.target.includes('a[href$="#CompanyAdmin"]') &&
                 node.html.includes('data-bs-toggle="tab"'))) {
         return 'Iomad core company-administration tab colour contrast is outside the Project N learner interface.';
-    }
-
-    // The native Boost columns2 layout renders #region-main as a plain div,
-    // not as a main landmark or a named region. Its activity heading (and, on
-    // Moodle 4.5, the native activity header) therefore triggers axe's region
-    // rule. Project N inherits this layout and does not replace its structure;
-    // keep the finding visible as platform-core debt rather than adding a
-    // theme-specific landmark repair without a cross-layout contract.
-    const nativeActivityPages = [
-        'learner-activity-page-view',
-        'learner-assignment-view',
-        'learner-forum-view',
-        'learner-quiz-view',
-    ];
-    if (nativeActivityPages.includes(pageName) && violation.id === 'region' &&
-            targets.length > 0 && targets.every(target =>
-                target === '#region-main > h2' || target === '.activity-header')) {
-        return 'The native Boost columns2 layout exposes #region-main as an unlandmarked div; the activity heading/header is outside a landmark. Project N inherits this Moodle/Iomad core layout and does not override it.';
     }
 
     return null;
