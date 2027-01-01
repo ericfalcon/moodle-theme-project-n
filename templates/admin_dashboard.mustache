@@ -4,6 +4,22 @@
         <p class="projectn-admin-centre__description">{{description}}</p>
     </header>
 
+    <form class="projectn-admin-search" method="get" action="{{{config.wwwroot}}}/theme/projectn/admin.php">
+        <label for="projectn-admin-search">{{searchlabel}}</label>
+        <div class="projectn-admin-search__controls">
+            <input id="projectn-admin-search" type="search" name="q" value="{{searchquery}}"
+                placeholder="{{searchplaceholder}}" autocomplete="off">
+            <button type="submit">{{searchbutton}}</button>
+            {{#hasquery}}
+                <a class="projectn-admin-search__clear" href="{{{config.wwwroot}}}/theme/projectn/admin.php">{{clearsearch}}</a>
+            {{/hasquery}}
+        </div>
+    </form>
+
+    {{#hasquery}}
+        <p class="projectn-admin-search__summary" role="status">{{resultlabel}}</p>
+    {{/hasquery}}
+
     {{#hasgroups}}
         {{#groups}}
             <section class="projectn-admin-group" aria-labelledby="{{id}}">
