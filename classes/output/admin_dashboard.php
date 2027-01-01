@@ -87,7 +87,7 @@ class admin_dashboard {
             'searchplaceholder' => get_string('adminsearchplaceholder', 'theme_projectn'),
             'searchbutton' => get_string('adminsearchbutton', 'theme_projectn'),
             'clearsearch' => get_string('adminsearchclear', 'theme_projectn'),
-            'nativeurl' => (new \\moodle_url('/admin/index.php'))->out(false),
+            'nativeurl' => (new \moodle_url('/admin/index.php'))->out(false),
             'nativelabel' => get_string('adminopenfull', 'theme_projectn'),
         ];
     }
@@ -104,9 +104,9 @@ class admin_dashboard {
             return $pages;
         }
 
-        $needle = \\core_text::strtolower($query);
+        $needle = \core_text::strtolower($query);
         return array_values(array_filter($pages, static function(array $page) use ($needle): bool {
-            $haystack = \\core_text::strtolower($page['title'] . ' ' . $page['description']);
+            $haystack = \core_text::strtolower($page['title'] . ' ' . $page['description']);
             return strpos($haystack, $needle) !== false;
         }));
     }
@@ -181,10 +181,10 @@ class admin_dashboard {
         if (method_exists($node, 'get_settings_page_url')) {
             $url = $node->get_settings_page_url();
         } elseif (!empty($node->url)) {
-            $url = new \\moodle_url($node->url);
+            $url = new \moodle_url($node->url);
         }
 
-        if (!$url instanceof \\moodle_url) {
+        if (!$url instanceof \moodle_url) {
             return [];
         }
 
