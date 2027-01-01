@@ -96,10 +96,12 @@ async function verifyCourseOverviewEmptyAnnouncement(page) {
 async function assertFirstImpressionPage(page, pageName) {
     if (pageName === 'admin-centre') {
         const centre = page.locator('.projectn-admin-centre');
-        if (await centre.count() !== 1 ||
-                await centre.locator('.projectn-admin-group').count() === 0 ||
-                await centre.locator('a[href$="/admin/index.php"]').count() !== 1) {
-            throw new Error('The administration task centre must expose accessible native categories and the full admin fallback.');
+        const centrecentrecount = await centre.count();
+        const groupcount = await centre.locator('.projectn-admin-group').count();
+        const fallbackcount = await centre.locator('a[href$="/admin/index.php"]').count();
+        if (centrecentrecount !== 1 || groupcount === 0 || fallbackcount !== 1) {
+            throw new Error('The administration task centre structure is incomplete: ' +
+                JSON.stringify({centrecentrecount, groupcount, fallbackcount, html: (await centre.first().innerHTML()).slice(0, 12000)}));
         }
 
         const search = centre.locator('input[type="search"][name="q"]');
