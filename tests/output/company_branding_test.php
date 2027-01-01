@@ -57,6 +57,9 @@ final class company_branding_test extends \advanced_testcase {
      */
     public function test_site_brand_colour_uses_validated_boost_setting(): void {
         $this->resetAfterTest();
+        if (class_exists('\\local_iomad\\iomad') || class_exists('\\iomad')) {
+            $this->markTestSkipped('Iomad resolves the active company colour instead of the site Boost colour.');
+        }
         set_config('brandcolor', '#663399', 'theme_boost');
         $this->assertSame('#663399', company_branding::get_brand_colour());
 

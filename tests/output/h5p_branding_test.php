@@ -17,6 +17,18 @@ defined('MOODLE_INTERNAL') || die();
  * @covers \theme_projectn\output\h5p_branding
  */
 final class h5p_branding_test extends \advanced_testcase {
+    public function test_renderer_adds_projectn_stylesheet_after_native_h5p_styles(): void {
+        global $PAGE;
+        $renderer = $PAGE->get_renderer('core_h5p');
+        $this->assertInstanceOf(core_h5p_renderer::class, $renderer);
+        $styles = [];
+        $renderer->h5p_alter_styles($styles, [], 'div');
+        $this->assertNotEmpty($styles);
+        $last = end($styles);
+        $this->assertStringContainsString('/theme/projectn/h5p.php', $last->path);
+        $this->assertStringContainsString('brand=', $last->version);
+    }
+
     public function test_stylesheet_contains_h5p_theme_variables_and_legacy_overrides(): void {
         $css = h5p_branding::css('#2559A8');
         $this->assertStringContainsString('--h5p-theme-main-cta-base:', $css);
