@@ -138,8 +138,8 @@ final class admin_dashboard_test extends \advanced_testcase {
                 public function is_hidden(): bool {
                     return false;
                 }
-                public function get_settings_page_url(): \\moodle_url {
-                    return new \\moodle_url('/admin/settings.php', ['section' => $this->name]);
+                public function get_settings_page_url(): \moodle_url {
+                    return new \moodle_url('/admin/settings.php', ['section' => $this->name]);
                 }
             };
         };
