@@ -115,4 +115,73 @@ final class admin_dashboard_test extends \advanced_testcase {
         $this->assertSame('Visible settings', $context['groups'][0]['pages'][0]['title']);
         $this->assertStringContainsString('visiblepage', $context['groups'][0]['pages'][0]['url']);
     }
-}
+
+    /**
+     * Search matches both native page labels and their category path.
+     *
+     * @covers ::get_template_context
+     */
+    public function test_context_filters_pages_by_title_and_category_path(): void {
+        $this->resetAfterTest();
+
+        $makepage = static function(string $name, string $title): object {
+            return new class($name, $title) {
+                public $name;
+                public $visiblename;
+                public function __construct(string $name, string $title) {
+                    $this->name = $name;
+                    $this->visiblename = $title;
+                }
+                public function check_access(): bool {
+                    return true;
+                }
+                public function is_hidden(): bool {
+                    return false;
+                }
+                public function get_settings_page_url(): \\moodle_url {
+                    return new \\moodle_url('/admin/settings.php', ['section' => $this->name]);
+                }
+            };
+        };
+
+        $userspage = $makepage('userssettings', 'Account settings');
+        $coursepage = $makepage('coursesettings', 'Course settings');
+        $category = new class($userspage, $coursepage) {
+            public $name = 'users';
+            public $visiblename = 'User management';
+            private $items;
+            public function __construct($users, $courses) {
+                $this->items = [$users, $courses];
+            }
+            public function check_access(): bool {
+                return true;
+            }
+            public function is_hidden(): bool {
+                return false;
+            }
+            public function get_children(): array {
+                return $this->items;
+            }
+        };
+        $root = new class($category) {
+            private $items;
+            public function __construct($category) {
+                $this->items = [$category];
+            }
+            public function get_children(): array {
+                return $this->items;
+            }
+        };
+
+        $titlematch = admin_dashboard::get_template_context($root, 'course');
+        $this->assertSame(1, $titlematch['resultcount']);
+        $this->assertSame('Course settings', $titlematch['groups'][0]['pages'][0]['title']);
+
+        $pathmatch = admin_dashboard::get_template_context($root, 'management');
+        $this->assertSame(2, $pathmatch['resultcount']);
+
+        $nomatch = admin_dashboard::get_template_context($root, 'not-a-real-setting');
+        $this->assertFalse($nomatch['hasgroups']);
+        $this->assertSame(0, $nomatch['resultcount']);
+        $this->assertSame(get_string('adminsearchnoresults', 'theme_projectn'), $nomatch['emptydescription']);
+    }
