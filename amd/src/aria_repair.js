@@ -345,6 +345,120 @@ const repairMyCourses = (progresslabel) => {
 
 
 };
+
+/**
+ * Adds a title to fields whose only label is visually hidden, or whose name is
+ * supplied through ARIA. This preserves the accessible name and provides a
+ * visible tooltip without replacing a visible label.
+ */
+const fieldTitles = () => document.querySelectorAll(
+    'input:not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="image"]):not([title]), '
+        + 'select:not([title]), textarea:not([title])'
+).forEach((field) => {
+    const labels = [...(field.labels || [])];
+    let name = '';
+    if (labels.length && labels.every((label) => label.matches('.sr-only, .visually-hidden, .accesshide'))) {
+        name = labels.map((label) => label.textContent.trim()).join(' ');
+    } else if (!labels.length) {
+        name = field.getAttribute('aria-label')?.trim() || '';
+        const ids = field.getAttribute('aria-labelledby');
+        if (!name && ids) {
+            name = ids.split(/\\s+/).map((id) => document.getElementById(id)?.textContent.trim() || '').join(' ').trim();
+        }
+    }
+    if (name) {
+        field.setAttribute('title', name.replace(/\\s+/g, ' '));
+    }
+});
+
+/** Adds standard autocomplete purposes to known personal-data fields only. */
+const purposes = () => {
+    const values = {
+        firstname: 'given-name', lastname: 'family-name', middlename: 'additional-name',
+        email: 'email', city: 'address-level2', country: 'country-name',
+        phone1: 'tel', phone2: 'tel', address: 'street-address',
+        institution: 'organization', url: 'url',
+    };
+    document.querySelectorAll('form.mform input:not([autocomplete]), form.mform select:not([autocomplete])')
+        .forEach((field) => {
+            const purpose = values[field.name];
+            if (purpose && field.type !== 'password') {
+                field.setAttribute('autocomplete', purpose);
+            }
+        });
+};
+
+/** Avoids announcing a user's name twice when the picture and adjacent text share it. */
+const userPictures = () => document.querySelectorAll('img.userpicture[alt]:not([alt=""])').forEach((picture) => {
+    const holder = picture.closest('a, td, th, li') || picture.parentElement;
+    const alt = picture.alt.trim().toLocaleLowerCase();
+    if (holder && alt && (holder.innerText || holder.textContent || '').toLocaleLowerCase().includes(alt)) {
+        picture.alt = '';
+    }
+});
+
+/** Exposes the current sort direction when Moodle marks it with a sort icon. */
+const sortedColumns = () => document.querySelectorAll('th:not([aria-sort])').forEach((header) => {
+    if (!header.querySelector('a[data-sortable], a[href*="tsort="], a[href*="sort="]')) {
+        return;
+    }
+    const icon = header.querySelector('.icon[class*="fa-arrow-"], .icon[class*="fa-sort-"], i[class*="fa-sort-"]');
+    if (!icon) {
+        return;
+    }
+    const down = /(arrow-down|sort-desc|sort-down|amount-desc)/.test(icon.className);
+    const up = /(arrow-up|sort-asc|sort-up|amount-asc)/.test(icon.className);
+    if (down || up) {
+        header.setAttribute('aria-sort', down ? 'descending' : 'ascending');
+    }
+});
+
+/** Synchronises the initial expanded state of Bootstrap dropdown and collapse controls. */
+const toggles = () => document.querySelectorAll(
+    '[data-toggle="dropdown"]:not([aria-expanded]), [data-bs-toggle="dropdown"]:not([aria-expanded]), '
+        + '[data-toggle="collapse"]:not([aria-expanded]), [data-bs-toggle="collapse"]:not([aria-expanded])'
+).forEach((toggle) => {
+    const type = toggle.dataset.toggle || toggle.dataset.bsToggle || '';
+    let open = false;
+    if (type === 'dropdown') {
+        open = toggle.classList.contains('show') || !!toggle.closest('.dropdown')?.classList.contains('show');
+    } else {
+        const target = toggle.dataset.target || toggle.dataset.bsTarget || toggle.getAttribute('href') || '';
+        try {
+            const part = (target.startsWith('#') || target.startsWith('.')) ? document.querySelector(target) : null;
+            open = !!part?.classList.contains('show');
+        } catch (e) {
+            open = false;
+        }
+    }
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+});
+
+/** Names embedded H5P frames from the activity heading when the provider omitted a title. */
+const h5pFrames = () => document.querySelectorAll(
+    'iframe.h5p-player:not([title]), iframe[src*="/h5p/embed.php"]:not([title]), iframe.h5p-iframe:not([title])'
+).forEach((frame) => {
+    const heading = document.querySelector('#region-main h1, .page-header-headings h1, h1');
+    const name = heading ? (heading.innerText || heading.textContent || '').replace(/\\s+/g, ' ').trim() : '';
+    if (name) {
+        frame.setAttribute('title', name);
+    }
+});
+
+/** Names otherwise empty icon-only controls from their own title or a titled child. */
+const iconControls = () => document.querySelectorAll('a[href], button, [role="button"]').forEach((control) => {
+    if (control.hasAttribute('aria-label') || control.hasAttribute('aria-labelledby')
+            || (control.innerText || control.textContent || '').trim()
+            || control.querySelector('img[alt]:not([alt=""])')) {
+        return;
+    }
+    const titled = control.title ? control : control.querySelector('[title]');
+    const name = titled?.title?.trim();
+    if (name) {
+        control.setAttribute('aria-label', name);
+    }
+});
+
 const later = (texts) => {
     const watchCourseStatus = statusMessages();
     const run = () => {
@@ -357,6 +471,13 @@ const later = (texts) => {
         contextChanges(texts.updates, texts.changes);
         emptySelections();
         resizeHandles();
+        fieldTitles();
+        purposes();
+        userPictures();
+        sortedColumns();
+        toggles();
+        h5pFrames();
+        iconControls();
     };
     run();
     new MutationObserver((mutations) => {
