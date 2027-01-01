@@ -24,15 +24,16 @@ class admin_dashboard {
      * Return accessible administration categories and pages.
      *
      * @param object|null $root Optional admin tree root, mainly for isolated tests.
+     * @param string $query Optional search term.
      * @return array
      */
-    public static function get_template_context(?object $root = null): array {
+    public static function get_template_context(?object $root = null, string $query = ''): array {
         if ($root === null) {
-            // The complete tree is required here: the task centre is an overview,
-            // not the currently selected partial administration branch.
+            // The complete tree is required: this overview is not a partial admin branch.
             $root = \admin_get_root(false, true);
         }
 
+        $query = trim($query);
         $groups = [];
         $ungrouped = [];
 
@@ -43,6 +44,7 @@ class admin_dashboard {
 
             if (method_exists($node, 'get_children')) {
                 $pages = self::collect_pages($node, []);
+                $pages = self::filter_pages($pages, $query);
                 if ($pages) {
                     $groups[] = [
                         'id' => self::safe_id((string)($node->name ?? 'administration')),
@@ -53,13 +55,11 @@ class admin_dashboard {
                     ];
                 }
             } else {
-                $page = self::page_context($node, []);
-                if ($page) {
-                    $ungrouped = array_merge($ungrouped, $page);
-                }
+                $ungrouped = array_merge($ungrouped, self::page_context($node, []));
             }
         }
 
+        $ungrouped = self::filter_pages($ungrouped, $query);
         if ($ungrouped) {
             $groups[] = [
                 'id' => 'projectn-admin-other',
@@ -70,15 +70,45 @@ class admin_dashboard {
             ];
         }
 
+        $resultcount = array_sum(array_column($groups, 'count'));
         return [
             'eyebrow' => get_string('admincentreeyebrow', 'theme_projectn'),
             'description' => get_string('admincentredescription', 'theme_projectn'),
             'hasgroups' => !empty($groups),
             'groups' => $groups,
-            'emptydescription' => get_string('admincentreempty', 'theme_projectn'),
+            'emptydescription' => $query === '' ?
+                get_string('admincentreempty', 'theme_projectn') :
+                get_string('adminsearchnoresults', 'theme_projectn'),
+            'searchquery' => $query,
+            'hasquery' => $query !== '',
+            'resultcount' => $resultcount,
+            'resultlabel' => get_string('adminsearchresultcount', 'theme_projectn', $resultcount),
+            'searchlabel' => get_string('adminsearchlabel', 'theme_projectn'),
+            'searchplaceholder' => get_string('adminsearchplaceholder', 'theme_projectn'),
+            'searchbutton' => get_string('adminsearchbutton', 'theme_projectn'),
+            'clearsearch' => get_string('adminsearchclear', 'theme_projectn'),
             'nativeurl' => (new \moodle_url('/admin/index.php'))->out(false),
             'nativelabel' => get_string('adminopenfull', 'theme_projectn'),
         ];
+    }
+
+    /**
+     * Filter pages by their visible title and native category path.
+     *
+     * @param array $pages
+     * @param string $query
+     * @return array
+     */
+    private static function filter_pages(array $pages, string $query): array {
+        if ($query === '') {
+            return $pages;
+        }
+
+        $needle = core_text::strtolower($query);
+        return array_values(array_filter($pages, static function(array $page) use ($needle): bool {
+            $haystack = core_text::strtolower($page['title'] . ' ' . $page['description']);
+            return core_text::strpos($haystack, $needle) !== false;
+        }));
     }
 
     /**
@@ -96,7 +126,7 @@ class admin_dashboard {
     }
 
     /**
-     * Apply the native access and hidden-state checks. Fail closed if unavailable.
+     * Apply native access and hidden-state checks. Fail closed if access is unknown.
      *
      * @param object $node
      * @return bool
