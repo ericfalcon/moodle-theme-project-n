@@ -471,3 +471,21 @@ Project N dispose désormais de scénarios Behat fonctionnels couvrant les deux 
 Les scénarios utilisent les contextes Moodle natifs. Un contexte de test Project N ajoute uniquement le rattachement des utilisateurs à une entreprise de test lorsque Iomad est détecté ; il est sans effet sur Moodle. Les tests ne modifient ni les règles métier ni les données d'une instance réelle.
 
 La CI exécute Behat avec Selenium Chrome et Moodle Plugin CI sur Moodle 4.5, Moodle 5.3, Iomad 4.5 et Iomad 5.2. Le run `52642685488` a validé **2 scénarios et 22 étapes sur chacune des quatre plateformes**. Les contrôles d'intégration et d'accessibilité de la même matrice ont également terminé avec succès.
+
+
+## 23. Portage complémentaire des réparations ARIA d'Épure — 1er janvier 2027
+
+Le module `amd/src/aria_repair.js` était déjà chargé par le hook de sortie Project N. Cette tranche ne crée donc pas un second mécanisme d'initialisation : elle étend le module existant et conserve son exécution sur les pages du thème.
+
+Après comparaison avec `ericfalcon/moodle-theme_epure/amd/src/aria_repair.js`, les réparations génériques suivantes sont reprises et adaptées :
+- ajout d'un `title` aux champs dont le nom accessible provient uniquement d'un libellé masqué ou d'ARIA, sans remplacer un libellé visible ;
+- ajout des valeurs `autocomplete` standardisées pour un ensemble restreint de champs de données personnelles connus ;
+- suppression de l'alternative textuelle redondante des photos de profil lorsque le nom est déjà présent dans le même lien ou conteneur ;
+- exposition de l'ordre de tri lorsque le contrôle natif fournit une icône de direction identifiable ;
+- synchronisation de `aria-expanded` initial pour les contrôles Bootstrap dropdown/collapse qui ne le fournissent pas ;
+- titrage des iframes H5P sans titre à partir du titre de la page ;
+- nommage des contrôles iconographiques sans texte visible à partir d'un attribut `title` existant.
+
+Les adaptations sont volontairement limitées aux structures génériques. Les réparations propres à des plugins, aux contenus saisis par les formateurs, aux tables complexes, aux actions de forum ou à des comportements de focus modal ne sont pas copiées sans scénario de reproduction et contrat DOM vérifié. Les règles d'autorisation et les interactions des composants restent natives.
+
+Un scénario Playwright injecte une fixture isolée dans le landmark principal et vérifie les sept comportements, puis la retire. Il ne modifie pas les données Moodle. La source AMD et l'artefact de build sont livrés ensemble. La matrice Moodle 4.5/5.3 et Iomad 4.5/5.2 doit confirmer le fonctionnement réel avant fusion.

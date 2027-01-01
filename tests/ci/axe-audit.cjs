@@ -94,6 +94,10 @@ async function verifyCourseOverviewEmptyAnnouncement(page) {
 }
 
 async function assertFirstImpressionPage(page, pageName) {
+    if (pageName === 'site-home') {
+        await verifyEpureAriaRepairs(page);
+    }
+
     if (pageName === 'admin-centre') {
         const centre = page.locator('.projectn-admin-centre');
         const centrecentrecount = await centre.count();
