@@ -1,0 +1,161 @@
+/* Project N administration task cockpit. */
+.projectn-admin-dashboard {
+    width: 100%;
+    max-width: 90rem;
+    margin: 1.5rem auto 2rem;
+    padding-inline: var(--projectn-content-gutter);
+    color: var(--projectn-color-text);
+}
+
+.projectn-admin-dashboard__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--projectn-color-border);
+}
+
+.projectn-admin-dashboard__header h2 {
+    margin: 0;
+    font-size: clamp(1.5rem, 2.5vw, 2rem);
+    line-height: 1.2;
+}
+
+.projectn-admin-dashboard__eyebrow {
+    margin: 0 0 0.375rem;
+    color: var(--projectn-color-text-muted);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+}
+
+.projectn-admin-dashboard__intro {
+    max-width: 52rem;
+    margin: 0.5rem 0 0;
+    color: var(--projectn-color-text-muted);
+}
+
+.projectn-admin-dashboard__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.projectn-admin-dashboard__action {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0.625rem 0.875rem;
+    color: var(--projectn-color-link);
+    background: var(--projectn-color-surface-raised);
+    border: 1px solid var(--projectn-color-border);
+    border-radius: var(--projectn-radius-sm);
+    font-weight: 600;
+    text-align: center;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.projectn-admin-dashboard__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+}
+
+.projectn-admin-domain {
+    min-width: 0;
+    padding: 1.125rem;
+    background: var(--projectn-color-surface-raised);
+    border: 1px solid var(--projectn-color-border);
+    border-radius: var(--projectn-radius-md);
+    box-shadow: var(--projectn-shadow-card);
+}
+
+.projectn-admin-domain__header {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--projectn-color-border);
+}
+
+.projectn-admin-domain__icon {
+    flex: 0 0 auto;
+    color: var(--projectn-color-action);
+    font-size: 1.25rem;
+}
+
+.projectn-admin-domain__header h3 {
+    min-width: 0;
+    margin: 0;
+    font-size: 1.125rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.projectn-admin-domain__header a {
+    color: var(--projectn-color-text);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.projectn-admin-domain__links {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.projectn-admin-domain__links a {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    padding: 0.5rem 0.625rem;
+    border-radius: var(--projectn-radius-sm);
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.projectn-admin-domain__links a:hover {
+    background: var(--projectn-color-surface);
+}
+
+.projectn-admin-dashboard__empty {
+    padding: 1rem;
+    background: var(--projectn-color-surface);
+    border: 1px dashed var(--projectn-color-border);
+    border-radius: var(--projectn-radius-md);
+}
+
+@media (min-width: 768px) {
+    .projectn-admin-dashboard__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1200px) {
+    .projectn-admin-dashboard__grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575.98px) {
+    .projectn-admin-dashboard__actions {
+        width: 100%;
+    }
+
+    .projectn-admin-dashboard__action {
+        flex: 1 1 100%;
+    }
+
+    .projectn-admin-domain {
+        padding: 0.875rem;
+    }
+}

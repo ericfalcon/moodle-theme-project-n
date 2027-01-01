@@ -46,6 +46,17 @@ const named = (field) => field.getAttribute('aria-label')?.trim() || field.getAt
     || [...(field.labels || [])].some((label) => label.textContent.trim());
 
 /**
+ * Gives Boost's primary content container the main landmark missing from its inherited layout.
+ * Do not create a second main landmark when a parent already provides one.
+ */
+const ensureMainLandmark = () => {
+    const region = document.getElementById('region-main');
+    if (region && !region.closest('main, [role="main"]') && !document.querySelector('main, [role="main"]')) {
+        region.setAttribute('role', 'main');
+    }
+};
+
+/**
  * Repairs the attributes in a part of the page.
  *
  * @param {ParentNode} root The part of the page.
@@ -348,6 +359,7 @@ const repairMyCourses = (progresslabel) => {
 const later = (texts) => {
     const watchCourseStatus = statusMessages();
     const run = () => {
+        ensureMainLandmark();
         watchCourseStatus();
         repairUserMenuName();
         repairTabLists();
@@ -373,6 +385,7 @@ const later = (texts) => {
  * @param {{site: string, page: string}} menus Names of the menu of the site and of the menu of the page.
  */
 export const init = (names = {}, menus = {site: '', page: ''}, texts = {}) => {
+    ensureMainLandmark();
     repair(document, names);
     nameMenus(menus);
     repairUserMenuName();
