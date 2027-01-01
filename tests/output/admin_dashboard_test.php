@@ -185,3 +185,4 @@ final class admin_dashboard_test extends \advanced_testcase {
         $this->assertSame(0, $nomatch['resultcount']);
         $this->assertSame(get_string('adminsearchnoresults', 'theme_projectn'), $nomatch['emptydescription']);
     }
+}
