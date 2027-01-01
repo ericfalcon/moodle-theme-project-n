@@ -107,7 +107,7 @@ class admin_dashboard {
         $needle = core_text::strtolower($query);
         return array_values(array_filter($pages, static function(array $page) use ($needle): bool {
             $haystack = core_text::strtolower($page['title'] . ' ' . $page['description']);
-            return core_text::strpos($haystack, $needle) !== false;
+            return strpos($haystack, $needle) !== false;
         }));
     }
 
