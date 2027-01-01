@@ -15,9 +15,11 @@ $PAGE->set_url(new moodle_url('/theme/projectn/admin.php'));
 $PAGE->set_title(get_string('admincentre', 'theme_projectn'));
 $PAGE->set_heading(get_string('admincentre', 'theme_projectn'));
 
+$query = optional_param('q', '', PARAM_TEXT);
+
 echo $OUTPUT->header();
 echo $OUTPUT->render_from_template(
     'theme_projectn/admin_dashboard',
-    \theme_projectn\output\admin_dashboard::get_template_context()
+    \theme_projectn\output\admin_dashboard::get_template_context(null, $query)
 );
 echo $OUTPUT->footer();
