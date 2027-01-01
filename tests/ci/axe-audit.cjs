@@ -133,7 +133,7 @@ async function verifyEpureAriaRepairs(page) {
             const iconButton = fixture.querySelector('button:last-child');
             const pageHeading = document.querySelector('#region-main h1, .page-header-headings h1, h1');
             const expectedFrameTitle = (pageHeading?.innerText || pageHeading?.textContent || '')
-                .replace(/\\s+/g, ' ').trim();
+                .replace(/\s+/g, ' ').trim();
             return field?.title === 'First name' && field.autocomplete === 'given-name' &&
                 picture?.alt === '' && header?.getAttribute('aria-sort') === 'ascending' &&
                 toggle?.getAttribute('aria-expanded') === 'true' &&

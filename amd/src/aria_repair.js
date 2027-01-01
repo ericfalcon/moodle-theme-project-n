@@ -363,11 +363,11 @@ const fieldTitles = () => document.querySelectorAll(
         name = field.getAttribute('aria-label')?.trim() || '';
         const ids = field.getAttribute('aria-labelledby');
         if (!name && ids) {
-            name = ids.split(/\\s+/).map((id) => document.getElementById(id)?.textContent.trim() || '').join(' ').trim();
+            name = ids.split(/\s+/).map((id) => document.getElementById(id)?.textContent.trim() || '').join(' ').trim();
         }
     }
     if (name) {
-        field.setAttribute('title', name.replace(/\\s+/g, ' '));
+        field.setAttribute('title', name.replace(/\s+/g, ' '));
     }
 });
 
@@ -439,7 +439,7 @@ const h5pFrames = () => document.querySelectorAll(
     'iframe.h5p-player:not([title]), iframe[src*="/h5p/embed.php"]:not([title]), iframe.h5p-iframe:not([title])'
 ).forEach((frame) => {
     const heading = document.querySelector('#region-main h1, .page-header-headings h1, h1');
-    const name = heading ? (heading.innerText || heading.textContent || '').replace(/\\s+/g, ' ').trim() : '';
+    const name = heading ? (heading.innerText || heading.textContent || '').replace(/\s+/g, ' ').trim() : '';
     if (name) {
         frame.setAttribute('title', name);
     }
@@ -493,7 +493,7 @@ const later = (texts) => {
  * @param {Object<string, string>} names Names of the fields of IOMAD with an empty label, by their name.
  * @param {{site: string, page: string}} menus Names of the menu of the site and of the menu of the page.
  */
-export const init = (names = {}, menus = {site: '', page: ''}, texts = {}) => {
+export export const init = (names = {}, menus = {site: '', page: ''}, texts = {}) => {
     repair(document, names);
     nameMenus(menus);
     repairUserMenuName();
