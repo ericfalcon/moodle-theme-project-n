@@ -489,3 +489,17 @@ Après comparaison avec `ericfalcon/moodle-theme_epure/amd/src/aria_repair.js`, 
 Les adaptations sont volontairement limitées aux structures génériques. Les réparations propres à des plugins, aux contenus saisis par les formateurs, aux tables complexes, aux actions de forum ou à des comportements de focus modal ne sont pas copiées sans scénario de reproduction et contrat DOM vérifié. Les règles d'autorisation et les interactions des composants restent natives.
 
 Un scénario Playwright injecte une fixture isolée dans le landmark principal et vérifie les sept comportements, puis la retire. Il ne modifie pas les données Moodle. La source AMD et l'artefact de build sont livrés ensemble. La matrice Moodle 4.5/5.3 et Iomad 4.5/5.2 doit confirmer le fonctionnement réel avant fusion.
+
+
+## 24. Couleurs des lecteurs H5P
+
+Project N reprend le principe de personnalisation H5P d'Épure : les contenus H5P sont rendus dans une iframe isolée, donc les styles ordinaires du thème ne suffisent pas. Le renderer natif `core_h5p` est surchargé par le renderer du thème, qui ajoute une feuille de style H5P après les feuilles natives de Moodle.
+
+La couleur est résolue côté serveur au moment où la page est rendue :
+- Iomad : couleur d'en-tête de l'entreprise active, puis couleur de lien native de cette entreprise ; l'entreprise active est toujours déterminée par l'API Iomad ;
+- Moodle standard : réglage natif `theme_boost/brandcolor` ;
+- valeur de repli : bleu Moodle/Boost si aucune couleur exploitable n'est définie.
+
+La feuille de style publique et cacheable ne reçoit que le code hexadécimal validé de la couleur, jamais un identifiant d'entreprise ni une donnée de session. Elle définit les variables de thème H5P récentes et adapte les contrôles des bibliothèques plus anciennes (JoubelUI, Course Presentation, Interactive Video et Audio). Le texte des boutons est choisi pour préserver un contraste lisible.
+
+Les tests PHPUnit couvrent les variables et composants H5P, la validation de la couleur et le changement de palette. La matrice doit confirmer le renderer et le chargement dans Moodle 4.5/5.3 et Iomad 4.5/5.2.

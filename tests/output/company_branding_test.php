@@ -51,6 +51,19 @@ final class company_branding_test extends \advanced_testcase {
     public function test_missing_company_fields_return_empty_css(): void {
         $this->assertSame('', company_branding::build_css((object)['id' => 42, 'name' => 'Example']));
     }
+
+    /**
+     * The H5P brand uses the native Boost site colour on Moodle-only installs.
+     */
+    public function test_site_brand_colour_uses_validated_boost_setting(): void {
+        $this->resetAfterTest();
+        set_config('brandcolor', '#663399', 'theme_boost');
+        $this->assertSame('#663399', company_branding::get_brand_colour());
+
+        set_config('brandcolor', 'red;body{}', 'theme_boost');
+        $this->assertSame('#0F6CBF', company_branding::get_brand_colour());
+    }
+
     /**
      * Company logo and favicon URLs use the active company's native file areas.
      */
