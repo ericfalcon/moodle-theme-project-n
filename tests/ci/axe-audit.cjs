@@ -93,7 +93,63 @@ async function verifyCourseOverviewEmptyAnnouncement(page) {
     }
 }
 
+
+async function verifyEpureAriaRepairs(page) {
+    const fixtureId = 'projectn-epure-aria-fixture';
+    await page.evaluate(id => {
+        const main = document.querySelector('main, [role="main"]');
+        if (!main) {
+            throw new Error('Cannot create the ARIA repair fixture without a main landmark.');
+        }
+        const fixture = document.createElement('section');
+        fixture.id = id;
+        fixture.style.cssText = 'position:fixed;left:-10000px;top:0;width:1px;height:1px;overflow:hidden;';
+        fixture.innerHTML = `
+            <form class="mform">
+                <label class="sr-only" for="projectn-aria-firstname">First name</label>
+                <input id="projectn-aria-firstname" name="firstname" type="text">
+            </form>
+            <a href="/user/profile.php"><img class="userpicture" alt="Example Learner"><span>Example Learner</span></a>
+            <table><thead><tr><th><a href="?sort=firstname">Name</a><i class="icon fa fa-sort-asc"></i></th></tr></thead></table>
+            <button type="button" data-bs-toggle="collapse" data-bs-target="#projectn-aria-collapse">Details</button>
+            <div id="projectn-aria-collapse" class="collapse show">Expanded content</div>
+            <iframe class="h5p-iframe" src="/h5p/embed.php?id=1"></iframe>
+            <button type="button"><span title="Close panel" aria-hidden="true"></span></button>
+        `;
+        main.append(fixture);
+    }, fixtureId);
+
+    try {
+        await page.waitForFunction(id => {
+            const fixture = document.getElementById(id);
+            if (!fixture) {
+                return false;
+            }
+            const field = fixture.querySelector('#projectn-aria-firstname');
+            const picture = fixture.querySelector('img.userpicture');
+            const header = fixture.querySelector('th');
+            const toggle = fixture.querySelector('[data-bs-toggle="collapse"]');
+            const frame = fixture.querySelector('iframe');
+            const iconButton = fixture.querySelector('button:last-child');
+            const pageHeading = document.querySelector('#region-main h1, .page-header-headings h1, h1');
+            const expectedFrameTitle = (pageHeading?.innerText || pageHeading?.textContent || '')
+                .replace(/\s+/g, ' ').trim();
+            return field?.title === 'First name' && field.autocomplete === 'given-name' &&
+                picture?.alt === '' && header?.getAttribute('aria-sort') === 'ascending' &&
+                toggle?.getAttribute('aria-expanded') === 'true' &&
+                Boolean(expectedFrameTitle) && frame?.title === expectedFrameTitle &&
+                iconButton?.getAttribute('aria-label') === 'Close panel';
+        }, fixtureId, {timeout: 10000});
+    } finally {
+        await page.evaluate(id => document.getElementById(id)?.remove(), fixtureId);
+    }
+}
+
 async function assertFirstImpressionPage(page, pageName) {
+    if (pageName === 'site-home') {
+        await verifyEpureAriaRepairs(page);
+    }
+
     if (pageName === 'admin-centre') {
         const centre = page.locator('.projectn-admin-centre');
         const centrecentrecount = await centre.count();

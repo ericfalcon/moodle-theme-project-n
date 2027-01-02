@@ -53,6 +53,59 @@ class company_branding {
         return max(0, (int)$iomadclass::get_my_companyid(\context_system::instance(), false));
     }
 
+
+    /**
+     * Return the active company's native brand colour, or the site Boost colour.
+     *
+     * Iomad's active company is resolved by its own API. Only validated hex
+     * colours are accepted; custom CSS is deliberately not parsed for a brand.
+     *
+     * @return string
+     */
+    public static function get_brand_colour(): string {
+        global $DB;
+
+        $companyid = self::get_company_id();
+        if ($companyid > 0) {
+            $manager = $DB->get_manager();
+            $tablename = $manager->table_exists('local_iomad_companies')
+                ? 'local_iomad_companies'
+                : ($manager->table_exists('company') ? 'company' : '');
+
+            if ($tablename !== '') {
+                $company = $DB->get_record($tablename, ['id' => $companyid], 'id, headingcolor, linkcolor');
+                if ($company) {
+                    foreach (['headingcolor', 'linkcolor'] as $field) {
+                        $colour = self::normalise_colour($company->{$field} ?? '');
+                        if ($colour !== null) {
+                            return $colour;
+                        }
+                    }
+                }
+            }
+        }
+
+        $sitecolour = self::normalise_colour((string)(get_config('theme_boost', 'brandcolor') ?: ''));
+        return $sitecolour ?? '#0F6CBF';
+    }
+
+    /**
+     * Validate and normalise a hex colour.
+     *
+     * @param string $colour Candidate colour.
+     * @return string|null
+     */
+    private static function normalise_colour(string $colour): ?string {
+        if (!preg_match('/^#?([a-f0-9]{3}|[a-f0-9]{6})$/i', trim($colour), $matches)) {
+            return null;
+        }
+        $hex = strtoupper($matches[1]);
+        if (strlen($hex) === 3) {
+            $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+        }
+        return '#' . $hex;
+    }
+
     /**
      * Return a company-specific core_admin file URL, if configured.
      *
