@@ -23,7 +23,7 @@ final class h5p_branding_test extends \advanced_testcase {
         // Renderer selection follows the active theme; the test runner may use Boost by default.
         $PAGE->force_theme('projectn');
         // H5P's library autoloader provides the H5PFileStorage interface used by file_storage.
-        \\core_h5p\\local\\library\\autoloader::register();
+        \core_h5p\local\library\autoloader::register();
         $renderer = $PAGE->get_renderer('core_h5p');
         $this->assertInstanceOf(core_h5p_renderer::class, $renderer);
         $styles = [];
