@@ -19,6 +19,9 @@ defined('MOODLE_INTERNAL') || die();
 final class h5p_branding_test extends \advanced_testcase {
     public function test_renderer_adds_projectn_stylesheet_after_native_h5p_styles(): void {
         global $PAGE;
+        $this->resetAfterTest();
+        // Renderer selection follows the active theme; the test runner may use Boost by default.
+        $PAGE->force_theme('projectn');
         $renderer = $PAGE->get_renderer('core_h5p');
         $this->assertInstanceOf(core_h5p_renderer::class, $renderer);
         $styles = [];
